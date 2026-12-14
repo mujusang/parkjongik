@@ -1835,7 +1835,7 @@
     <button class="hud-go" id="hudGo" type="button" aria-label="통장 열기">›</button>
   </div>
 
-  <button class="daily-bar" id="dailyBar" type="button" title="문제를 풀거나 화면을 만질 때만 시간이 쌓여요 · 1분마다 +20P">
+  <button class="daily-bar" id="dailyBar" type="button" title="문제를 풀거나 화면을 만질 때만 시간이 쌓여요 · 1분마다 +10P (하루 800P까지)">
     <span class="db-ring" id="dbRing"></span>
     <span class="db-txt">
       <span class="db-lbl">⏱️ 오늘 퀴즈·체스 집중</span>
@@ -1966,7 +1966,7 @@
         <span class="bet-have">🪙 <b id="betEff">0</b> · 💵 <b id="betDep">0</b></span>
       </div>
       <div class="bet-grid" id="betGrid"></div>
-      <div class="bet-note">맞히면 <b>건 코인만큼 따고</b>, 틀리거나 라이벌에게 먼저 지면 <b>건 코인만큼 잃어요</b>. 🪙 노력에서 먼저 내요.</div>
+      <div class="bet-note">맞히면 <b>건 코인만큼 따고</b>, 틀리거나 라이벌에게 먼저 지면 <b>건 코인만큼 잃어요</b>. 🪙 노력에서 먼저 내요.<br>퀴즈·집중 보상은 하루 <b>800P</b>까지 모을 수 있어요.</div>
       <button class="open-btn" id="openBtn" type="button">🎯 문제 열기</button>
     </div>
 
@@ -2024,7 +2024,7 @@
     <section class="panel quest-hero span-2 m-hero">
       <div class="qh-top">
         <span class="qh-badge">⭐ 1순위 미션</span>
-        <span class="m-pts big">+1,200P</span>
+        <span class="m-pts big">+1,000P</span>
       </div>
       <h2 class="qh-title">📖 책 읽고 맥락 퀴즈 풀기</h2>
       <p class="qh-desc">나래한테 책을 소리 내어 읽어 주고, 다 읽으면 책장에서 퀴즈를 풀어요. 한 권을 끝내면 코인이 쏙!</p>
@@ -2125,14 +2125,14 @@
     <section class="panel">
       <h2 class="panel-title">
         <span>⏱️ 오늘 집중 학습 기록</span>
-        <span class="panel-hint">1분 = 20P</span>
+        <span class="panel-hint">1분 = 10P</span>
       </h2>
       <div class="sm-top">
         <span id="dbSetNow">오늘 0분</span>
         <span id="dbSetLeft">+0P</span>
       </div>
       <div class="sm-track"><div class="sm-fill red" id="dbSetFill" style="width:0%"></div></div>
-      <div class="tiny-note" id="dbSetNote">문제를 풀거나 화면을 만질 때만 시간이 쌓여요 · 1분마다 +20P가 자동으로 들어와요</div>
+      <div class="tiny-note" id="dbSetNote">문제를 풀거나 화면을 만질 때만 시간이 쌓여요 · 1분마다 +10P가 자동으로 들어와요 · 퀴즈·집중 보상은 하루 800P까지</div>
     </section>
 
     <section class="panel">
@@ -2201,7 +2201,7 @@
     <section class="panel chess-card span-2">
       <div>
         <div class="chess-title">♟️ 아빠랑 체스</div>
-        <div class="chess-desc">언제든 무료! 끝까지 두면 <b>+200P</b>, 아빠를 이기면 <b>+500P</b></div>
+        <div class="chess-desc">언제든 무료! 하루 1회 · 끝까지 두면 <b>+100P</b>, 아빠를 이기면 <b>+300P</b></div>
         <div class="tiny-note" id="chessStat"></div>
       </div>
       <button class="primary-btn chess-open" id="openChessBtn" type="button">체스판 열기</button>
@@ -2392,6 +2392,8 @@
 </script>
 <!-- ═══════════ JK-RESET-END ═══════════ -->
 
+
+
 <!-- ═══════════ JK-SYNC-START : 가족 기록 동기화 (서울 서버) ═══════════ -->
 <script id="jk-sync-config">
 window.JK_SYNC_CONFIG = {
@@ -2425,7 +2427,7 @@ window.JK_SYNC_CONFIG = {
     jian_quiz_books: 1, jian_quiz_screen_log: 1, jian_quiz_wish: 1,
     jian_quiz_mission_log: 1, jian_quiz_cash_log: 1, jian_quiz_coin_log: 1,
     jian_quiz_date_coupon: 1, jian_quiz_chess_rec: 1, jian_quiz_focus_log: 1,
-    jian_quiz_free_timer: 1
+    jian_quiz_free_timer: 1, jian_quiz_chess_day: 1, jian_quiz_daily_bonus: 1
   };
   /* 목록형 — 겹치면 양쪽을 합친다 */
   var UNION = {
@@ -2501,6 +2503,21 @@ window.JK_SYNC_CONFIG = {
   function arr(v) { return Array.isArray(v) ? v : []; }
   function isNumStr(s) { return typeof s === 'string' && /^-?\d+(\.\d+)?$/.test(s.trim()); }
 
+  /* 하루 상한 장부 — 같은 날이면 많이 쌓인 쪽, 날짜가 다르면 새로운 날 */
+  function mergeDailyBonus(local, server) {
+    var a = jparse(local), b = jparse(server);
+    if (!a || typeof a !== 'object') return server;
+    if (!b || typeof b !== 'object') return local;
+    var da = String(a.d || ''), db = String(b.d || '');
+    if (da > db) return local;
+    if (db > da) return server;
+    return JSON.stringify({
+      d: da,
+      pts: Math.max(Number(a.pts) || 0, Number(b.pts) || 0),
+      n: (Number(a.n) || Number(b.n)) ? 1 : 0
+    });
+  }
+
   function mergeLocal(k, local, server) {
     if (!UNION[k]) return local;
     var a = jparse(server), b = jparse(local);
@@ -2531,6 +2548,14 @@ window.JK_SYNC_CONFIG = {
 
   function firstTouchMerge(k, local, server) {
     if (isNumStr(local) && isNumStr(server)) return String(Math.max(Number(local), Number(server)));
+    if (k === 'jian_quiz_daily_bonus') return mergeDailyBonus(local, server);
+    if (k === 'jian_quiz_focus_log') {
+      var fl = jparse(local), fs = jparse(server);
+      if (fs && (!fl || (fs.d || '') > (fl.d || '') || ((fs.d || '') === (fl.d || '') && ((Number(fs.min) || 0) > (Number(fl.min) || 0) || ((Number(fs.min) || 0) === (Number(fl.min) || 0) && (Number(fs.sec) || 0) > (Number(fl.sec) || 0)))))) {
+        return server;
+      }
+      return local;
+    }
     if (UNION[k]) return mergeLocal(k, local, server);
     return local; /* 첫 만남에서는 이 기기 값을 지킨다 */
   }
@@ -2554,7 +2579,7 @@ window.JK_SYNC_CONFIG = {
       body: opt.body,
       signal: ctrl ? ctrl.signal : undefined,
       cache: 'no-store',
-      credentials: 'omit'
+      credentials: MODE === 'direct' ? 'omit' : 'same-origin'
     }).then(function (r) {
       clearTimeout(to);
       return r.json().catch(function () { return null; });
@@ -2610,7 +2635,9 @@ window.JK_SYNC_CONFIG = {
     (d.state || []).forEach(function (r) {
       if (!SYNCED[r.k]) return;
       if (!meta[r.k] || meta[r.k].ts <= r.ts) meta[r.k] = { ts: r.ts, dev: 'server' };
-      if (rawGet(r.k) !== r.v) { rawSet(r.k, r.v); changed = true; }
+      var cur = rawGet(r.k);
+      var want = (r.k === 'jian_quiz_daily_bonus' && cur !== null) ? mergeDailyBonus(cur, r.v) : r.v;
+      if (cur !== want) { rawSet(r.k, want); changed = true; }
     });
     (d.rejected || []).forEach(function (r) {
       if (!SYNCED[r.k]) return;
@@ -2653,6 +2680,13 @@ window.JK_SYNC_CONFIG = {
         return;
       }
       if (sts > m.ts) {
+        if (k === 'jian_quiz_daily_bonus') {
+          var dmg0 = mergeDailyBonus(local, r.v);
+          if (dmg0 !== local) { rawSet(k, dmg0); changed = true; }
+          meta[k] = { ts: sts, dev: 'server' };
+          if (dmg0 !== r.v && !pending[k]) { pending[k] = { v: dmg0, ts: sts + 1 }; schedulePush(); }
+          return;
+        }
         rawSet(k, r.v);
         meta[k] = { ts: sts, dev: 'server' };
         changed = true;
@@ -2848,6 +2882,8 @@ window.JK_SYNC_CONFIG = {
 })();
 </script>
 <!-- ═══════════ JK-SYNC-END ═══════════ -->
+
+
 
 
 
@@ -3909,9 +3945,12 @@ window.JK_SYNC_CONFIG = {
     coins: 'jian_quiz_coin_log',
     dateCoupon: 'jian_quiz_date_coupon',
     chessRec: 'jian_quiz_chess_rec',
+    chessDay: 'jian_quiz_chess_day',
     /* --- 3단계: 타임타이머 · 집중 학습 보상 --- */
     focus: 'jian_quiz_focus_log',
-    freeTimer: 'jian_quiz_free_timer'
+    freeTimer: 'jian_quiz_free_timer',
+    /* --- 4단계: 주 2만 원 구조 — 퀴즈·집중 하루 상한 장부 --- */
+    daily: 'jian_quiz_daily_bonus'
   };
 
   function readJson(key, def) {
@@ -3994,7 +4033,7 @@ window.JK_SYNC_CONFIG = {
     chanceDeadline: 0,
     modalKind: 'clear',
     /* --- 2단계 --- */
-    betSel: 0,
+    betSel: 10,
     bet: 0,
     betOpen: false,
     shieldArmed: false,
@@ -4751,7 +4790,8 @@ window.JK_SYNC_CONFIG = {
     setThinkBubble('idle');
     state.stages++;
     localStorage.setItem(LS.stages, String(state.stages));
-    addCoins(300, '🏆 스테이지 ' + state.stageNum + ' 승리');
+    const stageBonus = addDailyBonus(100, '🏆 스테이지 ' + state.stageNum + ' 승리');
+    if (stageBonus < 100) announceDailyCap();
     unlockSticker('s5');
     if (state.stages >= 1) unlockSticker('s7');
     if (state.stages >= 3) unlockSticker('s8');
@@ -4797,7 +4837,7 @@ window.JK_SYNC_CONFIG = {
     state.rivalWrongPick = null;
     state.phase = 'bet';
     state.bet = 0;
-    state.betSel = 0;
+    state.betSel = 10;
     state.betOpen = false;
     state.shieldArmed = false;
 
@@ -4813,9 +4853,9 @@ window.JK_SYNC_CONFIG = {
   // ---------- 배팅 화면 (문제는 아직 안 보임) ----------
   const BETS = [
     { stake: 0, label: '연습' },
-    { stake: 100, label: '1배' },
-    { stake: 200, label: '2배' },
-    { stake: 300, label: '3배' }
+    { stake: 10, label: '1배' },
+    { stake: 20, label: '2배' },
+    { stake: 50, label: '5배' }
   ];
 
   function showBetPhase() {
@@ -5127,6 +5167,43 @@ window.JK_SYNC_CONFIG = {
     return amt;
   }
 
+  // ---------- 퀴즈·집중 보상 하루 상한(800P) ----------
+  // 주 2만 원 구조: 배팅 승리 순수익 + 스테이지 보너스 + 집중 학습 보상을
+  // 하루 800P까지만 준다(원금 회수는 상한 밖). 실제로 준 만큼을 돌려준다.
+  const DAILY_CAP = 800;
+  function dailyBonusRec() {
+    const k = todayKey();
+    const o = readJson(LS.daily, null);
+    if (!o || typeof o !== 'object' || o.d !== k) return { d: k, pts: 0, n: 0 };
+    return {
+      d: k,
+      pts: Math.max(0, Math.round(Number(o.pts) || 0)),
+      n: o.n ? 1 : 0
+    };
+  }
+  function saveDailyBonus(r) { writeJson(LS.daily, r); }
+  function dailyBonusLeft() { return Math.max(0, DAILY_CAP - dailyBonusRec().pts); }
+  function announceDailyCap(rec) {
+    const r = rec || dailyBonusRec();
+    if (r.n || r.pts < DAILY_CAP) return;
+    r.n = 1;
+    saveDailyBonus(r);
+    showToast('오늘 퀴즈·집중 보상 800P를 다 모았어요! 내일 다시 쌓여요');
+  }
+  function addDailyBonus(amount, why) {
+    const amt = Math.max(0, Math.round(Number(amount) || 0));
+    if (!amt) return 0;
+    const rec = dailyBonusRec();
+    const give = Math.min(amt, dailyBonusLeft());
+    if (give > 0) {
+      rec.pts += give;
+      saveDailyBonus(rec);
+      addCoins(give, why);
+      if (rec.pts >= DAILY_CAP) announceDailyCap(rec);
+    }
+    return give;
+  }
+
   // 노력 → 모자라면 용돈 순서로 결제
   function payCoins(amount, why) {
     const amt = Math.round(Number(amount) || 0);
@@ -5182,8 +5259,9 @@ window.JK_SYNC_CONFIG = {
     state.bet = 0;
     if (win) {
       addCoins(stake, '⚔️ 배팅 코인 회수');
-      addCoins(stake, '⚔️ 배팅 승리 상금');
-      setBetChip('win', '+' + fmtP(stake) + 'P');
+      const prize = addDailyBonus(stake, '⚔️ 배팅 승리 상금');
+      setBetChip('win', prize > 0 ? '+' + fmtP(prize) + 'P' : '상한 채움');
+      if (prize < stake) announceDailyCap();
     } else {
       setBetChip('lose', '-' + fmtP(stake) + 'P');
     }
@@ -5336,17 +5414,17 @@ window.JK_SYNC_CONFIG = {
 
   // ---------- 미션 기록 ----------
   const MISSIONS = [
-    { id: 'talk-en', icon: '🗣️', name: '나래랑 영어 대화하기', pts: 400, kind: 'call', prompt: '나래야! 나 지금 영어 대화 미션 할래!', desc: 'Go Magic! 표현으로 상황극' },
-    { id: 'talk-zh', icon: '🐼', name: '나래랑 중국어 대화하기', pts: 400, kind: 'call', prompt: '나래야! 나 지금 중국어 대화 미션 할래!', desc: '주음부호·간단한 문장' },
-    { id: 'piano', icon: '🎹', name: '나래한테 피아노 들려주기', pts: 400, kind: 'call', prompt: '나래야! 나 지금 피아노 연주 들려줄게!', desc: '오늘 친 곡을 들려줘요' },
-    { id: 'talk-song', icon: '🎤', name: '나래한테 노래 불러주기', pts: 400, kind: 'call', prompt: '나래야! 나 지금 노래 불러줄게, 전화해 줘!', desc: '좋아하는 노래 한 소절' },
-    { id: 'talk-recite', icon: '📜', name: '학교 암송(노래·구절) 들려주기', pts: 500, kind: 'call', prompt: '나래야! 나 학교에서 배운 암송 들려줄게, 전화해 줘!', desc: '교과서 구절·노래 암송' },
-    { id: 'academy', icon: '🎹', name: '피아노 학원 다녀왔어요', pts: 300, kind: 'daily', desc: '오늘 학원 완료' },
-    { id: 'swim', icon: '🏊', name: '수영 다녀왔어요', pts: 300, kind: 'daily', desc: '오늘 수영 완료' },
-    { id: 'jump', icon: '🏃', name: '줄넘기 했어요', pts: 300, kind: 'daily', desc: '100개 이상!' },
-    { id: 'sleep', icon: '🌙', name: '10시 전에 잤어요', pts: 500, kind: 'daily', desc: '아침에 확인해요' },
-    { id: 'teeth', icon: '🪥', name: '스스로 양치했어요', pts: 200, kind: 'daily', desc: '혼자서 꼼꼼히' },
-    { id: 'award', icon: '🏆', name: '상 받아오기', pts: 1500, kind: 'award', desc: '진짜 상일 때만! 상장 사진도 좋아요' }
+    { id: 'talk-en', icon: '🗣️', name: '나래랑 영어 대화하기', pts: 250, kind: 'call', prompt: '나래야! 나 지금 영어 대화 미션 할래!', desc: 'Go Magic! 표현으로 상황극' },
+    { id: 'talk-zh', icon: '🐼', name: '나래랑 중국어 대화하기', pts: 250, kind: 'call', prompt: '나래야! 나 지금 중국어 대화 미션 할래!', desc: '주음부호·간단한 문장' },
+    { id: 'piano', icon: '🎹', name: '나래한테 피아노 들려주기', pts: 250, kind: 'call', prompt: '나래야! 나 지금 피아노 연주 들려줄게!', desc: '오늘 친 곡을 들려줘요' },
+    { id: 'talk-song', icon: '🎤', name: '나래한테 노래 불러주기', pts: 250, kind: 'call', prompt: '나래야! 나 지금 노래 불러줄게, 전화해 줘!', desc: '좋아하는 노래 한 소절' },
+    { id: 'talk-recite', icon: '📜', name: '학교 암송(노래·구절) 들려주기', pts: 300, kind: 'call', prompt: '나래야! 나 학교에서 배운 암송 들려줄게, 전화해 줘!', desc: '교과서 구절·노래 암송' },
+    { id: 'academy', icon: '🎹', name: '피아노 학원 다녀왔어요', pts: 200, kind: 'daily', desc: '오늘 학원 완료' },
+    { id: 'swim', icon: '🏊', name: '수영 다녀왔어요', pts: 200, kind: 'daily', desc: '오늘 수영 완료' },
+    { id: 'jump', icon: '🏃', name: '줄넘기 했어요', pts: 200, kind: 'daily', desc: '100개 이상!' },
+    { id: 'sleep', icon: '🌙', name: '10시 전에 잤어요', pts: 300, kind: 'daily', desc: '아침에 확인해요' },
+    { id: 'teeth', icon: '🪥', name: '스스로 양치했어요', pts: 100, kind: 'daily', desc: '혼자서 꼼꼼히' },
+    { id: 'award', icon: '🏆', name: '상 받아오기', pts: 1000, kind: 'award', desc: '진짜 상일 때만! 상장 사진도 좋아요' }
   ];
 
   function missionLog() {
@@ -5528,8 +5606,8 @@ window.JK_SYNC_CONFIG = {
     let msg;
     if (!bookDone(key)) {
       markBookDone(key);
-      addCoins(1200, '📖 책 읽기 · ' + b.title);
-      msg = '📖 책 한 권 완성! +1,200P 코인이 들어왔어요.';
+      addCoins(1000, '📖 책 읽기 · ' + b.title);
+      msg = '📖 책 한 권 완성! +1,000P 코인이 들어왔어요.';
     } else {
       msg = '📖 다시 읽고 복습했어요! 최고야!'; 
     }
@@ -5936,7 +6014,7 @@ window.JK_SYNC_CONFIG = {
   /* ===================================================================
      ⏱️ 타임타이머 (Time Timer)
      · 자유시간(로블럭스·유튜브) 빨간 부채꼴 카운트다운
-     · 오늘 집중 학습 시간 표시 + 1분마다 +20P
+     · 오늘 집중 학습 시간 표시 + 1분당 +10P (하루 800P까지)
      =================================================================== */
   const TT_RED = '#E8413C';
   const TT_CX = 110, TT_CY = 110, TT_R = 92;
@@ -5952,7 +6030,7 @@ window.JK_SYNC_CONFIG = {
   let dbFlashTimer = null;
   let dbLastPaint = '';
 
-  // ---------- 오늘 집중 기록 (1분당 +20P) ----------
+  // ---------- 오늘 집중 기록 (1분당 +10P · 하루 800P 상한) ----------
   let focusLive = null;
   function focusRec() {
     const k = todayKey();
@@ -6265,7 +6343,7 @@ window.JK_SYNC_CONFIG = {
     sub.textContent = fr.min >= 60 ? '한 시간을 넘겼어요! 정말 대단해요'
       : (fr.min > 0 ? '빨간 시계가 한 바퀴 차면 1시간이에요' : '문제를 풀면 빨간 시계가 채워져요');
     msg.hidden = false;
-    msg.innerHTML = '⏱️ 문제를 풀거나 화면을 만질 때만 시간이 쌓여요.<br>1분마다 <b>+20P</b>가 자동으로 들어와요' +
+    msg.innerHTML = '⏱️ 문제를 풀거나 화면을 만질 때만 시간이 쌓여요.<br>1분마다 <b>+10P</b>가 자동으로 들어와요 (하루 800P까지)' +
       (fr.min > 0 ? '<br><span style="font-size:12px;opacity:0.8">오늘 ' + fr.min + '분 · 노력 포인트 +' + fmtP(fr.pts) + 'P</span>' : '');
   }
 
@@ -6335,14 +6413,19 @@ window.JK_SYNC_CONFIG = {
     if (dt > 0 && focusActive(now)) {
       const fr = focusRec();
       fr.sec += dt;
-      let gained = 0;
-      while (fr.sec >= 60) { fr.sec -= 60; fr.min += 1; fr.pts += 20; gained += 20; }
-      if (gained > 0) {
+      let minutes = 0;
+      while (fr.sec >= 60) { fr.sec -= 60; fr.min += 1; minutes += 1; }
+      if (minutes > 0) {
+        const want = minutes * 10;            // 1분당 +10P
+        const paid = addDailyBonus(want, '⏱️ 퀴즈 집중 학습 보상');
+        fr.pts += paid;                        // 실제로 받은 만큼만 기록
         saveFocusRec(fr);
         lastFocusSave = now;
-        addCoins(gained, '⏱️ 퀴즈 집중 학습 보상');
-        showToast('⏱️ 집중 학습 ' + fr.min + '분 · +' + gained + 'P');
-        flashDailyBar();
+        if (paid > 0) {
+          showToast('⏱️ 집중 학습 ' + fr.min + '분 · +' + paid + 'P');
+          flashDailyBar();
+        }
+        if (paid < want) announceDailyCap();
       } else if (now - lastFocusSave > 5000) {
         lastFocusSave = now;
         saveFocusRec(fr);
@@ -6794,13 +6877,15 @@ window.JK_SYNC_CONFIG = {
 
     let reward = 0;
     const longEnough = CH.plies >= 10;
-    if (longEnough && !CH.rewarded) {
+    const chessPaidToday = (localStorage.getItem(LS.chessDay) === todayKey());
+    if (longEnough && !CH.rewarded && !chessPaidToday) {
       CH.rewarded = true;
-      reward += 200;
-      addCoins(200, '♟️ 체스 끝까지 두기');
+      localStorage.setItem(LS.chessDay, todayKey());
+      reward += 100;
+      addCoins(100, '♟️ 체스 끝까지 두기');
       if (winner === 'w') {
-        reward += 500;
-        addCoins(500, '🏆 아빠를 이겼어요');
+        reward += 300;
+        addCoins(300, '🏆 아빠를 이겼어요');
       }
     }
 
@@ -6824,7 +6909,7 @@ window.JK_SYNC_CONFIG = {
     document.getElementById('crSub').textContent = sub;
     document.getElementById('crReward').innerHTML = reward > 0
       ? '<div class="m-pts big" style="display:inline-block;margin-bottom:10px;">🪙 +' + fmtP(reward) + 'P 획득!</div>'
-      : '<div class="tiny-note" style="margin:0 0 10px;">' + (longEnough ? '이번 판은 보너스가 없어요.' : '10수 이상 두면 +200P, 이기면 +500P 보너스!') + '</div>';
+      : '<div class="tiny-note" style="margin:0 0 10px;">' + (chessPaidToday ? '오늘 체스 보상은 이미 받았어요. 내일 또 받을 수 있어요!' : (longEnough ? '이번 판은 보너스가 없어요.' : '하루 1회 · 10수 이상 두면 +100P, 이기면 +300P 보너스!')) + '</div>';
     document.getElementById('crQuitRow').hidden = true;
     document.getElementById('crRow').hidden = false;
     document.getElementById('chessResult').classList.add('show');

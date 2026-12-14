@@ -2649,6 +2649,8 @@ window.JK_SYNC_CONFIG = {
     });
     rawWriteJson(ART_KEY, seen);
     if (changed) rawSet(GAL_KEY, JSON.stringify(gal));
+    /* 이 기기에만 있던 그림도 올린다 */
+    queueGallery(rawGet(GAL_KEY));
     return missing;
   }
 
@@ -2703,12 +2705,31 @@ window.JK_SYNC_CONFIG = {
   function pull() {
     return apiSync(0).then(function (d) {
       if (!d || !d.ok) return false;
-      var changed = applyState(d.state || []);
+      var rows = d.state || [];
+      var changed = applyState(rows);
       var missing = applyArtIndex(d.arts || []);
+      migrateLocal(rows);
       if (changed) hook();
       if (missing.length) fetchArts(missing);
       return changed;
     }).catch(function () { return false; });
+  }
+
+  /* 이 기기에만 있던 기록을 서버로 올린다(처음 켤 때 한 번) */
+  function migrateLocal(rows) {
+    var has = {};
+    (rows || []).forEach(function (r) { if (r && r.k) has[r.k] = 1; });
+    var n = 0;
+    for (var k in SYNCED) {
+      if (!SYNCED.hasOwnProperty(k) || has[k]) continue;
+      var v = rawGet(k);
+      if (v === null || v === '') continue;
+      var ts = (meta[k] && meta[k].ts) || (Date.now() - 1000);
+      meta[k] = { ts: ts, dev: deviceId() };
+      if (!pending[k]) pending[k] = { v: v, ts: ts };
+      n++;
+    }
+    if (n) { metaSave(); schedulePush(); }
   }
 
   /* ── 앱이 값을 쓸 때마다 알림 ────────────────────────────────── */
@@ -2779,6 +2800,8 @@ window.JK_SYNC_CONFIG = {
 })();
 </script>
 <!-- ═══════════ JK-SYNC-END ═══════════ -->
+
+
 
 
 

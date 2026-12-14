@@ -2344,6 +2344,54 @@
   <div class="chance-inner">💥 찬스!<br><span>지안이가 역전할 기회!</span></div>
 </div>
 
+<!-- ═══════════ JK-RESET-START : 2026-12-15 테스트 기록 1회 초기화 ═══════════ -->
+<script>
+/* 원장님 지시(2026-12-15): 테스트로 쌓인 기록(Lv.29 · 123문제 · 8스테이지)을 지운다.
+   · 기기마다 '처음 한 번'만 동작한다 — 표시 키(jian_quiz_reset_20261215)가 있으면 아무것도 하지 않는다.
+   · 지우는 것: 점수·지갑·미션·통장·갤러리·타이머·체스·아이템·소원 (아래 CLEAR 목록)
+   · 남기는 것: 책장(jian_quiz_books — 『어린 왕자』 기본 탑재)과 기기 취향 키(과목·단원·난이도)
+   · 지운 뒤에는 앱이 스스로 처음 상태로 시작한다: Lv.1 · 0문제 · 첫 입장 보너스 500P */
+(function () {
+  'use strict';
+  var MARK = 'jian_quiz_reset_20261215';
+  var CLEAR = [
+    'jian_quiz_xp', 'jian_quiz_level', 'jian_quiz_solved', 'jian_quiz_stages',
+    'jian_quiz_attempts', 'jian_quiz_best_combo', 'jian_quiz_stickers',
+    'jian_quiz_effort_pts', 'jian_quiz_deposit_pts', 'jian_quiz_mission_log',
+    'jian_quiz_coin_log', 'jian_quiz_cash_log', 'jian_quiz_gallery',
+    'jian_quiz_focus_log', 'jian_quiz_free_timer', 'jian_quiz_screen_log',
+    'jian_quiz_date_coupon', 'jian_quiz_chess_rec', 'jian_quiz_items', 'jian_quiz_wish'
+  ];
+  /* 동기화 장부(마지막으로 쓴 시각·서버에 올린 작품 번호)도 함께 비운다.
+     기기 이름(jian_sync_dev_v1)은 그대로 둔다. */
+  var HOUSE = ['jian_sync_meta_v1', 'jian_sync_arts_v1'];
+  var done = [];
+  try {
+    var ls = window.localStorage;
+    if (ls.getItem(MARK) === '1') return;
+    CLEAR.concat(HOUSE).forEach(function (k) {
+      try { if (ls.getItem(k) !== null) done.push(k); ls.removeItem(k); } catch (e) {}
+    });
+    ls.setItem(MARK, '1');
+    window.JK_RESET_20261215 = { ran: true, at: Date.now(), cleared: done };
+  } catch (e) {
+    window.JK_RESET_20261215 = { ran: false, error: String(e) };
+    return;
+  }
+  /* 지운 사실을 한 번만 알려 준다(지안이가 놀라지 않게 부드럽게) */
+  try {
+    document.addEventListener('DOMContentLoaded', function () {
+      var t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = '🔄 기록을 새로 시작해요! Lv.1 · 500P';
+      t.classList.add('show');
+      setTimeout(function () { t.classList.remove('show'); }, 3200);
+    });
+  } catch (e) {}
+})();
+</script>
+<!-- ═══════════ JK-RESET-END ═══════════ -->
+
 <!-- ═══════════ JK-SYNC-START : 가족 기록 동기화 (서울 서버) ═══════════ -->
 <script id="jk-sync-config">
 window.JK_SYNC_CONFIG = {
@@ -2800,6 +2848,7 @@ window.JK_SYNC_CONFIG = {
 })();
 </script>
 <!-- ═══════════ JK-SYNC-END ═══════════ -->
+
 
 
 

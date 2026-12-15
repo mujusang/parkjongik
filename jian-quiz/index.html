@@ -3251,6 +3251,8 @@ window.JK_SYNC_CONFIG = {
 
 
 
+
+
 <script>
 (async function() {
   try { if (window.JK_SYNC) await window.JK_SYNC.ready(); } catch (e) {}
@@ -4404,10 +4406,13 @@ window.JK_SYNC_CONFIG = {
   };
 
   function playTone(type) {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
+    const ctx = ttAudioCtxGet();          // 공용 컨텍스트 재사용(iOS 오디오 컨텍스트 개수 제한 회피)
+    if (!ctx) return;
     try {
-      const ctx = new Ctx();
+      if (ctx.state !== 'running' && ctx.resume) {
+        const p = ctx.resume();
+        if (p && p.catch) p.catch(function () {});
+      }
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.connect(gain);
@@ -6443,6 +6448,7 @@ window.JK_SYNC_CONFIG = {
   }
 
   function exchangeTime(min) {
+    unlockTimerAudio();                 // 쿠폰 교환 → 타이머 열기까지 같은 탭 안에서
     const rec = screenToday();
     const lim = screenLimit();
     const price = min * 100;   // 1분 = 100P (15분 1,500P · 30분 3,000P · 60분 6,000P)
@@ -6950,42 +6956,149 @@ window.JK_SYNC_CONFIG = {
   }
 
   // ---------- 소리 · 진동 ----------
-  function chimeWebAudio() {
+  // 오디오는 공용 AudioContext 하나만 쓴다.
+  // iOS 는 사용자가 누른 탭 밖에서 만들거나 깨운 컨텍스트를 무음 처리하므로,
+  // 타이머를 켜는 탭 안에서 미리 깨워 두고(unlockTimerAudio) 0:00 에는 그 컨텍스트로 울린다.
+  var ttAudioCtx = null;
+  var ttAudioUnlockedAt = 0;
+
+  function ttAudioCtxGet() {
+    if (ttAudioCtx) return ttAudioCtx;
     const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
+    if (!Ctx) return null;
+    try { ttAudioCtx = new Ctx(); } catch (e) { ttAudioCtx = null; }
+    return ttAudioCtx;
+  }
+
+  function ttAudioResume(ctx) {
+    if (!ctx) return;
     try {
-      const ctx = new Ctx();
-      const now = ctx.currentTime;
-      [[783.99, 0], [987.77, 0.16], [1174.66, 0.32], [1567.98, 0.5]].forEach(function(n) {
-        const osc = ctx.createOscillator();
-        const g = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(n[0], now + n[1]);
-        g.gain.setValueAtTime(0.0001, now + n[1]);
-        g.gain.exponentialRampToValueAtTime(0.16, now + n[1] + 0.03);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + n[1] + 1.1);
-        osc.connect(g);
-        g.connect(ctx.destination);
-        osc.start(now + n[1]);
-        osc.stop(now + n[1] + 1.2);
-      });
-      setTimeout(function() { try { ctx.close(); } catch (e) {} }, 2600);
+      if (ctx.state !== 'running' && ctx.resume) {
+        const p = ctx.resume();
+        if (p && p.catch) p.catch(function () {});
+      }
     } catch (e) {}
   }
 
-  function chime() {
+  // mp3 백업용 <audio> 를 탭 안에서 한 번 깨워 둔다 — 아이폰(피클 화면)에는 AudioContext 가 없어
+  // 이 mp3 가 주경로인데, iOS 는 탭 밖에서 처음 재생하는 소리를 막기 때문이다.
+  function ttWarmChimeFile() {
     const el = document.getElementById('ttChime');
-    let ok = false;
-    const touched = !navigator.userActivation || navigator.userActivation.hasBeenActive;
-    if (el) {
+    if (!el || el.dataset.warm === '1') return;
+    el.dataset.warm = '1';
+    try {
+      el.muted = true;                            // 소리 없이 재생 권한만 받는다
+      const p = el.play();
+      const done = function () {
+        try { el.pause(); el.currentTime = 0; el.muted = false; } catch (e) {}
+      };
+      if (p && p.then) p.then(function () { setTimeout(done, 150); }, function () { try { el.muted = false; } catch (e) {} });
+      else setTimeout(done, 150);
+    } catch (e) { try { el.muted = false; } catch (e2) {} }
+  }
+
+  // 사용자가 직접 누른 탭 핸들러 안에서 동기적으로 부른다 — 그래야 iOS 오디오 잠금이 풀린다.
+  function unlockTimerAudio() {
+    ttWarmChimeFile();                           // mp3 백업도 같은 탭 안에서 미리 깨워 둔다
+    const ctx = ttAudioCtxGet();
+    if (!ctx) return null;                       // 아이폰 피클 화면처럼 AudioContext 가 없으면 mp3 로 간다
+    ttAudioResume(ctx);
+    const now = Date.now();
+    if (ctx.state === 'running' && now - ttAudioUnlockedAt < 1500) return ctx;   // 이미 깨어 있어요
+    ttAudioUnlockedAt = now;
+    // 1) 0.01초 무음 버퍼 한 번 — iOS WebKit 오디오 잠금 해제의 정석
+    try {
+      const src = ctx.createBufferSource();
+      const g = ctx.createGain();
+      src.buffer = ctx.createBuffer(1, Math.max(1, Math.floor(ctx.sampleRate * 0.01)), ctx.sampleRate);
+      g.gain.value = 0;
+      src.connect(g);
+      g.connect(ctx.destination);
+      src.start(0);
+      src.onended = function () { try { src.disconnect(); g.disconnect(); } catch (e) {} };
+    } catch (e) {}
+    // 2) 음량 0.0001 의 무음 오실레이터 — WebKit 이 '지금 재생 중'으로 알아채게
+    try {
+      const osc = ctx.createOscillator();
+      const g2 = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = 440;
+      g2.gain.value = 0.0001;
+      osc.connect(g2);
+      g2.connect(ctx.destination);
+      const t0 = ctx.currentTime;
+      osc.start(t0);
+      osc.stop(t0 + 0.02);
+      osc.onended = function () { try { osc.disconnect(); g2.disconnect(); } catch (e) {} };
+    } catch (e) {}
+    return ctx;
+  }
+
+  // 내장 차임 멜로디 — mp3 파일이 없어도 운다 (밝은 4음, 두 번)
+  function ttChimeMelody(ctx, when) {
+    [[783.99, 0], [1046.5, 0.18], [1318.51, 0.36], [1567.98, 0.54]].forEach(function (n) {
+      [1, 2].forEach(function (mul, i) {
+        const t = when + n[1];
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = i ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(n[0] * mul, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(i ? 0.055 : 0.24, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 1.3);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 1.35);
+        osc.onended = function () { try { osc.disconnect(); g.disconnect(); } catch (e) {} };
+      });
+    });
+  }
+
+  // 0:00 — 깨워 둔 공용 컨텍스트로 울린다. 잠겨 있으면 resume() 이 끝난 뒤에 울린다.
+  function chimeWebAudio() {
+    const ctx = ttAudioCtxGet();
+    if (!ctx) return false;
+    let fired = false;
+    function fire() {
+      if (fired || !ctx || ctx.state !== 'running') return false;
+      fired = true;
       try {
-        el.currentTime = 0;
-        const p = el.play();
-        if (p && p.catch) p.catch(function() { if (touched) chimeWebAudio(); });
-        ok = true;
-      } catch (e) { ok = false; }
+        const t0 = ctx.currentTime + 0.03;
+        ttChimeMelody(ctx, t0);
+        ttChimeMelody(ctx, t0 + 1.8);
+      } catch (e) {}
+      return true;
     }
-    if (!ok && touched) chimeWebAudio();
+    if (fire()) return true;
+    ttAudioResume(ctx);
+    function again() { if (!fired) { if (ctx.state === 'running') fire(); else ttAudioResume(ctx); } }
+    try {
+      if (ctx.resume) {
+        const p = ctx.resume();
+        if (p && p.then) p.then(again, function () {});
+      }
+    } catch (e) {}
+    [350, 1000, 2000].forEach(function (ms) { setTimeout(again, ms); });
+    return false;
+  }
+
+  function chime() {
+    const touched = !navigator.userActivation || navigator.userActivation.hasBeenActive;
+    // 1순위 — 잠금 해제된 내장 Web Audio 차임
+    let rang = false;
+    try { rang = chimeWebAudio(); } catch (e) { rang = false; }
+    // 2순위 — AudioContext 가 없는 화면(아이폰 피클 화면 등)은 mp3 로 울린다
+    if (!rang) {
+      const el = document.getElementById('ttChime');
+      if (el) {
+        try {
+          el.currentTime = 0;
+          const p = el.play();
+          if (p && p.catch) p.catch(function () {});
+        } catch (e) {}
+      }
+    }
     try { if (touched && navigator.vibrate) navigator.vibrate([170, 90, 170]); } catch (e) {}
   }
 
@@ -7049,6 +7162,7 @@ window.JK_SYNC_CONFIG = {
 
   function ttOpenFree(min, title) {
     const m = Math.max(1, Math.round(Number(min) || 0));
+    unlockTimerAudio();                 // 탭 핸들러 안 — 여기서 오디오 잠금을 풀어 둔다
     freeTT.active = true;
     freeTT.total = m * 60;
     freeTT.left = m * 60;
@@ -7116,6 +7230,7 @@ window.JK_SYNC_CONFIG = {
 
   function ttStart() {
     if (ttView !== 'free') return;
+    unlockTimerAudio();                 // 탭 핸들러 안 — 0:00 차임이 울리도록 미리 깨운다
     if (freeTT.left <= 0) freeTT.left = freeTT.total;
     freeTT.finished = false;
     freeTT.running = true;
@@ -7126,6 +7241,7 @@ window.JK_SYNC_CONFIG = {
 
   function ttPause() {
     if (ttView !== 'free' || !freeTT.running) return;
+    unlockTimerAudio();
     freeTT.left = Math.max(0, (freeTT.deadline - Date.now()) / 1000);
     freeTT.running = false;
     saveFreeTT();
@@ -7133,6 +7249,7 @@ window.JK_SYNC_CONFIG = {
   }
 
   function ttReset() {
+    unlockTimerAudio();
     freeTT.running = false;
     freeTT.finished = false;
     freeTT.left = freeTT.total;
@@ -7225,6 +7342,10 @@ window.JK_SYNC_CONFIG = {
     };
     ['pointerdown', 'keydown', 'touchstart', 'click'].forEach(function(ev) {
       document.addEventListener(ev, function() { lastInputTs = Date.now(); }, { passive: true });
+    });
+    // 화면 어디를 눌러도 오디오 잠금을 한 번은 풀어 둔다(타이머로 가는 길이 어느 버튼이든 대비)
+    ['pointerdown', 'touchstart', 'keydown'].forEach(function(ev) {
+      document.addEventListener(ev, function() { unlockTimerAudio(); }, { passive: true, capture: true });
     });
     document.addEventListener('visibilitychange', function() {
       const fr = focusRec();

@@ -1786,6 +1786,289 @@
     .m-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .span-2 { grid-column: 1 / -1; }
   }
+
+  /* ══════════════════════════════════════════════════════════════════
+     2026-12-15 시인성 개편 (원장님: "블럭이 잘 안보여서 지안이가 못 찾는다")
+     · 상단 3대 탭 = 크고 색이 다른 카드, 스크롤해도 위에 붙어 있다
+     · 카드 테두리 2px · 제목 크게 · 안내 글씨 12.5px 이상
+     ══════════════════════════════════════════════════════════════════ */
+  :root {
+    --text-muted: #565266;
+    --border: #E6D2AE;
+    --ink-soft: #6B6480;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --text-muted: #B7BADC; --border: #414879; --ink-soft: #C4C7E4; }
+  }
+
+  /* ---------- 상단 3대 탭 : 크고 색이 다른 카드, 위에 고정 ---------- */
+  .main-tabs {
+    position: -webkit-sticky; position: sticky; top: 0; z-index: 45;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+    margin: 0 -14px; padding: 8px 14px 10px;
+    background: var(--bg);
+    border: none; border-radius: 0;
+    box-shadow: 0 10px 16px -14px rgba(34, 32, 48, 0.55);
+  }
+  .main-tab {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 1px; min-height: 62px; padding: 7px 4px;
+    border: 2px solid var(--tb-line); border-radius: 18px;
+    background: var(--tb-bg); color: var(--tb-ink);
+    font-family: 'Jua', 'Pretendard', sans-serif; font-size: 15px; font-weight: 700;
+    line-height: 1.1; letter-spacing: -0.3px; white-space: normal;
+    box-shadow: 0 3px 0 rgba(34, 32, 48, 0.08);
+    transition: transform 0.12s, box-shadow 0.15s, background 0.15s;
+  }
+  .main-tab .mt-ico { font-size: 23px; line-height: 1.15; }
+  .main-tab .mt-lbl { display: block; white-space: nowrap; }
+  .main-tab:active { transform: scale(0.97); }
+  .main-tab.active {
+    background: linear-gradient(160deg, var(--tb) 0%, var(--tb-dark) 100%);
+    border-color: var(--tb-dark); color: #fff;
+    box-shadow: 0 9px 18px -6px var(--tb-shadow), 0 0 0 3px var(--tb-ring);
+    transform: translateY(-1px);
+  }
+  .main-tab.active .mt-ico { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3)); }
+  .main-tab[data-view="battle"] {
+    --tb: #FF6A3D; --tb-dark: #E8481F; --tb-bg: #FFF0E8; --tb-line: #FFC0A6;
+    --tb-ink: #A5340F; --tb-ring: rgba(255, 106, 61, 0.2); --tb-shadow: rgba(232, 72, 31, 0.5);
+  }
+  .main-tab[data-view="mission"] {
+    --tb: #12B886; --tb-dark: #0B8A64; --tb-bg: #E6FBF2; --tb-line: #93E2C3;
+    --tb-ink: #0A6B4F; --tb-ring: rgba(18, 184, 134, 0.2); --tb-shadow: rgba(11, 138, 100, 0.45);
+  }
+  .main-tab[data-view="ledger"] {
+    --tb: #2E7BE0; --tb-dark: #1A56B2; --tb-bg: #EAF2FF; --tb-line: #A5C6F7;
+    --tb-ink: #14417F; --tb-ring: rgba(46, 123, 224, 0.2); --tb-shadow: rgba(26, 86, 178, 0.45);
+  }
+  @media (prefers-color-scheme: dark) {
+    .main-tab[data-view="battle"] { --tb-bg: #3A2018; --tb-line: #7E402B; --tb-ink: #FFC4AC; }
+    .main-tab[data-view="mission"] { --tb-bg: #10302A; --tb-line: #2E6E59; --tb-ink: #9BF0D2; }
+    .main-tab[data-view="ledger"] { --tb-bg: #14243F; --tb-line: #32538F; --tb-ink: #B2CDFF; }
+    .main-tab.active { color: #fff; }
+  }
+
+  /* ---------- 카드 · 제목 · 안내 글씨 ---------- */
+  .panel { border: 2px solid var(--border); padding: 15px 14px; }
+  .header, .quiz-card, .arena { border-width: 2px; }
+  .panel-title {
+    font-size: 19px; letter-spacing: -0.3px; margin-bottom: 11px; padding-bottom: 7px;
+    border-bottom: 2px solid var(--border);
+  }
+  .panel-hint { font-size: 12.5px; font-weight: 700; }
+  .tiny-note { font-size: 12.5px; line-height: 1.5; }
+  .q-meta { font-size: 13px; }
+  .q-sub { font-size: 15px; }
+  .race-title { font-size: 15px; }
+  .race-hint { font-size: 12.5px; color: var(--text-muted); }
+  .tab-btn { font-size: 16px; padding: 11px 15px; font-weight: 700; }
+  .diff-btn { font-size: 15px; padding: 9px 14px; }
+  .chip { font-size: 15px; padding: 8px 13px; }
+  .sum-lbl { font-size: 12.5px; }
+  .db-lbl { font-size: 12px; }
+  .db-val { font-size: 15px; }
+  .hud-lbl { font-size: 11.5px; color: rgba(255, 255, 255, 0.9); }
+  .item-btn { font-size: 12.5px; padding: 8px 3px; }
+  .item-btn .ib-ico { font-size: 19px; }
+
+  /* ---------- 주요 버튼 크게 ---------- */
+  .primary-btn { font-size: 18px; padding: 14px; border-radius: 16px; }
+  .open-btn { font-size: 21px; padding: 15px; }
+  .prompt-link { font-size: 17px; padding: 14px; border-radius: 15px; }
+  .prompt-link.small { font-size: 12.5px; padding: 8px 10px; }
+  .free-start { font-size: 16px; padding: 13px; }
+  .chess-open { font-size: 16px; padding: 12px 18px; }
+
+  /* ---------- 미션 카드 ---------- */
+  .m-card { border-width: 2px; padding: 10px 11px; gap: 10px; }
+  .m-ico { width: 38px; height: 38px; font-size: 20px; }
+  .m-name { font-size: 15.5px; }
+  .m-desc { font-size: 12.5px; }
+  .m-pts { font-size: 13px; padding: 3px 9px; }
+  .m-pts.big { font-size: 15px; padding: 4px 11px; }
+  .m-btn { font-size: 14.5px; padding: 10px 13px; border-radius: 12px; }
+  .atelier-btn { font-size: 15.5px; padding: 14px 6px; border-width: 2px; }
+  .atelier-btn span { font-size: 12.5px; padding: 2px 9px; }
+
+  /* ---------- 📖 1순위 낭독 배너 ---------- */
+  .quest-hero {
+    border: 3px solid var(--gold); border-radius: 24px; padding: 16px 15px 15px;
+    background:
+      radial-gradient(120% 90% at 0% 0%, #FFE7B8 0%, rgba(255, 231, 184, 0) 62%),
+      linear-gradient(150deg, #FFF8E6 0%, #FFEAD3 46%, #FFE1EB 100%);
+    box-shadow: 0 14px 28px -14px rgba(255, 138, 0, 0.6), 0 0 0 4px rgba(255, 184, 0, 0.14);
+  }
+  @media (prefers-color-scheme: dark) {
+    .quest-hero {
+      background:
+        radial-gradient(120% 90% at 0% 0%, #4A3A12 0%, rgba(74, 58, 18, 0) 62%),
+        linear-gradient(150deg, #3B2E12 0%, #3A2230 48%, #2A1C3A 100%);
+      box-shadow: 0 14px 28px -14px rgba(0, 0, 0, 0.65), 0 0 0 4px rgba(255, 184, 0, 0.18);
+    }
+  }
+  .quest-hero .qh-badge {
+    font-size: 12.5px; font-weight: 900; color: #7A4A00;
+    background: linear-gradient(135deg, #FFE38A, #FFC247);
+    border-radius: 999px; padding: 5px 12px;
+    box-shadow: 0 2px 6px rgba(255, 170, 0, 0.35);
+  }
+  @media (prefers-color-scheme: dark) {
+    .quest-hero .qh-badge { background: linear-gradient(135deg, #FFD98A, #FFB800); color: #4A2E00; }
+  }
+  .quest-hero .qh-title { font-size: 22px; line-height: 1.25; }
+  .quest-hero .qh-desc { font-size: 13.5px; line-height: 1.55; }
+  .quest-hero .prompt-link {
+    font-size: 18px; padding: 15px; border-radius: 16px;
+    background: linear-gradient(135deg, #FF7A3D 0%, #FF3D6E 100%);
+    box-shadow: 0 9px 20px -6px rgba(255, 61, 110, 0.55);
+  }
+  .qh-alt {
+    margin-top: 10px; padding: 9px 11px; border-radius: 13px;
+    background: rgba(255, 255, 255, 0.78); border: 2px dashed #F2C879;
+  }
+  @media (prefers-color-scheme: dark) { .qh-alt { background: rgba(255, 255, 255, 0.08); border-color: #6B5520; } }
+  .qh-alt-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 13px; font-weight: 700; color: var(--ink-soft); line-height: 1.4;
+  }
+  .qh-alt-row + .qh-alt-row { margin-top: 3px; }
+  .qh-alt-row b { font-family: 'Jua', sans-serif; font-size: 15px; color: #C2410C; white-space: nowrap; }
+  @media (prefers-color-scheme: dark) { .qh-alt-row b { color: #FFB27A; } }
+
+  /* ---------- 📞 나래랑 말하기 (회화) 카드 ---------- */
+  .talk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .talk-card {
+    display: flex; flex-direction: column; gap: 5px;
+    border: 2px solid #A9C8F7; border-radius: 18px; padding: 11px 10px;
+    background: linear-gradient(160deg, #EDF4FF 0%, #FFFFFF 78%);
+  }
+  .talk-card.zh { border-color: #F7B6B6; background: linear-gradient(160deg, #FFF0F0 0%, #FFFFFF 78%); }
+  @media (prefers-color-scheme: dark) {
+    .talk-card { background: linear-gradient(160deg, #16233D 0%, #1D203E 78%); border-color: #32538F; }
+    .talk-card.zh { background: linear-gradient(160deg, #3A1A1E 0%, #1D203E 78%); border-color: #7E3A40; }
+  }
+  .talk-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .talk-ico { font-size: 26px; line-height: 1; }
+  .talk-pts {
+    font-size: 13px; font-weight: 800; color: #8A5A00; background: var(--gold-bg);
+    border-radius: 999px; padding: 3px 9px; white-space: nowrap;
+  }
+  @media (prefers-color-scheme: dark) { .talk-pts { color: #FFD98A; } }
+  .talk-name { font-family: 'Jua', sans-serif; font-size: 16px; line-height: 1.2; }
+  .talk-meta { font-size: 12.5px; font-weight: 800; color: var(--text-muted); }
+  .talk-desc { font-size: 11.5px; line-height: 1.4; color: var(--ink-soft); font-weight: 600; }
+  .play-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-family: 'Jua', sans-serif; font-size: 16px; margin: 14px 0 8px;
+    padding-top: 12px; border-top: 2px dashed var(--border);
+  }
+  .talk-card .prompt-link.small { width: 100%; font-size: 13px; padding: 9px 8px; }
+  .talk-done {
+    width: 100%; border: 2px dashed var(--border); background: var(--bg-soft); color: var(--text-muted);
+    border-radius: 11px; padding: 9px 8px; font-family: 'Jua', sans-serif; font-size: 13px;
+  }
+  .talk-card.done { border-color: var(--mint); background: var(--mint-bg); }
+
+  /* ---------- 🎲 말놀이 (영어·중국어 단어 게임) ---------- */
+  .play-grid { display: grid; gap: 8px; }
+  .play-card {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 10px;
+    border: 2px solid #C9B8F5; border-left: 6px solid #7C5CE0; border-radius: 16px;
+    background: linear-gradient(100deg, #F2ECFF 0%, #FFFFFF 70%);
+    padding: 10px 11px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .play-card { background: linear-gradient(100deg, #241B3D 0%, #1D203E 70%); border-color: #4B3C7A; border-left-color: #9A7BF0; }
+    .play-card.done { background: var(--mint-bg); border-color: var(--mint); }
+  }
+  .play-card.done { background: var(--mint-bg); border-color: var(--mint); border-left-color: var(--mint); }
+  .play-ico {
+    flex: none; width: 38px; height: 38px; border-radius: 12px; background: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+    box-shadow: 0 2px 6px rgba(80, 60, 160, 0.14);
+  }
+  @media (prefers-color-scheme: dark) { .play-ico { background: #2E2856; } }
+  .play-body { flex: 1; min-width: 0; }
+  .play-name { font-family: 'Jua', sans-serif; font-size: 15.5px; line-height: 1.25; }
+  .play-desc { font-size: 12.5px; color: var(--text-muted); line-height: 1.4; }
+  .play-acts { grid-column: 1 / -1; display: flex; gap: 6px; margin-top: 4px; }
+  .play-acts > * { flex: 1; }
+  .play-pts {
+    font-size: 13px; font-weight: 800; color: #5B3FA8; background: #EDE6FF;
+    border-radius: 999px; padding: 3px 9px; white-space: nowrap;
+  }
+  @media (prefers-color-scheme: dark) { .play-pts { color: #D6C8FF; background: #33296A; } }
+  .play-ok {
+    font-family: 'Jua', sans-serif; font-size: 13px; color: var(--text-muted);
+    border: 2px dashed var(--border); border-radius: 10px; padding: 4px 8px;
+  }
+
+  /* ---------- 책장 카드 (퀴즈 · 낭독 두 버튼) ---------- */
+  .book-card { border-width: 2px; border-left-width: 6px; padding: 10px 11px; cursor: default; }
+  .book-card.read { border-left-color: var(--gold); background: var(--gold-bg); }
+  .bk-acts { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+  .bk-btn {
+    width: 100%; border: none; border-radius: 11px; padding: 9px 6px; cursor: pointer;
+    font-family: 'Jua', sans-serif; font-size: 13.5px; color: #fff; background: var(--indigo);
+  }
+  .bk-btn.read { background: linear-gradient(135deg, #FF8A3D, #FF3D6E); }
+  .bk-btn.read.done { background: var(--bg-soft); color: var(--text-muted); border: 2px dashed var(--border); cursor: default; }
+  .book-name { font-size: 15.5px; margin-top: 10px; }
+  .book-meta { font-size: 12px; }
+  .book-done { font-size: 12px; }
+
+  /* ---------- 통장 · 상점 · 자유시간 ---------- */
+  .bank { border-width: 2px; }
+  .bank-head { font-size: 17px; }
+  .bank-rate { font-size: 12px; }
+  .bank-sub { font-size: 12.5px; }
+  .bank-rules { font-size: 12.5px; }
+  .bs-lbl { font-size: 12.5px; }
+  .bs-num { font-size: 20px; }
+  .bs-sub { font-size: 12px; }
+  .exch-btn { font-size: 17px; padding: 12px 5px; border-width: 2px; }
+  .exch-btn span { font-size: 12.5px; }
+  .sm-top { font-size: 13px; }
+  .coupon-title { font-size: 15px; }
+  .coupon-sub { font-size: 12px; }
+  .dch-title { font-size: 15.5px; }
+  .dch-sub { font-size: 12.5px; }
+  .dch-state { font-size: 12.5px; }
+  .dch-btn { font-size: 16px; padding: 13px; }
+  .money-row input { font-size: 16px; padding: 12px; border-width: 2px; }
+  .money-row button { font-size: 15px; padding: 12px 13px; }
+  .wish-meta { font-size: 12.5px; }
+  .shop-item { border-width: 2px; padding: 10px 11px; }
+  .si-name { font-size: 15.5px; }
+  .si-desc { font-size: 12.5px; }
+  .si-buy { font-size: 14.5px; padding: 10px 12px; }
+  .pb-row { font-size: 13px; }
+  .pb-date { font-size: 11px; }
+  .chess-desc { font-size: 13px; }
+  .bet-panel { border-width: 2.5px; padding: 13px; }
+  .bet-have { font-size: 12.5px; }
+  .bet-opt { padding: 10px 2px; }
+  .bet-opt .bo-mult { font-size: 17px; }
+  .bet-opt .bo-amt { font-size: 12.5px; }
+  .bet-note { font-size: 12.5px; line-height: 1.5; }
+
+  /* ---------- 낭독·회화·말놀이 카드 : 단어 중간에서 줄이 끊기지 않게 ---------- */
+  .panel-title, .qh-title, .qh-desc, .talk-name, .talk-desc, .play-name, .play-desc,
+  .m-name, .m-desc, .book-name, .bet-note, .tiny-note, .chess-desc { word-break: keep-all; }
+
+  /* ---------- 넓은 화면(아이패드)에서도 낭독 → 회화·말놀이 순서 ---------- */
+  @media (min-width: 820px) {
+    .view-mission {
+      grid-template-areas:
+        "hero hero"
+        "talk talk"
+        "books art"
+        "mission mission"
+        "gallery gallery";
+    }
+    .m-talk { grid-area: talk; }
+  }
 </style>
 <!-- JK-PWA : 아이패드 미니 홈 화면에 추가하면 전체화면 앱처럼 -->
 <meta name="robots" content="noindex,nofollow">
@@ -1835,7 +2118,7 @@
     <button class="hud-go" id="hudGo" type="button" aria-label="통장 열기">›</button>
   </div>
 
-  <button class="daily-bar" id="dailyBar" type="button" title="문제를 풀거나 화면을 만질 때만 시간이 쌓여요 · 1분마다 +10P (하루 800P까지)">
+  <button class="daily-bar" id="dailyBar" type="button" title="문제를 풀거나 화면을 만질 때만 시간이 쌓여요 · 1분마다 +50P (하루 3,000P까지)">
     <span class="db-ring" id="dbRing"></span>
     <span class="db-txt">
       <span class="db-lbl">⏱️ 오늘 퀴즈·체스 집중</span>
@@ -1844,10 +2127,10 @@
     <span class="db-go">›</span>
   </button>
 
-  <nav class="main-tabs" id="mainTabs">
-    <button class="main-tab active" data-view="battle">⚔️ 퀴즈 배틀</button>
-    <button class="main-tab" data-view="mission">🌟 미션 · 나래</button>
-    <button class="main-tab" data-view="ledger">🏦 통장 · 상점</button>
+  <nav class="main-tabs" id="mainTabs" role="tablist" aria-label="메뉴">
+    <button class="main-tab active" data-view="battle" type="button" role="tab"><span class="mt-ico">⚔️</span><span class="mt-lbl">퀴즈 배틀</span></button>
+    <button class="main-tab" data-view="mission" type="button" role="tab"><span class="mt-ico">🌟</span><span class="mt-lbl">미션 · 나래</span></button>
+    <button class="main-tab" data-view="ledger" type="button" role="tab"><span class="mt-ico">🏦</span><span class="mt-lbl">통장 · 상점</span></button>
   </nav>
 
   <div class="view view-battle" id="viewBattle">
@@ -1966,7 +2249,7 @@
         <span class="bet-have">🪙 <b id="betEff">0</b> · 💵 <b id="betDep">0</b></span>
       </div>
       <div class="bet-grid" id="betGrid"></div>
-      <div class="bet-note">맞히면 <b>건 코인만큼 따고</b>, 틀리거나 라이벌에게 먼저 지면 <b>건 코인만큼 잃어요</b>. 🪙 노력에서 먼저 내요.<br>퀴즈·집중 보상은 하루 <b>800P</b>까지 모을 수 있어요.</div>
+      <div class="bet-note">맞히면 <b>건 코인만큼 따고</b>, 틀리거나 라이벌에게 먼저 지면 <b>건 코인만큼 잃어요</b>. 🪙 노력에서 먼저 내요.<br>퀴즈·집중 보상은 하루 <b>3,000P</b>까지 모을 수 있어요.</div>
       <button class="open-btn" id="openBtn" type="button">🎯 문제 열기</button>
     </div>
 
@@ -2021,14 +2304,30 @@
 
   <!-- ===================== 🌟 미션 · 나래 ===================== -->
   <div class="view view-mission" id="viewMission" hidden>
-    <section class="panel quest-hero span-2 m-hero">
+    <section class="panel quest-hero span-2 m-hero" id="readHero">
       <div class="qh-top">
-        <span class="qh-badge">⭐ 1순위 미션</span>
-        <span class="m-pts big">+1,000P</span>
+        <span class="qh-badge">👑 1순위 미션 · 가장 큰 보상</span>
+        <span class="m-pts big">+4,000P</span>
       </div>
-      <h2 class="qh-title">📖 책 읽고 맥락 퀴즈 풀기</h2>
-      <p class="qh-desc">나래한테 책을 소리 내어 읽어 주고, 다 읽으면 책장에서 퀴즈를 풀어요. 한 권을 끝내면 코인이 쏙!</p>
+      <h2 class="qh-title">📖 나래한테 책 소리 내어 읽어주기</h2>
+      <p class="qh-desc">눈으로만 읽는 것보다 <b>소리 내어 읽는 것</b>이 훨씬 좋아요. 나래한테 책을 읽어 주고, 다 읽으면 책장에서 맥락 퀴즈를 풀어요. 한 권을 끝내면 가장 큰 코인이 쏙!</p>
       <a class="prompt-link" href="prompt:나래야! 나 지금 책 읽어주고 맥락 퀴즈 풀래!">📞 나래한테 책 읽어주기</a>
+      <div class="qh-alt">
+        <div class="qh-alt-row"><span>📞 나래한테 통화로 읽어주기</span><b>4,000P</b></div>
+        <div class="qh-alt-row"><span>📖 혼자 읽고 책장에서 퀴즈만</span><b>2,500P</b></div>
+      </div>
+    </section>
+
+    <section class="panel span-2 m-talk">
+      <h2 class="panel-title">
+        <span>📞 나래랑 말하기</span>
+        <span class="panel-hint">하루 1번씩 · 아빠 PIN 승인</span>
+      </h2>
+      <div class="talk-grid" id="talkCards"></div>
+      <p class="tiny-note">나래가 전화를 걸면 한 문장씩 <b>핑퐁 퀴즈</b>로 주고받아요. 맞히고 따라 말하면 끝!</p>
+      <h3 class="play-head">🎲 말놀이 게임 <span class="panel-hint">하루 1번씩 · 아빠 PIN 승인</span></h3>
+      <div class="play-grid" id="playCards"></div>
+      <p class="tiny-note">영어·중국어로 <b>끝말잇기 · 주제 릴레이 · 스피드 퀴즈</b>를 나래랑 해요. 놀이처럼 말이 늘어요.</p>
     </section>
 
     <section class="panel span-2 m-books">
@@ -2037,6 +2336,7 @@
         <span class="panel-hint" id="bookHint">읽은 책 퀴즈</span>
       </h2>
       <div class="book-shelf" id="bookShelf"></div>
+      <p class="tiny-note">📖 퀴즈 = 혼자 읽고 맥락 퀴즈 풀기 · 📞 낭독 = 나래한테 <b>소리 내어</b> 읽어주고 받는 가장 큰 보상</p>
     </section>
 
     <section class="panel m-missions">
@@ -2053,10 +2353,10 @@
         <span class="panel-hint">그림 · 공작품</span>
       </h2>
       <div class="atelier-row">
-        <button class="atelier-btn" type="button" data-art="draw">🎨 그림 올리기<span>+600P</span></button>
-        <button class="atelier-btn" type="button" data-art="craft">✂️ 작품 올리기<span>+600P</span></button>
+        <button class="atelier-btn" type="button" data-art="draw">🎨 그림 올리기<span>+1,500P</span></button>
+        <button class="atelier-btn" type="button" data-art="craft">✂️ 작품 올리기<span>+1,500P</span></button>
       </div>
-      <p class="tiny-note">사진을 고르고 이름을 붙이면 갤러리에 전시돼요. 코인은 하루 2개까지 받을 수 있어요.</p>
+      <p class="tiny-note">사진을 고르고 이름을 붙이면 갤러리에 전시돼요. 코인은 하루 1개까지 받을 수 있어요.</p>
     </section>
 
     <section class="panel span-2 m-gallery">
@@ -2073,7 +2373,7 @@
     <section class="bank span-2">
       <div class="bank-head">
         <span>🏦 지안이 통장</span>
-        <span class="bank-rate">1P = 1원</span>
+        <span class="bank-rate">10,000P = 1,000원</span>
       </div>
       <div class="bank-total"><span id="bankTotal">0</span><span class="bank-unit">P</span></div>
       <div class="bank-sub" id="bankSub">모은 코인으로 시간도 사고, 용돈도 찾아요</div>
@@ -2115,9 +2415,10 @@
         <span id="smValue">0분 / 0분</span>
       </div>
       <div class="sm-track"><div class="sm-fill" id="smFill"></div></div>
-      <div class="exch-row">
-        <button class="exch-btn" type="button" data-min="15">15분<span>500P · 🪙만</span></button>
-        <button class="exch-btn" type="button" data-min="30">30분<span>1,000P · 🪙만</span></button>
+      <div class="exch-row three">
+        <button class="exch-btn" type="button" data-min="15">15분<span>1,500P · 🪙만</span></button>
+        <button class="exch-btn" type="button" data-min="30">30분<span>3,000P · 🪙만</span></button>
+        <button class="exch-btn" type="button" data-min="60">60분<span>6,000P · 🪙만</span></button>
       </div>
       <div id="couponList"></div>
     </section>
@@ -2125,26 +2426,26 @@
     <section class="panel">
       <h2 class="panel-title">
         <span>⏱️ 오늘 집중 학습 기록</span>
-        <span class="panel-hint">1분 = 10P</span>
+        <span class="panel-hint">1분 = 50P</span>
       </h2>
       <div class="sm-top">
         <span id="dbSetNow">오늘 0분</span>
         <span id="dbSetLeft">+0P</span>
       </div>
       <div class="sm-track"><div class="sm-fill red" id="dbSetFill" style="width:0%"></div></div>
-      <div class="tiny-note" id="dbSetNote">문제를 풀거나 화면을 만질 때만 시간이 쌓여요 · 1분마다 +10P가 자동으로 들어와요 · 퀴즈·집중 보상은 하루 800P까지</div>
+      <div class="tiny-note" id="dbSetNote">문제를 풀거나 화면을 만질 때만 시간이 쌓여요 · 1분마다 +50P가 자동으로 들어와요 · 퀴즈·집중 보상은 하루 3,000P까지</div>
     </section>
 
     <section class="panel">
       <h2 class="panel-title">
         <span>🛝 월·목 피아노 후 짬 놀이터</span>
-        <span class="panel-hint">30분 · 500P</span>
+        <span class="panel-hint">30분 · 2,000P</span>
       </h2>
       <div class="date-coupon-hero">
         <div class="dch-ico">🛝</div>
         <div class="dch-body">
           <div class="dch-title">월·목 피아노 후 아빠랑 30분 짬 놀이터권</div>
-          <div class="dch-sub">🪙 노력도 되고 💵 용돈도 돼요 · 500P · 주 1회 한정<br>월·목요일 피아노 학원 픽업 직후, 아빠랑 30분 반짝 놀이터 데이트</div>
+          <div class="dch-sub">🪙 노력도 되고 💵 용돈도 돼요 · 2,000P · 주 1회 한정<br>월·목요일 피아노 학원 픽업 직후, 아빠랑 30분 반짝 놀이터 데이트</div>
         </div>
         <button class="dch-btn" id="dateBtn" type="button">짬 놀이터권 받기</button>
         <div class="dch-state" id="dchState"></div>
@@ -2155,11 +2456,11 @@
     <section class="panel">
       <h2 class="panel-title">
         <span>💵 용돈 출금 · 입금</span>
-        <span class="panel-hint">1,000P = 1,000원</span>
+        <span class="panel-hint">10,000P = 1,000원</span>
       </h2>
-      <div class="tiny-note" style="margin:0 0 4px;">출금은 🪙 노력 포인트에서만, 입금은 아빠 PIN이 필요해요.</div>
+      <div class="tiny-note" style="margin:0 0 4px;">1,000원 = 10,000P · 출금은 🪙 노력 포인트에서만, 입금은 아빠 PIN이 필요해요.</div>
       <div class="money-row">
-        <input id="cashOutAmt" type="number" inputmode="numeric" min="1000" step="1000" placeholder="출금 금액 (원)">
+        <input id="cashOutAmt" type="number" inputmode="numeric" min="1000" step="1000" placeholder="출금 금액 (원) · 1,000원 = 10,000P">
         <button id="cashOutBtn" type="button">출금 신청</button>
       </div>
       <div class="money-row">
@@ -2201,7 +2502,7 @@
     <section class="panel chess-card span-2">
       <div>
         <div class="chess-title">♟️ 아빠랑 체스</div>
-        <div class="chess-desc">언제든 무료! 하루 1회 · 끝까지 두면 <b>+100P</b>, 아빠를 이기면 <b>+300P</b></div>
+        <div class="chess-desc">언제든 무료! 하루 1회 · 끝까지 두면 <b>+500P</b>, 아빠를 이기면 <b>+1,500P</b></div>
         <div class="tiny-note" id="chessStat"></div>
       </div>
       <button class="primary-btn chess-open" id="openChessBtn" type="button">체스판 열기</button>
@@ -2343,57 +2644,6 @@
 <div class="chance-flash" id="chanceFlash">
   <div class="chance-inner">💥 찬스!<br><span>지안이가 역전할 기회!</span></div>
 </div>
-
-<!-- ═══════════ JK-RESET-START : 2026-12-15 테스트 기록 1회 초기화 ═══════════ -->
-<script>
-/* 원장님 지시(2026-12-15): 테스트로 쌓인 기록(Lv.29 · 123문제 · 8스테이지)을 지운다.
-   · 기기마다 '처음 한 번'만 동작한다 — 표시 키(jian_quiz_reset_20261215)가 있으면 아무것도 하지 않는다.
-   · 지우는 것: 점수·지갑·미션·통장·갤러리·타이머·체스·아이템·소원 (아래 CLEAR 목록)
-   · 남기는 것: 책장(jian_quiz_books — 『어린 왕자』 기본 탑재)과 기기 취향 키(과목·단원·난이도)
-   · 지운 뒤에는 앱이 스스로 처음 상태로 시작한다: Lv.1 · 0문제 · 첫 입장 보너스 500P */
-(function () {
-  'use strict';
-  var MARK = 'jian_quiz_reset_20261215';
-  var CLEAR = [
-    'jian_quiz_xp', 'jian_quiz_level', 'jian_quiz_solved', 'jian_quiz_stages',
-    'jian_quiz_attempts', 'jian_quiz_best_combo', 'jian_quiz_stickers',
-    'jian_quiz_effort_pts', 'jian_quiz_deposit_pts', 'jian_quiz_mission_log',
-    'jian_quiz_coin_log', 'jian_quiz_cash_log', 'jian_quiz_gallery',
-    'jian_quiz_focus_log', 'jian_quiz_free_timer', 'jian_quiz_screen_log',
-    'jian_quiz_date_coupon', 'jian_quiz_chess_rec', 'jian_quiz_items', 'jian_quiz_wish'
-  ];
-  /* 동기화 장부(마지막으로 쓴 시각·서버에 올린 작품 번호)도 함께 비운다.
-     기기 이름(jian_sync_dev_v1)은 그대로 둔다. */
-  var HOUSE = ['jian_sync_meta_v1', 'jian_sync_arts_v1'];
-  var done = [];
-  try {
-    var ls = window.localStorage;
-    if (ls.getItem(MARK) === '1') return;
-    CLEAR.concat(HOUSE).forEach(function (k) {
-      try { if (ls.getItem(k) !== null) done.push(k); ls.removeItem(k); } catch (e) {}
-    });
-    ls.setItem(MARK, '1');
-    window.JK_RESET_20261215 = { ran: true, at: Date.now(), cleared: done };
-  } catch (e) {
-    window.JK_RESET_20261215 = { ran: false, error: String(e) };
-    return;
-  }
-  /* 지운 사실을 한 번만 알려 준다(지안이가 놀라지 않게 부드럽게) */
-  try {
-    document.addEventListener('DOMContentLoaded', function () {
-      var t = document.getElementById('toast');
-      if (!t) return;
-      t.textContent = '🔄 기록을 새로 시작해요! Lv.1 · 500P';
-      t.classList.add('show');
-      setTimeout(function () { t.classList.remove('show'); }, 3200);
-    });
-  } catch (e) {}
-})();
-</script>
-<!-- ═══════════ JK-RESET-END ═══════════ -->
-
-
-
 
 <!-- ═══════════ JK-SYNC-START : 가족 기록 동기화 (서울 서버) ═══════════ -->
 <script id="jk-sync-config">
@@ -2886,6 +3136,12 @@ window.JK_SYNC_CONFIG = {
 })();
 </script>
 <!-- ═══════════ JK-SYNC-END ═══════════ -->
+
+
+
+
+
+
 
 
 
@@ -4038,7 +4294,7 @@ window.JK_SYNC_CONFIG = {
     chanceDeadline: 0,
     modalKind: 'clear',
     /* --- 2단계 --- */
-    betSel: 10,
+    betSel: 50,
     bet: 0,
     betOpen: false,
     shieldArmed: false,
@@ -4795,8 +5051,8 @@ window.JK_SYNC_CONFIG = {
     setThinkBubble('idle');
     state.stages++;
     localStorage.setItem(LS.stages, String(state.stages));
-    const stageBonus = addDailyBonus(100, '🏆 스테이지 ' + state.stageNum + ' 승리');
-    if (stageBonus < 100) announceDailyCap();
+    const stageBonus = addDailyBonus(STAGE_WIN_PTS, '🏆 스테이지 ' + state.stageNum + ' 승리');
+    if (stageBonus < STAGE_WIN_PTS) announceDailyCap();
     unlockSticker('s5');
     if (state.stages >= 1) unlockSticker('s7');
     if (state.stages >= 3) unlockSticker('s8');
@@ -4842,7 +5098,7 @@ window.JK_SYNC_CONFIG = {
     state.rivalWrongPick = null;
     state.phase = 'bet';
     state.bet = 0;
-    state.betSel = 10;
+    state.betSel = 50;
     state.betOpen = false;
     state.shieldArmed = false;
 
@@ -4856,11 +5112,12 @@ window.JK_SYNC_CONFIG = {
   }
 
   // ---------- 배팅 화면 (문제는 아직 안 보임) ----------
+  // 2026-12-15 개편 — 배팅 0 · 50 · 100 · 200P (기본 50P)
   const BETS = [
     { stake: 0, label: '연습' },
-    { stake: 10, label: '1배' },
-    { stake: 20, label: '2배' },
-    { stake: 50, label: '5배' }
+    { stake: 50, label: '1배' },
+    { stake: 100, label: '2배' },
+    { stake: 200, label: '4배' }
   ];
 
   function showBetPhase() {
@@ -5172,10 +5429,14 @@ window.JK_SYNC_CONFIG = {
     return amt;
   }
 
-  // ---------- 퀴즈·집중 보상 하루 상한(800P) ----------
-  // 주 2만 원 구조: 배팅 승리 순수익 + 스테이지 보너스 + 집중 학습 보상을
-  // 하루 800P까지만 준다(원금 회수는 상한 밖). 실제로 준 만큼을 돌려준다.
-  const DAILY_CAP = 800;
+  // ---------- 퀴즈·집중 보상 하루 상한(3,000P) ----------
+  // 2026-12-15 개편(10,000P = 1,000원) — 배팅 승리 순수익 + 스테이지 보너스 + 집중 학습 보상을
+  // 하루 3,000P까지만 준다(원금 회수는 상한 밖). 실제로 준 만큼을 돌려준다.
+  const DAILY_CAP = 3000;
+  const STAGE_WIN_PTS = 500;      /* 스테이지 하나 이길 때 */
+  const FOCUS_PTS_PER_MIN = 50;   /* 집중 학습 1분 */
+  const CHESS_FINISH_PTS = 500;   /* 체스 끝까지 두기 */
+  const CHESS_WIN_PTS = 1500;     /* 아빠를 이김 */
   function dailyBonusRec() {
     const k = todayKey();
     const o = readJson(LS.daily, null);
@@ -5193,7 +5454,7 @@ window.JK_SYNC_CONFIG = {
     if (r.n || r.pts < DAILY_CAP) return;
     r.n = 1;
     saveDailyBonus(r);
-    showToast('오늘 퀴즈·집중 보상 800P를 다 모았어요! 내일 다시 쌓여요');
+    showToast('오늘 퀴즈·집중 보상 3,000P를 다 모았어요! 내일 다시 쌓여요');
   }
   function addDailyBonus(amount, why) {
     const amt = Math.max(0, Math.round(Number(amount) || 0));
@@ -5300,9 +5561,9 @@ window.JK_SYNC_CONFIG = {
 
   // ---------- 아이템 ----------
   const SHOP = [
-    { id: 'ice', ico: '❄️', name: '얼음', price: 200, desc: '라이벌 생각 타이머를 5초 멈춰요' },
-    { id: 'fifty', ico: '🔍', name: '50:50', price: 150, desc: '이번 문제의 오답 보기 2개를 지워요' },
-    { id: 'shield', ico: '🛡️', name: '실드', price: 200, desc: '오답·패배 때 코인과 HP를 1번 지켜요' }
+    { id: 'ice', ico: '❄️', name: '얼음', price: 400, desc: '라이벌 생각 타이머를 5초 멈춰요' },
+    { id: 'fifty', ico: '🔍', name: '50:50', price: 300, desc: '이번 문제의 오답 보기 2개를 지워요' },
+    { id: 'shield', ico: '🛡️', name: '실드', price: 400, desc: '오답·패배 때 코인과 HP를 1번 지켜요' }
   ];
 
   function saveItems() { writeJson(LS.items, state.items); }
@@ -5418,19 +5679,107 @@ window.JK_SYNC_CONFIG = {
   }
 
   // ---------- 미션 기록 ----------
+  // 2026-12-15 개편 — 낭독·피아노·생활 미션 800~1,200P · 상 3,000P
+  // talk-en / talk-zh 는 목록이 아니라 '📞 나래랑 말하기' 카드로 따로 보여 준다(group:'talk').
   const MISSIONS = [
-    { id: 'talk-en', icon: '🗣️', name: '나래랑 영어 대화하기', pts: 250, kind: 'call', prompt: '나래야! 나 지금 영어 대화 미션 할래!', desc: 'Go Magic! 표현으로 상황극' },
-    { id: 'talk-zh', icon: '🐼', name: '나래랑 중국어 대화하기', pts: 250, kind: 'call', prompt: '나래야! 나 지금 중국어 대화 미션 할래!', desc: '주음부호·간단한 문장' },
-    { id: 'piano', icon: '🎹', name: '나래한테 피아노 들려주기', pts: 250, kind: 'call', prompt: '나래야! 나 지금 피아노 연주 들려줄게!', desc: '오늘 친 곡을 들려줘요' },
-    { id: 'talk-song', icon: '🎤', name: '나래한테 노래 불러주기', pts: 250, kind: 'call', prompt: '나래야! 나 지금 노래 불러줄게, 전화해 줘!', desc: '좋아하는 노래 한 소절' },
-    { id: 'talk-recite', icon: '📜', name: '학교 암송(노래·구절) 들려주기', pts: 300, kind: 'call', prompt: '나래야! 나 학교에서 배운 암송 들려줄게, 전화해 줘!', desc: '교과서 구절·노래 암송' },
-    { id: 'academy', icon: '🎹', name: '피아노 학원 다녀왔어요', pts: 200, kind: 'daily', desc: '오늘 학원 완료' },
-    { id: 'swim', icon: '🏊', name: '수영 다녀왔어요', pts: 200, kind: 'daily', desc: '오늘 수영 완료' },
-    { id: 'jump', icon: '🏃', name: '줄넘기 했어요', pts: 200, kind: 'daily', desc: '100개 이상!' },
-    { id: 'sleep', icon: '🌙', name: '10시 전에 잤어요', pts: 300, kind: 'daily', desc: '아침에 확인해요' },
-    { id: 'teeth', icon: '🪥', name: '스스로 양치했어요', pts: 100, kind: 'daily', desc: '혼자서 꼼꼼히' },
-    { id: 'award', icon: '🏆', name: '상 받아오기', pts: 1000, kind: 'award', desc: '진짜 상일 때만! 상장 사진도 좋아요' }
+    { id: 'talk-en', group: 'talk', flag: '🇺🇸', icon: '🇺🇸', name: '나래랑 영어 핑퐁 퀴즈', pts: 2000, kind: 'call', prompt: '나래야! 나 지금 영어 회화 연습할래!', desc: '한 문장 맞히고 따라 말하는 영어 스피킹 퀴즈!' },
+    { id: 'talk-zh', group: 'talk', flag: '🇹🇼', icon: '🇹🇼', name: '나래랑 중국어 핑퐁 퀴즈', pts: 2000, kind: 'call', prompt: '나래야! 나 지금 중국어 회화 연습할래!', desc: '주음부호·간단 회화 주고받는 중국어 스피킹 퀴즈!' },
+    { id: 'play-en-chain', group: 'play', icon: '🔗', name: '영어 끝말잇기', pts: 1000, kind: 'call', prompt: '나래야! 나랑 영어 끝말잇기 하자!', desc: 'apple → elephant, 마지막 글자로 이어 말해요' },
+    { id: 'play-zh-topic', group: 'play', icon: '🗂️', name: '중국어 주제 릴레이', pts: 1000, kind: 'call', prompt: '나래야! 나랑 중국어 주제 릴레이 하자!', desc: '주제 하나로 苹果·香蕉처럼 단어를 이어요' },
+    { id: 'play-speed', group: 'play', icon: '⚡', name: '알파벳·주음부호 스피드 퀴즈', pts: 1000, kind: 'call', prompt: '나래야! 나랑 알파벳·주음부호 스피드 퀴즈 하자!', desc: 'ㄅㄆㄇㄈ·A~Z를 10초 안에 맞히기' },
+    { id: 'piano', icon: '🎹', name: '나래한테 피아노 들려주기', pts: 1000, kind: 'call', prompt: '나래야! 나 지금 피아노 연주 들려줄게!', desc: '오늘 친 곡을 들려줘요' },
+    { id: 'talk-song', icon: '🎤', name: '나래한테 노래 불러주기', pts: 1000, kind: 'call', prompt: '나래야! 나 지금 노래 불러줄게, 전화해 줘!', desc: '좋아하는 노래 한 소절' },
+    { id: 'talk-recite', icon: '📜', name: '학교 암송(노래·구절) 들려주기', pts: 1200, kind: 'call', prompt: '나래야! 나 학교에서 배운 암송 들려줄게, 전화해 줘!', desc: '교과서 구절·노래 암송' },
+    { id: 'academy', icon: '🎹', name: '피아노 학원 다녀왔어요', pts: 800, kind: 'daily', desc: '오늘 학원 완료' },
+    { id: 'swim', icon: '🏊', name: '수영 다녀왔어요', pts: 800, kind: 'daily', desc: '오늘 수영 완료' },
+    { id: 'jump', icon: '🏃', name: '줄넘기 했어요', pts: 800, kind: 'daily', desc: '100개 이상!' },
+    { id: 'sleep', icon: '🌙', name: '10시 전에 잤어요', pts: 1000, kind: 'daily', desc: '아침에 확인해요' },
+    { id: 'teeth', icon: '🪥', name: '스스로 양치했어요', pts: 800, kind: 'daily', desc: '혼자서 꼼꼼히' },
+    { id: 'award', icon: '🏆', name: '상 받아오기', pts: 3000, kind: 'award', desc: '진짜 상일 때만! 상장 사진도 좋아요' }
   ];
+
+  /* 📞 나래랑 말하기 카드(영어·중국어 회화) — 하루 한 번씩 */
+  function talkMissions() { return MISSIONS.filter(function(m) { return m.group === 'talk'; }); }
+  /* 🎲 말놀이(끝말잇기·주제 릴레이·스피드 퀴즈) — 하루 한 번씩 */
+  function playMissions() { return MISSIONS.filter(function(m) { return m.group === 'play'; }); }
+
+  function renderPlayCards() {
+    const box = document.getElementById('playCards');
+    if (!box) return;
+    box.innerHTML = '';
+    playMissions().forEach(function(m) {
+      const done = doneToday(m.id);
+      const card = document.createElement('div');
+      card.className = 'play-card' + (done ? ' done' : '');
+      card.innerHTML =
+        '<div class="play-ico">' + m.icon + '</div>' +
+        '<div class="play-body"><div class="play-name">' + esc(m.name) + '</div>' +
+        '<div class="play-desc">' + esc(m.desc || '') + '</div></div>';
+      const pts = document.createElement('span');
+      pts.className = 'play-pts';
+      pts.textContent = '+' + fmtP(m.pts) + 'P';
+      card.appendChild(pts);
+      const acts = document.createElement('div');
+      acts.className = 'play-acts';
+      if (done) {
+        const ok = document.createElement('span');
+        ok.className = 'play-ok';
+        ok.textContent = '오늘 완료 ✔ 내일 또 해요';
+        acts.appendChild(ok);
+      } else {
+        const a = document.createElement('a');
+        a.className = 'prompt-link small';
+        a.href = 'prompt:' + m.prompt;
+        a.textContent = '📞 나래한테 말 걸기';
+        acts.appendChild(a);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'm-btn check';
+        btn.textContent = '다 했어요 · +' + fmtP(m.pts) + 'P';
+        btn.onclick = function() { claimMission(m); };
+        acts.appendChild(btn);
+      }
+      card.appendChild(acts);
+      box.appendChild(card);
+    });
+  }
+
+  function renderTalkCards() {
+    const box = document.getElementById('talkCards');
+    if (!box) return;
+    box.innerHTML = '';
+    talkMissions().forEach(function(m) {
+      const done = doneToday(m.id);
+      const card = document.createElement('div');
+      card.className = 'talk-card' + (m.id === 'talk-zh' ? ' zh' : '') + (done ? ' done' : '');
+      card.innerHTML =
+        '<div class="talk-top"><span class="talk-ico">' + m.flag + '</span>' +
+        '<span class="talk-pts">+' + fmtP(m.pts) + 'P</span></div>' +
+        '<div class="talk-name">' + esc(m.name) + '</div>' +
+        '<div class="talk-meta">5분 · ' + (done ? '오늘 완료 ✔' : '오늘 1번') + '</div>' +
+        '<div class="talk-desc">' + esc(m.desc || '') + '</div>';
+      if (done) {
+        const d = document.createElement('div');
+        d.className = 'talk-done';
+        d.textContent = '완료 ✔ 내일 또 해요';
+        card.appendChild(d);
+      } else {
+        const a = document.createElement('a');
+        a.className = 'prompt-link small';
+        a.href = 'prompt:' + m.prompt;
+        a.textContent = '📞 나래 연결';
+        card.appendChild(a);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'talk-done';
+        btn.style.cssText = 'cursor:pointer;background:' + (m.id === 'talk-zh' ? '#EF4444' : '#2563EB') + ';color:#fff;border:none;';
+        btn.textContent = '다 했어요 · 받기';
+        btn.onclick = function() { claimMission(m); };
+        card.appendChild(btn);
+      }
+      box.appendChild(card);
+    });
+  }
 
   function missionLog() {
     const m = readJson(LS.missions, {});
@@ -5466,6 +5815,8 @@ window.JK_SYNC_CONFIG = {
     markMission(m.id);
     addCoins(m.pts, '🌟 ' + m.name);
     renderMissions();
+    renderTalkCards();
+    renderPlayCards();
     showToast('🌟 ' + m.name + ' +' + fmtP(m.pts) + 'P!');
   }
 
@@ -5473,7 +5824,7 @@ window.JK_SYNC_CONFIG = {
     const box = document.getElementById('missionList');
     if (!box) return;
     box.innerHTML = '';
-    MISSIONS.forEach(function(m) {
+    MISSIONS.filter(function(m) { return !m.group; }).forEach(function(m) {
       const done = doneToday(m.id);
       const card = document.createElement('div');
       card.className = 'm-card' + (done ? ' done' : '');
@@ -5529,6 +5880,13 @@ window.JK_SYNC_CONFIG = {
     return SAMPLE_BOOKS;
   }
 
+  /* 책 보상 — 혼자 읽고 퀴즈 2,500P · 나래한테 소리 내어 읽어주기 4,000P(최고) */
+  const BOOK_PTS_SOLO = 2500;
+  const BOOK_PTS_READ = 4000;
+
+  function bookKeyOf(b) { return 'book:' + (b.id || b.title); }
+  function readKeyOf(b) { return 'read:' + (b.id || b.title); }
+
   function renderBookShelf() {
     const box = document.getElementById('bookShelf');
     if (!box) return;
@@ -5537,19 +5895,49 @@ window.JK_SYNC_CONFIG = {
     let qn = 0;
     books.forEach(function(b) {
       qn += b.quizzes.length;
-      const key = 'book:' + (b.id || b.title);
+      const key = bookKeyOf(b);
+      const readKey = readKeyOf(b);
       const done = bookDone(key);
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'book-card' + (done ? ' done' : '');
-      btn.innerHTML = (done ? '<span class="book-done">✔ 읽었어요</span>' : '') +
+      const readDone = bookDone(readKey);
+      const card = document.createElement('div');
+      card.className = 'book-card' + (done ? ' done' : '') + (readDone ? ' read' : '');
+      card.innerHTML = (readDone ? '<span class="book-done">📞 낭독 완료</span>' : (done ? '<span class="book-done">✔ 읽었어요</span>' : '')) +
         '<div class="book-emoji">' + esc(b.emoji || '📖') + '</div>' +
         '<div class="book-name">' + esc(b.title) + '</div>' +
         '<div class="book-meta">' + esc(b.author || '') + ' · 퀴즈 ' + b.quizzes.length + '개</div>';
-      btn.onclick = function() { openBook(b); };
-      box.appendChild(btn);
+      const acts = document.createElement('div');
+      acts.className = 'bk-acts';
+      const quizBtn = document.createElement('button');
+      quizBtn.type = 'button';
+      quizBtn.className = 'bk-btn';
+      quizBtn.textContent = done ? '📖 퀴즈 다시' : '📖 퀴즈 2,500P';
+      quizBtn.onclick = function() { openBook(b); };
+      acts.appendChild(quizBtn);
+      const readBtn = document.createElement('button');
+      readBtn.type = 'button';
+      readBtn.className = 'bk-btn read' + (readDone ? ' done' : '');
+      readBtn.textContent = readDone ? '📞 낭독 ✔' : '📞 낭독 4,000P';
+      readBtn.disabled = readDone;
+      readBtn.onclick = function() { claimReadAloud(b); };
+      acts.appendChild(readBtn);
+      card.appendChild(acts);
+      box.appendChild(card);
     });
     document.getElementById('bookHint').textContent = books.length + '권 · 퀴즈 ' + qn + '개';
+  }
+
+  /* 📞 나래한테 소리 내어 읽어주고 받는 최고 보상 — 한 권에 4,000P까지만(이미 혼자 읽었으면 차액) */
+  async function claimReadAloud(b) {
+    const readKey = readKeyOf(b);
+    if (bookDone(readKey)) { showToast('이 책은 이미 낭독 보상을 받았어요'); return; }
+    const give = bookDone(bookKeyOf(b)) ? (BOOK_PTS_READ - BOOK_PTS_SOLO) : BOOK_PTS_READ;
+    const ok = await askPin('📞 「' + esc(b.title) + '」을 나래한테 <b>소리 내어</b> 읽어줬어요?<br>' + fmtP(give) + 'P를 드릴까요?<br>아빠 PIN 4자리를 눌러 주세요.');
+    if (!ok) return;
+    markBookDone(readKey);
+    addCoins(give, '📞 낭독 · ' + b.title);
+    renderBookShelf();
+    renderMissions();
+    showToast('📞 소리 내어 읽기 최고 보상! +' + fmtP(give) + 'P');
   }
 
   let rq = null;
@@ -5607,12 +5995,16 @@ window.JK_SYNC_CONFIG = {
       renderRq();
       return;
     }
-    const key = 'book:' + (b.id || b.title);
+    const key = bookKeyOf(b);
     let msg;
     if (!bookDone(key)) {
       markBookDone(key);
-      addCoins(1000, '📖 책 읽기 · ' + b.title);
-      msg = '📖 책 한 권 완성! +1,000P 코인이 들어왔어요.';
+      if (bookDone(readKeyOf(b))) {
+        msg = '📖 퀴즈까지 마쳤어요! 이 책은 이미 낭독 최고 보상(4,000P)을 받았어요.';
+      } else {
+        addCoins(BOOK_PTS_SOLO, '📖 책 읽기 · ' + b.title);
+        msg = '📖 책 한 권 완성! +2,500P 들어왔어요. 나래한테 소리 내어 읽어주면 4,000P까지 올라가요!';
+      }
     } else {
       msg = '📖 다시 읽고 복습했어요! 최고야!'; 
     }
@@ -5726,10 +6118,10 @@ window.JK_SYNC_CONFIG = {
     if (!pushGallery(item)) { showToast('저장 공간이 모자라요. 오래된 작품을 정리해 주세요'); return; }
     closeOverlay('artOverlay');
     renderGallery();
-    if (artCountToday() < 2) {
+    if (artCountToday() < 1) {
       markMission('art');
-      addCoins(600, (state.artType === 'craft' ? '✂️ 작품' : '🎨 그림') + ' · ' + name);
-      showToast('🏛️ 갤러리에 전시! +600P');
+      addCoins(1500, (state.artType === 'craft' ? '✂️ 작품' : '🎨 그림') + ' · ' + name);
+      showToast('🏛️ 갤러리에 전시! +1,500P');
     } else {
       showToast('🏛️ 갤러리에 전시! 오늘 코인은 다 받았어요');
     }
@@ -5767,7 +6159,7 @@ window.JK_SYNC_CONFIG = {
     document.getElementById('smLeft').textContent = rec.min >= lim ? '오늘은 다 썼어요' : '오늘 더 쓸 수 있는 시간';
     document.querySelectorAll('.exch-btn[data-min]').forEach(function(b) {
       const m = Number(b.dataset.min);
-      const price = m === 15 ? 500 : 1000;
+      const price = m * 100;   // 1분 = 100P → 15분 1,500P · 30분 3,000P · 60분 6,000P
       b.disabled = (rec.min + m > lim) || (W.effort < price);
     });
     const cpBox = document.getElementById('couponList');
@@ -5786,7 +6178,7 @@ window.JK_SYNC_CONFIG = {
   function exchangeTime(min) {
     const rec = screenToday();
     const lim = screenLimit();
-    const price = min === 15 ? 500 : 1000;
+    const price = min * 100;   // 1분 = 100P (15분 1,500P · 30분 3,000P · 60분 6,000P)
     if (rec.min + min > lim) { showToast('오늘은 ' + lim + '분까지만 쓸 수 있어요!'); return; }
     if (W.effort < price) { showToast('🪙 노력 포인트가 ' + fmtP(price - W.effort) + 'P 모자라요'); return; }
     const o = screenLog();
@@ -5830,7 +6222,7 @@ window.JK_SYNC_CONFIG = {
   }
 
   function buyDateTicket() {
-    const price = 500;
+    const price = 2000;
     if (dateTicketThisWeek()) { showToast('짬 놀이터권은 주 1회예요! 다음 주에 또 만나요'); return; }
     if (W.effort + W.deposit < price) { showToast('코인이 모자라요 (' + fmtP(price) + 'P 필요)'); return; }
     if (!payCoins(price, '🛝 월·목 피아노 후 짬 놀이터권')) { showToast('코인이 모자라요'); return; }
@@ -5847,7 +6239,7 @@ window.JK_SYNC_CONFIG = {
     const btn = document.getElementById('dateBtn');
     const used = dateTicketThisWeek();
     if (btn) {
-      btn.disabled = used || (W.effort + W.deposit) < 500;
+      btn.disabled = used || (W.effort + W.deposit) < 2000;
       btn.textContent = used ? '이번 주 완료' : '짬 놀이터권 받기';
     }
     const stEl = document.getElementById('dchState');
@@ -5889,7 +6281,7 @@ window.JK_SYNC_CONFIG = {
       const dt = new Date(c.t);
       d.innerHTML = '<span class="pb-date">' + (dt.getMonth() + 1) + '/' + dt.getDate() + '</span>' +
         '<span class="pb-why">💵 용돈 ' + fmtP(c.won) + '원 출금 신청</span>' +
-        '<span class="pb-amt minus">-' + fmtP(c.won) + 'P</span>';
+        '<span class="pb-amt minus">-' + fmtP(c.pts || (c.won || 0) * 10) + 'P</span>';
       box.appendChild(d);
     });
   }
@@ -5898,16 +6290,17 @@ window.JK_SYNC_CONFIG = {
     if (!document.getElementById('wishFill')) return;
     const w = readJson(LS.wish, {});
     const name = (w && w.name) ? String(w.name) : '';
-    const target = Math.max(0, Math.round(Number(w && w.target) || 0));
+    const target = Math.max(0, Math.round(Number(w && w.target) || 0));   // 목표는 '원'
+    const need = target * PTS_PER_WON;                                   // 10,000P = 1,000원
     const total = W.effort + W.deposit;
     document.getElementById('wishName').textContent = name || '아직 없어요';
-    const pct = target > 0 ? Math.min(100, Math.round((total / target) * 100)) : 0;
+    const pct = need > 0 ? Math.min(100, Math.round((total / need) * 100)) : 0;
     document.getElementById('wishPct').textContent = pct + '%';
     document.getElementById('wishFill').style.width = pct + '%';
-    document.getElementById('wishHave').textContent = '모은 코인 ' + fmtP(total) + 'P';
-    if (target > 0) {
-      const left = target - total;
-      document.getElementById('wishLeft').textContent = left > 0 ? ('목표 ' + fmtP(target) + '원 · ' + fmtP(left) + '원 남음') : ('목표 달성! 🎉 ' + fmtP(target) + '원');
+    document.getElementById('wishHave').textContent = '모은 코인 ' + fmtP(total) + 'P = ' + fmtP(Math.floor(total / PTS_PER_WON)) + '원';
+    if (need > 0) {
+      const left = Math.max(0, need - total);
+      document.getElementById('wishLeft').textContent = left > 0 ? ('목표 ' + fmtP(target) + '원 · ' + fmtP(left) + 'P 남음') : ('목표 달성! 🎉 ' + fmtP(target) + '원');
     } else {
       document.getElementById('wishLeft').textContent = '목표 금액을 정해 보세요';
     }
@@ -5985,41 +6378,47 @@ window.JK_SYNC_CONFIG = {
     renderDailySettings();
   }
 
-  // ---------- 현금 출금 · 용돈 입금 ----------
+  // ---------- 현금 출금 · 용돈 입금 (2026-12-15 개편: 10,000P = 1,000원) ----------
+  // 1,000원 = 10,000P · 1원 = 10P — 화면 표기와 계산 모두 이 한 가지 비율만 쓴다.
+  const PTS_PER_WON = 10;
+  const CASH_MIN_WON = 1000;
+
   async function requestCashOut() {
     const inp = document.getElementById('cashOutAmt');
-    const amt = Math.round(Number(inp.value) || 0);
-    if (amt < 1000) { showToast('1,000원부터 출금할 수 있어요'); return; }
-    if (amt % 1000 !== 0) { showToast('1,000원 단위로 신청해요'); return; }
-    if (amt > W.effort) { showToast('🪙 노력 포인트가 모자라요 (' + fmtP(W.effort) + 'P 있어요)'); return; }
-    const ok = await askPin('용돈 <b>' + fmtP(amt) + '원</b>을 출금 신청할까요?<br>아빠 PIN 4자리를 눌러 주세요.');
+    const won = Math.round(Number(inp.value) || 0);
+    const pts = won * PTS_PER_WON;
+    if (won < CASH_MIN_WON) { showToast('1,000원(10,000P)부터 출금할 수 있어요'); return; }
+    if (won % 1000 !== 0) { showToast('1,000원 단위로 신청해요'); return; }
+    if (pts > W.effort) { showToast('🪙 노력 포인트가 모자라요 (' + fmtP(W.effort) + 'P · ' + fmtP(pts) + 'P 필요)'); return; }
+    const ok = await askPin('용돈 <b>' + fmtP(won) + '원</b>을 출금 신청할까요?<br>노력 포인트 <b>' + fmtP(pts) + 'P</b>가 빠져요.<br>아빠 PIN 4자리를 눌러 주세요.');
     if (!ok) return;
-    payEffort(amt, '💵 용돈 ' + fmtP(amt) + '원 출금 신청');
+    payEffort(pts, '💵 용돈 ' + fmtP(won) + '원 출금 신청');
     const list = readJson(LS.cash, []);
     const arr = Array.isArray(list) ? list : [];
-    arr.unshift({ t: Date.now(), won: amt, done: false });
+    arr.unshift({ t: Date.now(), won: won, pts: pts, done: false });
     writeJson(LS.cash, arr.slice(0, 20));
     inp.value = '';
     renderCashLog();
-    showToast('💵 ' + fmtP(amt) + '원 출금 신청 완료!');
+    showToast('💵 ' + fmtP(won) + '원 출금 신청 완료!');
   }
 
   async function doDeposit() {
     const inp = document.getElementById('depositAmt');
-    const amt = Math.round(Number(inp.value) || 0);
-    if (amt < 1) { showToast('받은 용돈 금액을 적어 주세요'); return; }
-    if (amt > 500000) { showToast('금액이 너무 커요'); return; }
-    const ok = await askPin('용돈 <b>' + fmtP(amt) + '원</b>을 💵 용돈 포인트로 넣을까요?<br>아빠 PIN 4자리를 눌러 주세요.');
+    const won = Math.round(Number(inp.value) || 0);
+    const pts = won * PTS_PER_WON;
+    if (won < 1) { showToast('받은 용돈 금액을 적어 주세요'); return; }
+    if (won > 50000) { showToast('금액이 너무 커요'); return; }
+    const ok = await askPin('용돈 <b>' + fmtP(won) + '원</b>을 💵 용돈 포인트 <b>' + fmtP(pts) + 'P</b>로 넣을까요?<br>아빠 PIN 4자리를 눌러 주세요.');
     if (!ok) return;
-    addCoins(amt, '💰 받은 용돈 입금', 'deposit');
+    addCoins(pts, '💰 받은 용돈 입금', 'deposit');
     inp.value = '';
-    showToast('💵 ' + fmtP(amt) + 'P 입금 완료!');
+    showToast('💵 ' + fmtP(won) + '원 = ' + fmtP(pts) + 'P 입금 완료!');
   }
 
   /* ===================================================================
      ⏱️ 타임타이머 (Time Timer)
      · 자유시간(로블럭스·유튜브) 빨간 부채꼴 카운트다운
-     · 오늘 집중 학습 시간 표시 + 1분당 +10P (하루 800P까지)
+     · 오늘 집중 학습 시간 표시 + 1분당 +50P (하루 3,000P까지)
      =================================================================== */
   const TT_RED = '#E8413C';
   const TT_CX = 110, TT_CY = 110, TT_R = 92;
@@ -6035,7 +6434,7 @@ window.JK_SYNC_CONFIG = {
   let dbFlashTimer = null;
   let dbLastPaint = '';
 
-  // ---------- 오늘 집중 기록 (1분당 +10P · 하루 800P 상한) ----------
+  // ---------- 오늘 집중 기록 (1분당 +50P · 하루 3,000P 상한) ----------
   let focusLive = null;
   function focusRec() {
     const k = todayKey();
@@ -6348,7 +6747,7 @@ window.JK_SYNC_CONFIG = {
     sub.textContent = fr.min >= 60 ? '한 시간을 넘겼어요! 정말 대단해요'
       : (fr.min > 0 ? '빨간 시계가 한 바퀴 차면 1시간이에요' : '문제를 풀면 빨간 시계가 채워져요');
     msg.hidden = false;
-    msg.innerHTML = '⏱️ 문제를 풀거나 화면을 만질 때만 시간이 쌓여요.<br>1분마다 <b>+10P</b>가 자동으로 들어와요 (하루 800P까지)' +
+    msg.innerHTML = '⏱️ 문제를 풀거나 화면을 만질 때만 시간이 쌓여요.<br>1분마다 <b>+50P</b>가 자동으로 들어와요 (하루 3,000P까지)' +
       (fr.min > 0 ? '<br><span style="font-size:12px;opacity:0.8">오늘 ' + fr.min + '분 · 노력 포인트 +' + fmtP(fr.pts) + 'P</span>' : '');
   }
 
@@ -6421,7 +6820,7 @@ window.JK_SYNC_CONFIG = {
       let minutes = 0;
       while (fr.sec >= 60) { fr.sec -= 60; fr.min += 1; minutes += 1; }
       if (minutes > 0) {
-        const want = minutes * 10;            // 1분당 +10P
+        const want = minutes * FOCUS_PTS_PER_MIN;   // 1분당 +50P
         const paid = addDailyBonus(want, '⏱️ 퀴즈 집중 학습 보상');
         fr.pts += paid;                        // 실제로 받은 만큼만 기록
         saveFocusRec(fr);
@@ -6519,7 +6918,7 @@ window.JK_SYNC_CONFIG = {
     } else {
       pauseBattle();
     }
-    if (name === 'mission') { renderBookShelf(); renderMissions(); renderGallery(); }
+    if (name === 'mission') { renderBookShelf(); renderMissions(); renderTalkCards(); renderPlayCards(); renderGallery(); }
     if (name === 'ledger') { paintWallet(); renderCashLog(); renderChessStat(); }
     window.scrollTo(0, 0);
   }
@@ -6886,11 +7285,11 @@ window.JK_SYNC_CONFIG = {
     if (longEnough && !CH.rewarded && !chessPaidToday) {
       CH.rewarded = true;
       localStorage.setItem(LS.chessDay, todayKey());
-      reward += 100;
-      addCoins(100, '♟️ 체스 끝까지 두기');
+      reward += CHESS_FINISH_PTS;                      // 완주 500P
+      addCoins(CHESS_FINISH_PTS, '♟️ 체스 끝까지 두기');
       if (winner === 'w') {
-        reward += 300;
-        addCoins(300, '🏆 아빠를 이겼어요');
+        reward += CHESS_WIN_PTS;                        // 승리 1,500P (하루 1회 · 완주 보상과 함께)
+        addCoins(CHESS_WIN_PTS, '🏆 아빠를 이겼어요');
       }
     }
 
@@ -7120,7 +7519,7 @@ window.JK_SYNC_CONFIG = {
         state.stageNum = nextStage;
         loadRival();
       }
-      renderStats(); paintWallet(); renderMissions(); renderBookShelf(); renderGallery();
+      renderStats(); paintWallet(); renderMissions(); renderTalkCards(); renderPlayCards(); renderBookShelf(); renderGallery();
       renderItems(); renderCashLog(); renderCoinLog(); renderChessStat();
       renderDateCoupons(); renderWish(); paintDailyBar(); renderScreenMeter();
     } catch (err) {}
@@ -7128,6 +7527,8 @@ window.JK_SYNC_CONFIG = {
 
   initWallet();
   renderMissions();
+  renderTalkCards();
+  renderPlayCards();
   renderBookShelf();
   renderGallery();
   renderItems();

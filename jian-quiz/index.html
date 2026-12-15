@@ -1963,7 +1963,10 @@
     font-family: 'Jua', sans-serif; font-size: 16px; margin: 14px 0 8px;
     padding-top: 12px; border-top: 2px dashed var(--border);
   }
-  .talk-card .prompt-link.small { width: 100%; font-size: 13px; padding: 9px 8px; }
+  .talk-acts { display: flex; gap: 5px; margin-top: auto; }
+  @media (max-width: 430px) { .talk-acts { flex-direction: column; } }
+  .talk-acts > * { flex: 1; min-width: 0; }
+  .talk-card .prompt-link.small { width: 100%; font-size: 13px; padding: 9px 6px; }
   .talk-done {
     width: 100%; border: 2px dashed var(--border); background: var(--bg-soft); color: var(--text-muted);
     border-radius: 11px; padding: 9px 8px; font-family: 'Jua', sans-serif; font-size: 13px;
@@ -3137,6 +3140,8 @@ window.JK_SYNC_CONFIG = {
 })();
 </script>
 <!-- ═══════════ JK-SYNC-END ═══════════ -->
+
+
 
 
 
@@ -5760,25 +5765,28 @@ window.JK_SYNC_CONFIG = {
         '<div class="talk-name">' + esc(m.name) + '</div>' +
         '<div class="talk-meta">5분 · ' + (done ? '오늘 완료 ✔' : '오늘 1번') + '</div>' +
         '<div class="talk-desc">' + esc(m.desc || '') + '</div>';
+      const acts = document.createElement('div');
+      acts.className = 'talk-acts';
       if (done) {
         const d = document.createElement('div');
         d.className = 'talk-done';
         d.textContent = '완료 ✔ 내일 또 해요';
-        card.appendChild(d);
+        acts.appendChild(d);
       } else {
         const a = document.createElement('a');
         a.className = 'prompt-link small';
         a.href = 'prompt:' + m.prompt;
         a.textContent = '📞 나래 연결';
-        card.appendChild(a);
+        acts.appendChild(a);
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'talk-done';
         btn.style.cssText = 'cursor:pointer;background:' + (m.id === 'talk-zh' ? '#EF4444' : '#2563EB') + ';color:#fff;border:none;';
         btn.textContent = '다 했어요 · 받기';
         btn.onclick = function() { claimMission(m); };
-        card.appendChild(btn);
+        acts.appendChild(btn);
       }
+      card.appendChild(acts);
       box.appendChild(card);
     });
   }

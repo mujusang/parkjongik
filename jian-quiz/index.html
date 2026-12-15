@@ -1665,6 +1665,24 @@
   .ov-btn.green { background: linear-gradient(135deg, #10B981, #0E9F6E); }
   .ov-btn:disabled { background: var(--bg-soft); color: var(--text-muted); border: 1.5px dashed var(--border); cursor: default; }
 
+  /* ---------- 🔐 아빠 PIN 바꾸기 ---------- */
+  .hdr-pin {
+    border: 1.5px solid var(--border); background: var(--bg-soft); color: var(--text);
+    border-radius: 999px; padding: 4px 9px; font-size: 14px; line-height: 1.2; cursor: pointer;
+  }
+  .hdr-pin:active { transform: scale(0.94); }
+  .pin-open-btn {
+    display: block; width: 100%; margin-top: 10px; padding: 11px;
+    border: 1.5px dashed var(--border); border-radius: 13px;
+    background: var(--bg-soft); color: var(--text-muted);
+    font-family: 'Jua', sans-serif; font-size: 13.5px; cursor: pointer;
+  }
+  .pin-open-btn:active { transform: scale(0.98); }
+  .pin-set-note { font-size: 11.5px; color: var(--text-muted); text-align: center; margin-top: 8px; min-height: 14px; }
+
+  /* 📞 나래 연결 링크 보관함 — 화면에는 안 보이고, 카드를 그릴 때 여기서 꺼내 씁니다 */
+  #promptLinkPool[hidden] { display: none !important; }
+
   .fld-lbl { display: block; font-size: 11.5px; font-weight: 800; color: var(--text-muted); margin-top: 10px; }
   .fld {
     display: block; width: 100%; margin-top: 5px; border: 1.5px solid var(--border);
@@ -2087,6 +2105,28 @@
 <!-- JK-PWA-END -->
 </head>
 <body>
+<!-- ═══════ 📞 나래 연결 링크 보관함 ═══════
+     피클 앱은 HTML 파일에 처음부터 적혀 있는 prompt: 링크만 연결합니다.
+     그래서 링크는 여기에 정적으로 적어 두고, 카드를 그릴 때 JS가 이 요소를 그대로 옮겨 씁니다
+     (새로 만들지 않습니다). 지우거나 JS로 다시 만들면 버튼이 동작하지 않아요. -->
+<div id="promptLinkPool" class="prompt-pool" hidden aria-hidden="true">
+  <a class="prompt-link small" data-prompt="talk-en" href="prompt:나래야! 나 지금 영어 회화 연습할래!">📞 나래 연결</a>
+  <a class="prompt-link small" data-prompt="talk-zh" href="prompt:나래야! 나 지금 중국어 회화 연습할래!">📞 나래 연결</a>
+  <a class="prompt-link small" data-prompt="play-en-chain" href="prompt:나래야! 나랑 영어 끝말잇기 하자!">📞 나래 연결</a>
+  <a class="prompt-link small" data-prompt="play-zh-topic" href="prompt:나래야! 나랑 중국어 주제 릴레이 하자!">📞 나래 연결</a>
+  <a class="prompt-link small" data-prompt="play-speed" href="prompt:나래야! 나랑 알파벳·주음부호 스피드 퀴즈 하자!">📞 나래 연결</a>
+  <a class="prompt-link small" data-prompt="piano" href="prompt:나래야! 나 지금 피아노 연주 들려줄게!">📞 나래 연결</a>
+  <a class="prompt-link small" data-prompt="talk-song" href="prompt:나래야! 나 지금 노래 불러줄게, 전화해 줘!">📞 나래 연결</a>
+  <a class="prompt-link small" data-prompt="talk-recite" href="prompt:나래야! 나 학교에서 배운 암송 들려줄게, 전화해 줘!">📞 나래 연결</a>
+  <a class="prompt-link small" data-prompt="coupon-1" href="prompt:나래야! 지안이 퀴즈 배틀에서 산 자유시간 쿠폰 확인해서 아빠한테 알려줘!">아빠한테 알리기</a>
+  <a class="prompt-link small" data-prompt="coupon-2" href="prompt:나래야! 지안이 퀴즈 배틀에서 산 자유시간 쿠폰 확인해서 아빠한테 알려줘!">아빠한테 알리기</a>
+  <a class="prompt-link small" data-prompt="coupon-3" href="prompt:나래야! 지안이 퀴즈 배틀에서 산 자유시간 쿠폰 확인해서 아빠한테 알려줘!">아빠한테 알리기</a>
+  <a class="prompt-link small" data-prompt="coupon-4" href="prompt:나래야! 지안이 퀴즈 배틀에서 산 자유시간 쿠폰 확인해서 아빠한테 알려줘!">아빠한테 알리기</a>
+  <a class="prompt-link small" data-prompt="date-1" href="prompt:나래야! 지안이가 월·목 피아노 후 아빠랑 30분 짬 놀이터권을 샀어. 아빠한테 알려줘!">아빠한테 알리기</a>
+  <a class="prompt-link small" data-prompt="date-2" href="prompt:나래야! 지안이가 월·목 피아노 후 아빠랑 30분 짬 놀이터권을 샀어. 아빠한테 알려줘!">아빠한테 알리기</a>
+  <a class="prompt-link small" data-prompt="date-3" href="prompt:나래야! 지안이가 월·목 피아노 후 아빠랑 30분 짬 놀이터권을 샀어. 아빠한테 알려줘!">아빠한테 알리기</a>
+  <a class="prompt-link small" data-prompt="cash-out" href="prompt:나래야! 지안이가 용돈 출금을 신청했어. 아빠한테 알려줘!">나래한테 알리기</a>
+</div>
 <div class="app">
   <header class="header">
     <div class="brand">
@@ -2101,6 +2141,7 @@
     </div>
     <div class="stats-mini">
       <div class="pill-stat">⭐ <span id="solvedStat">0</span>문제</div>
+      <button class="hdr-pin" type="button" data-pin-open="1" title="아빠 PIN 바꾸기" aria-label="아빠 PIN 바꾸기">🔐</button>
     </div>
   </header>
 
@@ -2349,6 +2390,7 @@
         <span class="panel-hint">아빠 PIN 승인</span>
       </h2>
       <div class="m-list" id="missionList"></div>
+      <button class="pin-open-btn" type="button" data-pin-open="1">🔐 아빠 PIN 바꾸기 (어른용)</button>
     </section>
 
     <section class="panel m-atelier">
@@ -2545,6 +2587,33 @@
       <button class="pin-key" type="button" data-key="close">✕</button>
     </div>
     <div class="pin-err" id="pinErr"></div>
+  </div>
+</div>
+
+<!-- ===================== 🔐 아빠 PIN 바꾸기 ===================== -->
+<div class="overlay" id="pinSetOverlay">
+  <div class="ov-card">
+    <div class="ov-title">🔐 아빠 PIN 바꾸기</div>
+    <div class="ov-sub" id="pinSetMsg">지금 쓰는 PIN 4자리를 눌러 주세요.</div>
+    <div class="pin-dots" id="pinSetDots">
+      <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+    </div>
+    <div class="pin-pad" id="pinSetPad">
+      <button class="pin-key" type="button" data-key="1">1</button>
+      <button class="pin-key" type="button" data-key="2">2</button>
+      <button class="pin-key" type="button" data-key="3">3</button>
+      <button class="pin-key" type="button" data-key="4">4</button>
+      <button class="pin-key" type="button" data-key="5">5</button>
+      <button class="pin-key" type="button" data-key="6">6</button>
+      <button class="pin-key" type="button" data-key="7">7</button>
+      <button class="pin-key" type="button" data-key="8">8</button>
+      <button class="pin-key" type="button" data-key="9">9</button>
+      <button class="pin-key" type="button" data-key="del">⌫</button>
+      <button class="pin-key" type="button" data-key="0">0</button>
+      <button class="pin-key" type="button" data-key="close">✕</button>
+    </div>
+    <div class="pin-err" id="pinSetErr"></div>
+    <div class="pin-set-note" id="pinSetNote"></div>
   </div>
 </div>
 
@@ -3140,6 +3209,7 @@ window.JK_SYNC_CONFIG = {
 })();
 </script>
 <!-- ═══════════ JK-SYNC-END ═══════════ -->
+
 
 
 
@@ -5634,9 +5704,22 @@ window.JK_SYNC_CONFIG = {
   }
 
   // ---------- PIN ----------
+  // 아빠 PIN 은 앱 안에서 바꿀 수 있어요. 저장 키는 지안이 기록 키와 섞이지 않게 따로 둡니다.
+  const PIN_KEY = 'jian_parent_pin_v1';
+  const PIN_DEFAULT = '2027';
+  function getParentPin() {
+    try {
+      const v = localStorage.getItem(PIN_KEY);
+      if (v && /^\d{4}$/.test(v)) return v;
+    } catch (e) {}
+    return PIN_DEFAULT;
+  }
+  function saveParentPin(p) {
+    try { localStorage.setItem(PIN_KEY, p); return localStorage.getItem(PIN_KEY) === p; } catch (e) { return false; }
+  }
+
   let pinBuf = '';
   let pinResolve = null;
-  const PIN_CODE = '2027';
 
   function askPin(msgHtml) {
     return new Promise(function(resolve) {
@@ -5671,7 +5754,7 @@ window.JK_SYNC_CONFIG = {
     pinBuf += k;
     paintPin();
     if (pinBuf.length === 4) {
-      if (pinBuf === PIN_CODE) {
+      if (pinBuf === getParentPin()) {
         setTimeout(function() { closePin(true); }, 160);
       } else {
         const err = document.getElementById('pinErr');
@@ -5682,6 +5765,109 @@ window.JK_SYNC_CONFIG = {
         pinBuf = '';
         paintPin();
       }
+    }
+  }
+
+  // ---------- 🔐 아빠 PIN 바꾸기 (지금 PIN 확인 → 새 PIN 두 번) ----------
+  const pinSet = { step: 'old', buf: '', first: '', busy: false };
+
+  function openPinSet() {
+    pinSet.step = 'old';
+    pinSet.buf = '';
+    pinSet.first = '';
+    pinSet.busy = false;
+    document.getElementById('pinSetMsg').textContent = '지금 쓰는 PIN 4자리를 눌러 주세요.';
+    document.getElementById('pinSetErr').textContent = '';
+    document.getElementById('pinSetNote').textContent = '새 PIN은 이 기기에 저장돼요. 잊으면 아빠가 다시 풀어 줄 수 있어요.';
+    paintPinSet();
+    document.getElementById('pinSetOverlay').classList.add('show');
+  }
+
+  function paintPinSet() {
+    const dots = document.querySelectorAll('#pinSetDots .pin-dot');
+    Array.prototype.forEach.call(dots, function(d, i) {
+      d.classList.toggle('on', i < pinSet.buf.length);
+    });
+  }
+
+  function closePinSet() {
+    document.getElementById('pinSetOverlay').classList.remove('show');
+    pinSet.step = 'old';
+    pinSet.buf = '';
+    pinSet.first = '';
+    pinSet.busy = false;
+  }
+
+  function pinSetError(msg) {
+    const err = document.getElementById('pinSetErr');
+    err.textContent = msg;
+    err.classList.remove('shake');
+    void err.offsetWidth;
+    err.classList.add('shake');
+    pinSet.buf = '';
+    paintPinSet();
+  }
+
+  function pinSetNext(msg) {
+    document.getElementById('pinSetMsg').textContent = msg;
+    pinSet.busy = true;
+    setTimeout(function() {
+      pinSet.buf = '';
+      pinSet.busy = false;
+      paintPinSet();
+    }, 260);
+  }
+
+  function pinSetPress(k) {
+    if (k === 'close') { closePinSet(); return; }
+    if (pinSet.busy) return;
+    if (k === 'del') { pinSet.buf = pinSet.buf.slice(0, -1); paintPinSet(); return; }
+    if (pinSet.buf.length >= 4) return;
+    pinSet.buf += k;
+    pinSet.buf = pinSet.buf.slice(0, 4);
+    paintPinSet();
+    if (pinSet.buf.length < 4) return;
+    const val = pinSet.buf;
+    document.getElementById('pinSetErr').textContent = '';
+
+    if (pinSet.step === 'old') {
+      if (val !== getParentPin()) {
+        pinSetError('지금 쓰는 PIN이 맞지 않아요. 다시 눌러 주세요.');
+        return;
+      }
+      pinSet.step = 'new';
+      pinSetNext('새 PIN 4자리를 눌러 주세요.');
+      return;
+    }
+
+    if (pinSet.step === 'new') {
+      pinSet.first = val;
+      pinSet.step = 'again';
+      pinSetNext('확인! 한 번 더 같은 4자리를 눌러 주세요.');
+      return;
+    }
+
+    if (val !== pinSet.first) {
+      pinSet.step = 'new';
+      pinSet.first = '';
+      document.getElementById('pinSetMsg').textContent = '새 PIN 4자리를 눌러 주세요.';
+      pinSetError('두 번 누른 PIN이 달라요. 새 PIN부터 다시 눌러 주세요.');
+      return;
+    }
+
+    const ok = saveParentPin(val);
+    pinSet.busy = true;
+    if (ok) {
+      document.getElementById('pinSetMsg').textContent = '✅ PIN을 바꿨어요!';
+      document.getElementById('pinSetNote').textContent = '다음부터는 새 PIN 4자리로 승인해요.';
+      showToast('🔐 아빠 PIN을 바꿨어요');
+      setTimeout(closePinSet, 900);
+    } else {
+      document.getElementById('pinSetMsg').textContent = 'PIN을 저장하지 못했어요';
+      pinSetError('앱 저장 공간이 막혔어요. 잠시 뒤 다시 해 주세요.');
+      pinSet.step = 'new';
+      pinSet.first = '';
+      pinSet.busy = false;
     }
   }
 
@@ -5710,9 +5896,27 @@ window.JK_SYNC_CONFIG = {
   /* 🎲 말놀이(끝말잇기·주제 릴레이·스피드 퀴즈) — 하루 한 번씩 */
   function playMissions() { return MISSIONS.filter(function(m) { return m.group === 'play'; }); }
 
+  /* 📞 나래 연결 — 피클 앱은 HTML에 처음부터 적힌 prompt: 링크만 연결합니다.
+     그래서 링크는 #promptLinkPool 에 정적으로 두고, 카드를 그릴 때 그 요소를 그대로 꺼내 옮깁니다.
+     (새로 createElement 로 만들면 피클 앱이 못 알아봐요. 이 요소는 지우지 마세요.) */
+  function promptLinkFor(id) {
+    const pool = document.getElementById('promptLinkPool');
+    if (!pool) return null;
+    return pool.querySelector('a.prompt-link[data-prompt="' + id + '"]');
+  }
+  /* 카드를 다시 그리기 전에, 그 안에 있던 정적 링크를 보관함으로 되돌립니다 */
+  function parkPromptLinks(box) {
+    const pool = document.getElementById('promptLinkPool');
+    if (!pool || !box) return;
+    Array.prototype.forEach.call(box.querySelectorAll('a.prompt-link[data-prompt]'), function(a) {
+      pool.appendChild(a);
+    });
+  }
+
   function renderPlayCards() {
     const box = document.getElementById('playCards');
     if (!box) return;
+    parkPromptLinks(box);
     box.innerHTML = '';
     playMissions().forEach(function(m) {
       const done = doneToday(m.id);
@@ -5734,11 +5938,11 @@ window.JK_SYNC_CONFIG = {
         ok.textContent = '오늘 완료 ✔ 내일 또 해요';
         acts.appendChild(ok);
       } else {
-        const a = document.createElement('a');
-        a.className = 'prompt-link small';
-        a.href = 'prompt:' + m.prompt;
-        a.textContent = '📞 나래한테 말 걸기';
-        acts.appendChild(a);
+        const a = promptLinkFor(m.id);
+        if (a) {
+          a.textContent = '📞 나래한테 말 걸기';
+          acts.appendChild(a);
+        }
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'm-btn check';
@@ -5754,6 +5958,7 @@ window.JK_SYNC_CONFIG = {
   function renderTalkCards() {
     const box = document.getElementById('talkCards');
     if (!box) return;
+    parkPromptLinks(box);
     box.innerHTML = '';
     talkMissions().forEach(function(m) {
       const done = doneToday(m.id);
@@ -5773,11 +5978,11 @@ window.JK_SYNC_CONFIG = {
         d.textContent = '완료 ✔ 내일 또 해요';
         acts.appendChild(d);
       } else {
-        const a = document.createElement('a');
-        a.className = 'prompt-link small';
-        a.href = 'prompt:' + m.prompt;
-        a.textContent = '📞 나래 연결';
-        acts.appendChild(a);
+        const a = promptLinkFor(m.id);
+        if (a) {
+          a.textContent = '📞 나래 연결';
+          acts.appendChild(a);
+        }
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'talk-done';
@@ -5833,6 +6038,7 @@ window.JK_SYNC_CONFIG = {
   function renderMissions() {
     const box = document.getElementById('missionList');
     if (!box) return;
+    parkPromptLinks(box);
     box.innerHTML = '';
     MISSIONS.filter(function(m) { return !m.group; }).forEach(function(m) {
       const done = doneToday(m.id);
@@ -5848,11 +6054,11 @@ window.JK_SYNC_CONFIG = {
       pts.textContent = '+' + fmtP(m.pts) + 'P';
       side.appendChild(pts);
       if (m.prompt) {
-        const a = document.createElement('a');
-        a.className = 'prompt-link small';
-        a.href = 'prompt:' + m.prompt;
-        a.textContent = '나래 연결';
-        side.appendChild(a);
+        const a = promptLinkFor(m.id);
+        if (a) {
+          a.textContent = '나래 연결';
+          side.appendChild(a);
+        }
       }
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -6173,14 +6379,16 @@ window.JK_SYNC_CONFIG = {
       b.disabled = (rec.min + m > lim) || (W.effort < price);
     });
     const cpBox = document.getElementById('couponList');
-    if (!rec.cp.length) { cpBox.innerHTML = ''; return; }
+    parkPromptLinks(cpBox);
     cpBox.innerHTML = '';
-    rec.cp.forEach(function(c) {
+    if (!rec.cp.length) return;
+    rec.cp.forEach(function(c, i) {
       const d = document.createElement('div');
       d.className = 'coupon';
       d.innerHTML = '<div class="coupon-main"><div class="coupon-title">🎟️ 로블럭스 ' + c.min + '분 쿠폰</div>' +
-        '<div class="coupon-sub">' + esc(c.at) + ' 발급 · 오늘만 쓸 수 있어요</div></div>' +
-        '<a class="prompt-link small" href="prompt:나래야! 지안이 퀴즈 배틀에서 산 자유시간 쿠폰 확인해서 아빠한테 알려줘!">아빠한테 알리기</a>';
+        '<div class="coupon-sub">' + esc(c.at) + ' 발급 · 오늘만 쓸 수 있어요</div></div>';
+      const a = promptLinkFor('coupon-' + (i + 1));
+      if (a) { a.textContent = '아빠한테 알리기'; d.appendChild(a); }
       cpBox.appendChild(d);
     });
   }
@@ -6261,15 +6469,17 @@ window.JK_SYNC_CONFIG = {
         : ('📅 다음 짬 놀이터: ' + when + ' 피아노 픽업 후 · 주 1회 한정');
     }
     const list = dateCoupons();
+    parkPromptLinks(box);
     box.innerHTML = '';
     if (!list.length) return;
-    list.slice(0, 3).forEach(function(c) {
+    list.slice(0, 3).forEach(function(c, i) {
       const d = new Date(c.t);
       const el = document.createElement('div');
       el.className = 'coupon';
       el.innerHTML = '<div class="coupon-main"><div class="coupon-title">🛝 짬 놀이터 30분권</div>' +
-        '<div class="coupon-sub">월·목 피아노 후 · 아빠와 30분 · ' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ' 발급</div></div>' +
-        '<a class="prompt-link small" href="prompt:나래야! 지안이가 월·목 피아노 후 아빠랑 30분 짬 놀이터권을 샀어. 아빠한테 알려줘!">아빠한테 알리기</a>';
+        '<div class="coupon-sub">월·목 피아노 후 · 아빠와 30분 · ' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ' 발급</div></div>';
+      const a = promptLinkFor('date-' + (i + 1));
+      if (a) { a.textContent = '아빠한테 알리기'; el.appendChild(a); }
       box.appendChild(el);
     });
   }
@@ -6279,11 +6489,18 @@ window.JK_SYNC_CONFIG = {
     if (!box) return;
     const list = readJson(LS.cash, []);
     const arr = Array.isArray(list) ? list : [];
+    parkPromptLinks(box);
     box.innerHTML = '';
     if (!arr.length) return;
     const head = document.createElement('div');
     head.className = 'tiny-note';
-    head.innerHTML = '📮 출금 신청 내역 · <a class="pb-why" style="color:var(--primary);font-weight:700;" href="prompt:나래야! 지안이가 용돈 출금을 신청했어. 아빠한테 알려줘!">나래한테 알리기</a>';
+    head.textContent = '📮 출금 신청 내역 · ';
+    const a = promptLinkFor('cash-out');
+    if (a) {
+      a.style.cssText = 'color:var(--primary);font-weight:700;';
+      a.textContent = '나래한테 알리기';
+      head.appendChild(a);
+    }
     box.appendChild(head);
     arr.slice(0, 5).forEach(function(c) {
       const d = document.createElement('div');
@@ -7384,6 +7601,12 @@ window.JK_SYNC_CONFIG = {
     document.getElementById('itemShield').onclick = useShield;
     document.querySelectorAll('#pinPad .pin-key').forEach(function(b) {
       b.onclick = function() { pinPress(b.dataset.key); };
+    });
+    document.querySelectorAll('#pinSetPad .pin-key').forEach(function(b) {
+      b.onclick = function() { pinSetPress(b.dataset.key); };
+    });
+    document.querySelectorAll('[data-pin-open]').forEach(function(b) {
+      b.onclick = openPinSet;
     });
     document.querySelectorAll('.atelier-btn').forEach(function(b) {
       b.onclick = function() { openArt(b.dataset.art); };

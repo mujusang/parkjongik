@@ -1680,8 +1680,12 @@
   .pin-open-btn:active { transform: scale(0.98); }
   .pin-set-note { font-size: 11.5px; color: var(--text-muted); text-align: center; margin-top: 8px; min-height: 14px; }
 
-  /* 📞 나래 연결 링크 보관함 — 화면에는 안 보이고, 카드를 그릴 때 여기서 꺼내 씁니다 */
-  #promptLinkPool[hidden] { display: none !important; }
+  /* 📞 나래 연결 링크 보관함 — 화면에는 안 보이고, 카드를 그릴 때 여기서 꺼내 씁니다
+     (display:none 이 아니라 화면 밖에 두는 이유: 피클 앱이 화면에 그려진 링크를 볼 수도 있어서) */
+  #promptLinkPool {
+    position: absolute !important; left: -9999px; top: 0;
+    width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none;
+  }
 
   .fld-lbl { display: block; font-size: 11.5px; font-weight: 800; color: var(--text-muted); margin-top: 10px; }
   .fld {
@@ -2109,7 +2113,7 @@
      피클 앱은 HTML 파일에 처음부터 적혀 있는 prompt: 링크만 연결합니다.
      그래서 링크는 여기에 정적으로 적어 두고, 카드를 그릴 때 JS가 이 요소를 그대로 옮겨 씁니다
      (새로 만들지 않습니다). 지우거나 JS로 다시 만들면 버튼이 동작하지 않아요. -->
-<div id="promptLinkPool" class="prompt-pool" hidden aria-hidden="true">
+<div id="promptLinkPool" aria-hidden="true">
   <a class="prompt-link small" data-prompt="talk-en" href="prompt:나래야! 나 지금 영어 회화 연습할래!">📞 나래 연결</a>
   <a class="prompt-link small" data-prompt="talk-zh" href="prompt:나래야! 나 지금 중국어 회화 연습할래!">📞 나래 연결</a>
   <a class="prompt-link small" data-prompt="play-en-chain" href="prompt:나래야! 나랑 영어 끝말잇기 하자!">📞 나래 연결</a>
@@ -3214,6 +3218,7 @@ window.JK_SYNC_CONFIG = {
 })();
 </script>
 <!-- ═══════════ JK-SYNC-END ═══════════ -->
+
 
 
 

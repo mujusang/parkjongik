@@ -2751,7 +2751,10 @@ window.JK_SYNC_CONFIG = {
     jian_quiz_books: 1, jian_quiz_screen_log: 1, jian_quiz_wish: 1,
     jian_quiz_mission_log: 1, jian_quiz_cash_log: 1, jian_quiz_coin_log: 1,
     jian_quiz_date_coupon: 1, jian_quiz_chess_rec: 1, jian_quiz_focus_log: 1,
-    jian_quiz_free_timer: 1, jian_quiz_chess_day: 1, jian_quiz_daily_bonus: 1
+    jian_quiz_free_timer: 1, jian_quiz_chess_day: 1, jian_quiz_daily_bonus: 1,
+    /* 아빠 PIN 미러(2026-12-15 저녁) — 페이지의 PIN 은 jian_parent_pin_v1 이 정본이고,
+       이 키는 기기끼리 같은 PIN 을 쓰도록 서버에 함께 올리는 사본이다. 겹치면 '나중에 쓴 쪽'이 이긴다. */
+    jian_quiz_parent_pin: 1
   };
   /* 목록형 — 겹치면 양쪽을 합친다 */
   var UNION = {
@@ -2874,6 +2877,8 @@ window.JK_SYNC_CONFIG = {
   }
 
   function firstTouchMerge(k, local, server) {
+    /* 아빠 PIN 은 숫자라도 큰 값이 이기는 규칙을 쓰면 안 된다(2027 vs 1234 → 2027 로 되돌아감) */
+    if (k === 'jian_quiz_parent_pin') return local;
     if (isNumStr(local) && isNumStr(server)) return String(Math.max(Number(local), Number(server)));
     if (k === 'jian_quiz_daily_bonus') return mergeDailyBonus(local, server);
     if (k === 'jian_quiz_focus_log') {
@@ -3209,6 +3214,7 @@ window.JK_SYNC_CONFIG = {
 })();
 </script>
 <!-- ═══════════ JK-SYNC-END ═══════════ -->
+
 
 
 
@@ -5705,17 +5711,43 @@ window.JK_SYNC_CONFIG = {
 
   // ---------- PIN ----------
   // 아빠 PIN 은 앱 안에서 바꿀 수 있어요. 저장 키는 지안이 기록 키와 섞이지 않게 따로 둡니다.
+  //   · jian_parent_pin_v1   = 이 화면의 정본(브라우저 저장)
+  //   · jian_quiz_parent_pin = 서버와 동기화되는 사본 — 아이패드 웹앱처럼 저장소가 다른 곳과
+  //                            같은 PIN 을 쓰기 위해 함께 적습니다. 동기화는 '나중에 쓴 쪽'이 이겨요.
   const PIN_KEY = 'jian_parent_pin_v1';
+  const PIN_SYNC_KEY = 'jian_quiz_parent_pin';
   const PIN_DEFAULT = '2027';
-  function getParentPin() {
+
+  function readPin4(key) {
     try {
-      const v = localStorage.getItem(PIN_KEY);
+      const v = localStorage.getItem(key);
       if (v && /^\d{4}$/.test(v)) return v;
     } catch (e) {}
-    return PIN_DEFAULT;
+    return null;
   }
+  function writePin4(key, p) {
+    try { localStorage.setItem(key, p); return readPin4(key) === p; } catch (e) { return false; }
+  }
+
+  function getParentPin() {
+    const own = readPin4(PIN_KEY);
+    const mir = readPin4(PIN_SYNC_KEY);
+    if (mir && own !== mir) {
+      // 다른 기기에서 바꾼 PIN 이 동기화로 넘어옴 → 이 기기도 새 PIN 으로 맞춘다
+      writePin4(PIN_KEY, mir);
+      return mir;
+    }
+    if (own && !mir) {
+      // 이 기기에서 먼저 바꾼 값 → 동기화 사본에도 올려 다른 기기에 전한다
+      writePin4(PIN_SYNC_KEY, own);
+    }
+    return own || PIN_DEFAULT;
+  }
+
   function saveParentPin(p) {
-    try { localStorage.setItem(PIN_KEY, p); return localStorage.getItem(PIN_KEY) === p; } catch (e) { return false; }
+    const ok = writePin4(PIN_KEY, p);
+    writePin4(PIN_SYNC_KEY, p);
+    return ok;
   }
 
   let pinBuf = '';

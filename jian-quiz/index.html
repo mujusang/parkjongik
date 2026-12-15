@@ -2394,6 +2394,7 @@
 
 
 
+
 <!-- ═══════════ JK-SYNC-START : 가족 기록 동기화 (서울 서버) ═══════════ -->
 <script id="jk-sync-config">
 window.JK_SYNC_CONFIG = {
@@ -2437,10 +2438,13 @@ window.JK_SYNC_CONFIG = {
   };
 
   /* ── 저장소 원문 접근(가로채지 않는 통로) ─────────────────────── */
-  var proto = Object.getPrototypeOf(window.localStorage);
-  var oSet = proto.setItem, oGet = proto.getItem;
-  function rawSet(k, v) { try { oSet.call(window.localStorage, k, v); } catch (e) {} }
-  function rawGet(k) { try { return oGet.call(window.localStorage, k); } catch (e) { return null; } }
+  var ls = window.localStorage;
+  var ownSet = ls && Object.prototype.hasOwnProperty.call(ls, 'setItem');
+  var lsTarget = ownSet ? ls : (ls ? (Object.getPrototypeOf(ls) || ls) : null);
+  var oSet = (lsTarget && lsTarget.setItem) || (ls && ls.setItem);
+  var oGet = (lsTarget && lsTarget.getItem) || (ls && ls.getItem);
+  function rawSet(k, v) { try { if (oSet) oSet.call(window.localStorage, k, String(v)); } catch (e) {} }
+  function rawGet(k) { try { return oGet ? oGet.call(window.localStorage, k) : null; } catch (e) { return null; } }
   function rawJson(k, d) {
     var t = rawGet(k);
     if (t === null || t === '') return d;
@@ -2816,13 +2820,13 @@ window.JK_SYNC_CONFIG = {
 
   /* ── 앱이 값을 쓸 때마다 알림 ────────────────────────────────── */
   try {
-    if (!proto.__jkSyncPatched) {
-      proto.__jkSyncPatched = true;
+    if (lsTarget && oSet && !lsTarget.__jkSyncPatched) {
+      lsTarget.__jkSyncPatched = true;
       var patched = function (k, v) {
         oSet.call(this, k, String(v));
         try { if (this === window.localStorage) onWrite(String(k), String(v)); } catch (e) {}
       };
-      proto.setItem = patched;
+      lsTarget.setItem = patched;
     }
   } catch (e) {}
 
@@ -2882,6 +2886,7 @@ window.JK_SYNC_CONFIG = {
 })();
 </script>
 <!-- ═══════════ JK-SYNC-END ═══════════ -->
+
 
 
 
@@ -7110,6 +7115,11 @@ window.JK_SYNC_CONFIG = {
       const d = readNumStored(LS.deposit);
       W.effort = e === null ? W.effort : Math.max(0, e);
       W.deposit = d === null ? W.deposit : Math.max(0, d);
+      const nextStage = state.stages + 1;
+      if (state.stageNum !== nextStage) {
+        state.stageNum = nextStage;
+        loadRival();
+      }
       renderStats(); paintWallet(); renderMissions(); renderBookShelf(); renderGallery();
       renderItems(); renderCashLog(); renderCoinLog(); renderChessStat();
       renderDateCoupons(); renderWish(); paintDailyBar(); renderScreenMeter();

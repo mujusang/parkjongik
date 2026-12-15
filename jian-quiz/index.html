@@ -1549,6 +1549,17 @@
   .pb-amt.plus { color: var(--mint); }
   .pb-amt.minus { color: var(--danger); }
   .kw { font-size: 9.5px; color: var(--text-muted); border: 1px solid var(--border); border-radius: 6px; padding: 0 4px; margin-left: 3px; }
+  /* ↩️ 출금 신청 취소 버튼 (아빠 PIN 승인) */
+  .pb-cancel {
+    flex: none; align-self: center; border: 1.5px solid var(--border); background: var(--bg-soft);
+    color: var(--text-muted); border-radius: 9px; padding: 4px 9px; cursor: pointer;
+    font-family: 'Jua', sans-serif; font-size: 11.5px; line-height: 1.15;
+  }
+  .pb-cancel:active { transform: translateY(1px); }
+  .pb-row.canceled .pb-why { color: var(--text-muted); }
+  .pb-row.canceled .pb-amt {
+    color: var(--text-muted); text-decoration: line-through;
+  }
 
   .chess-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
   .chess-title { font-family: 'Jua', sans-serif; font-size: 18px; }
@@ -2508,7 +2519,7 @@
         <span>💵 용돈 출금 · 입금</span>
         <span class="panel-hint">10,000P = 1,000원</span>
       </h2>
-      <div class="tiny-note" style="margin:0 0 4px;">1,000원 = 10,000P · 출금은 🪙 노력 포인트에서만, 입금은 아빠 PIN이 필요해요.</div>
+      <div class="tiny-note" style="margin:0 0 4px;">1,000원 = 10,000P · 출금은 🪙 노력 포인트에서만, 입금은 아빠 PIN이 필요해요. 신청한 출금은 옆의 <b>취소</b> 버튼으로 되돌릴 수 있어요(아빠 PIN).</div>
       <div class="money-row">
         <input id="cashOutAmt" type="number" inputmode="numeric" min="1000" step="1000" placeholder="출금 금액 (원) · 1,000원 = 10,000P">
         <button id="cashOutBtn" type="button">출금 신청</button>
@@ -3218,6 +3229,7 @@ window.JK_SYNC_CONFIG = {
 })();
 </script>
 <!-- ═══════════ JK-SYNC-END ═══════════ -->
+
 
 
 
@@ -6539,15 +6551,102 @@ window.JK_SYNC_CONFIG = {
       head.appendChild(a);
     }
     box.appendChild(head);
-    arr.slice(0, 5).forEach(function(c) {
+    /* 취소한 신청: 취소한 줄은 남기고, 원래 줄은 숨긴다.
+       기기끼리 기록을 합치는 규칙이 '같은 시각(t)은 하나만' 이라 취소한 줄을 지우면
+       다른 기기 기록에서 되살아나기 때문이다(아래 cancelCashOut 설명 참고). */
+    const canceledReq = {};
+    arr.forEach(function(x) {
+      if (x && x.canceled && x.reqT) canceledReq[String(Math.round(Number(x.reqT)))] = 1;
+    });
+    const rows = arr.filter(function(x) {
+      return !(x && !x.canceled && canceledReq[String(Math.round(Number(x.t)))]);
+    });
+    rows.slice(0, 5).forEach(function(c) {
       const d = document.createElement('div');
-      d.className = 'pb-row';
-      const dt = new Date(c.t);
+      d.className = 'pb-row' + (c.canceled ? ' canceled' : '');
+      const dt = new Date(c.canceled ? (c.reqT || c.t) : c.t);
       d.innerHTML = '<span class="pb-date">' + (dt.getMonth() + 1) + '/' + dt.getDate() + '</span>' +
-        '<span class="pb-why">💵 용돈 ' + fmtP(c.won) + '원 출금 신청</span>' +
-        '<span class="pb-amt minus">-' + fmtP(c.pts || (c.won || 0) * 10) + 'P</span>';
+        '<span class="pb-why">💵 용돈 ' + fmtP(c.won) + '원 출금 신청' +
+        (c.canceled ? '<span class="kw">↩️ 취소됨</span>' : '') + '</span>' +
+        '<span class="pb-amt minus">-' + fmtP(c.pts || (c.won || 0) * PTS_PER_WON) + 'P</span>';
+      if (!c.canceled) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pb-cancel';
+        btn.textContent = '취소';
+        btn.setAttribute('aria-label', '용돈 ' + fmtP(c.won) + '원 출금 신청 취소');
+        btn.onclick = function() { cancelCashOut(c.t); };
+        d.appendChild(btn);
+      }
       box.appendChild(d);
     });
+  }
+
+  /* ---------- ↩️ 출금 신청 취소 (아빠 PIN 승인 → 🪙 노력 포인트 복구) ----------
+     · 빠졌던 포인트를 정확히 돌려준다(💵 용돈 포인트가 아니라 effort 로).
+     · 두 번 눌러 두 번 돌려받지 못하게, PIN 을 누르기 전에 확인하고 누른 뒤에도 한 번 더 본다.
+     · 취소한 줄은 지우지 않고 canceled 로 남긴다. 기기끼리 기록을 합칠 때 '같은 시각(t)은 하나만'
+       남기는 규칙이라, 지우면 다른 기기의 옛 기록에서 그대로 되살아난다. 그래서 취소한 줄은
+       원래 시각(reqT)을 달고 새 시각으로 다시 넣고, 원래 줄은 화면에서만 숨긴다. */
+  let cashCancelBusy = false;
+
+  function cashLogList() {
+    const list = readJson(LS.cash, []);
+    return Array.isArray(list) ? list : [];
+  }
+
+  function cashCanceledReqT(reqT) {
+    const key = String(Math.round(Number(reqT)));
+    return cashLogList().some(function(x) {
+      return x && x.canceled && String(Math.round(Number(x.reqT))) === key;
+    });
+  }
+
+  async function cancelCashOut(reqT) {
+    if (cashCancelBusy) return;
+    const key = Math.round(Number(reqT));
+    const pick = function(arr) {
+      return arr.filter(function(x) { return x && Math.round(Number(x.t)) === key; })[0] || null;
+    };
+    const cur = pick(cashLogList());
+    if (cur && (cur.canceled || cashCanceledReqT(key))) {
+      showToast('이미 취소된 신청이에요');
+      renderCashLog();
+      return;
+    }
+    if (!cur) {
+      /* 원래 줄은 사라졌는데 취소 표시만 남아 있는 경우 */
+      if (cashCanceledReqT(key)) showToast('이미 취소된 신청이에요');
+      renderCashLog();
+      return;
+    }
+    const won = Math.round(Number(cur.won) || 0);
+    const pts = Math.round(Number(cur.pts) || won * PTS_PER_WON);
+    cashCancelBusy = true;
+    let ok = false;
+    try {
+      ok = await askPin('용돈 <b>' + fmtP(won) + '원</b> 출금 신청을 취소할까요?<br>노력 포인트 <b>' + fmtP(pts) + 'P</b>가 다시 돌아와요.<br>아빠 PIN 4자리를 눌러 주세요.');
+    } finally {
+      cashCancelBusy = false;
+    }
+    if (!ok) return;
+    /* PIN 을 누르는 사이 이미 취소된 신청인지 한 번 더 확인 — 두 번 돌려주지 않는다 */
+    if (cashCanceledReqT(key)) {
+      showToast('이미 취소된 신청이에요');
+      renderCashLog();
+      return;
+    }
+    const after = cashLogList();
+    const markT = Math.max(Date.now(), key + 1);
+    const mark = { t: markT, reqT: key, won: won, pts: pts, done: !!(cur && cur.done), canceled: true };
+    const next = after.filter(function(x) { return !(x && Math.round(Number(x.t)) === key); });
+    next.unshift(mark);
+    /* 먼저 표시·저장해서 같은 신청을 두 번 취소하지 못하게 한다 */
+    writeJson(LS.cash, next.slice(0, 20));
+    addCoins(pts, '↩️ 용돈 ' + fmtP(won) + '원 출금 취소', 'effort');
+    renderCashLog();
+    renderWish();
+    showToast('↩️ 출금 신청을 취소했어요 · 노력 포인트 ' + fmtP(pts) + 'P가 돌아왔어요');
   }
 
   function renderWish() {

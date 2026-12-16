@@ -836,6 +836,80 @@
     .story-say { color: #D8B487; }
     .listen-card.story .listen-btn.slow { background: #2A2013; color: #F3D3A5; }
   }
+  /* ===== 🎧 집중 듣기·동화 모드 (2026-12-16) — 시간제한도 경쟁도 없다 ===== */
+  body.focus-mode #raceCard,
+  body.focus-mode #arena,
+  body.focus-mode #diffToggle,
+  body.focus-mode #itemBar,
+  body.focus-mode #timerWrap { display: none !important; }
+  .focus-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 9px 12px;
+    margin-bottom: 10px;
+    border-radius: 16px;
+    border: 2px dashed #8FD3EE;
+    background: #F2FBFF;
+    color: #0F5C7A;
+    font-family: 'Pretendard', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .focus-note[hidden] { display: none; }
+  .focus-note .fn-badge {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 14px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #2A9BC7;
+    color: #FFFFFF;
+    white-space: nowrap;
+  }
+  .focus-note .fn-say { color: #176B86; }
+  .focus-note .fn-try {
+    margin-left: auto;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 15px;
+    color: #B45309;
+    white-space: nowrap;
+  }
+  .focus-note.story { border-color: #E9C08A; background: #FFF8EC; color: #8A4B12; }
+  .focus-note.story .fn-badge { background: #D3862B; }
+  .focus-note.story .fn-say { color: #8A4B12; }
+  .focus-note.story .fn-try { color: #A8531A; }
+  .focus-note.capfull .fn-try { color: #6B7280; }
+  @media (prefers-color-scheme: dark) {
+    .focus-note { background: #0E2733; border-color: #2A6E8A; color: #A9E2F5; }
+    .focus-note .fn-say { color: #A9E2F5; }
+    .focus-note .fn-try { color: #FCD34D; }
+    .focus-note.story { background: #2A2013; border-color: #8A6231; color: #F3D3A5; }
+    .focus-note.story .fn-say { color: #F3D3A5; }
+    .focus-note.story .fn-try { color: #FBBF24; }
+  }
+  /* 이미 틀린 보기 — X 표시하고 다시 못 고른다 */
+  .choice-btn.miss-x {
+    opacity: 0.55;
+    border-color: #F0A6A6;
+    background: #FFF3F3;
+    color: #9B1C1C;
+    text-decoration: line-through;
+  }
+  .choice-btn.miss-x::before {
+    content: '✗';
+    position: absolute;
+    top: 5px;
+    left: 8px;
+    font-size: 16px;
+    font-weight: 900;
+    color: #DC2626;
+  }
+  @media (prefers-color-scheme: dark) {
+    .choice-btn.miss-x { background: #3B1D22; border-color: #7F3A44; color: #FECACA; }
+    .choice-btn.miss-x::before { color: #FB7185; }
+  }
   .shape-svg { width: 190px; max-width: 100%; height: auto; display: block; margin: 0 auto; }
   .shape-svg text { user-select: none; }
   .choices.tight .choice-btn { font-size: 15px; }
@@ -2428,6 +2502,12 @@
       <span class="timer-text" id="timerText">10</span>
     </div>
 
+    <div class="focus-note" id="focusNote" hidden>
+      <span class="fn-badge" id="focusBadge">🎧 집중 듣기 모드</span>
+      <span class="fn-say" id="focusSay">시간제한 없음 · 경쟁 없음 · 편하게 여러 번 들으세요</span>
+      <span class="fn-try" id="focusTry">1차 도전 · 맞히면 +50P</span>
+    </div>
+
     <div class="bet-panel" id="betPanel">
       <div class="bet-head">
         <span class="bet-cat" id="betCat">구구단</span>
@@ -3371,6 +3451,7 @@ window.JK_SYNC_CONFIG = {
 })();
 </script>
 <!-- ═══════════ JK-SYNC-END ═══════════ -->
+
 
 
 
@@ -4722,6 +4803,7 @@ window.JK_SYNC_CONFIG = {
     bet: 0,
     betOpen: false,
     shieldArmed: false,
+    focusTry: 1,
     items: readItems(),
     artType: 'draw',
     pausedLeft: null
@@ -5245,14 +5327,19 @@ window.JK_SYNC_CONFIG = {
       }
     }
     const qh = document.getElementById('qHint');
-    if (qh) qh.textContent = state.phase === 'chance' ? '찬스! ⚔️ 확인을 눌러!' : '골랐어요! ⚔️ 확인!';
+    if (qh) qh.textContent = state.phase === 'chance'
+      ? '찬스! ⚔️ 확인을 눌러!'
+      : (isFocusSubj(state.subj) ? '골랐어요! ✅ 확인!' : '골랐어요! ⚔️ 확인!');
   }
 
   // 2단계: 확인 버튼을 눌렀을 때만 채점
   function onConfirm() {
     if (state.answered || !state.selected) return;
     if (state.phase === 'chance') gradeChance();
-    else if (state.phase === 'thinking') gradeNormal();
+    else if (state.phase === 'thinking') {
+      if (isFocusSubj(state.subj)) gradeFocus();
+      else gradeNormal();
+    }
   }
 
   // ---------- 지안이 먼저 눌렀다 ----------
@@ -5510,6 +5597,173 @@ window.JK_SYNC_CONFIG = {
     renderStats();
   }
 
+  /* ===================================================================
+     🎧 집중 듣기·동화 모드 (2026-12-16)
+     — 시간제한 없음 · 라이벌(몬스터) 경쟁 없음 · 배팅은 그대로
+     — 같은 문제에서 다시 풀 수 있고, 시도 횟수에 따라 보상이 줄어든다
+         1차 정답 100% · 2차 정답 50% · 3차·4차 정답 0P
+       틀릴 때마다 건 코인만큼 차감(하한 0P). 주간 상한을 다 채우면 적립·차감 모두 0P.
+     =================================================================== */
+  const FOCUS_SUBJS = { 'lis-en': 1, 'lis-zh': 1, 'story': 1 };
+  function isFocusSubj(s) { return !!FOCUS_SUBJS[s]; }
+
+  function focusBadgeText() {
+    if (state.subj === 'story') return '📖 영어 동화 집중 모드';
+    if (state.subj === 'lis-zh') return '🎧 중국어 듣기 집중 모드';
+    return '🎧 영어 듣기 집중 모드';
+  }
+
+  /* 1차 100% · 2차 50% · 3차부터 0P */
+  function focusPrizeFor(stake, tryNo) {
+    const n = Math.max(1, Math.round(Number(tryNo) || 1));
+    if (stake <= 0) return 0;
+    if (n <= 1) return Math.round(stake);
+    if (n === 2) return Math.round(stake / 2);
+    return 0;
+  }
+
+  function setFocusMode(on) {
+    document.body.classList.toggle('focus-mode', !!on);
+    const note = document.getElementById('focusNote');
+    if (!note) return;
+    note.hidden = !on;
+    if (!on) return;
+    note.classList.toggle('story', state.subj === 'story');
+    document.getElementById('focusBadge').textContent = focusBadgeText();
+    document.getElementById('focusSay').textContent = '시간제한 없음 · 경쟁 없음 · 몇 번이든 다시 듣고 골라요';
+    updateFocusNote();
+  }
+
+  function focusStakeNow() {
+    return state.phase === 'bet' ? state.betSel : state.bet;
+  }
+
+  /* 지금이 몇 번째 도전인지 · 맞히면 몇 P인지 줄에 보여 준다 */
+  function updateFocusNote() {
+    const note = document.getElementById('focusNote');
+    const el = document.getElementById('focusTry');
+    if (!note || !el || note.hidden) return;
+    const cap = bonusCapFilled();
+    note.classList.toggle('capfull', cap);
+    if (cap) { el.textContent = '이번 주 가득 · 연습 0P'; return; }
+    const stake = focusStakeNow();
+    const tryNo = state.phase === 'bet' ? 1 : Math.max(1, state.focusTry || 1);
+    if (stake <= 0) {
+      el.textContent = (tryNo > 1 ? tryNo + '차 도전 · ' : '') + '연습 0P';
+      return;
+    }
+    const prize = focusPrizeFor(stake, tryNo);
+    if (prize <= 0) {
+      el.textContent = tryNo + '차 도전 · 0P (점수 없음)';
+    } else {
+      el.textContent = tryNo + '차 도전 · 맞히면 +' + fmtP(prize) + 'P' + (tryNo === 2 ? ' (절반)' : '');
+    }
+  }
+
+  function setFocusChipPlain(text) {
+    const chip = document.getElementById('betChip');
+    if (!chip) return;
+    chip.hidden = false;
+    chip.className = 'bet-chip';
+    chip.textContent = text;
+  }
+
+  /* 정답 — 걸었던 코인 기준으로 차등 적립 (주간 100,000P 상한 안에서) */
+  function focusSettleWin(tryNo) {
+    const stake = state.bet;
+    const prize = focusPrizeFor(stake, tryNo);
+    if (prize > 0) {
+      const got = addBonus(prize, '🎧 집중 정답 · ' + tryNo + '차');
+      setBetChip('win', '+' + fmtP(got) + 'P' + (tryNo === 2 ? ' · 2차 절반' : ''));
+      if (got < prize) announceWeeklyCap();
+    } else {
+      setFocusChipPlain(tryNo >= 3 ? tryNo + '차 정답 · 0P' : '0P 연습');
+    }
+    const paid = prize > 0 ? prize : 0;
+    state.bet = 0;
+    state.betOpen = false;
+    return paid;
+  }
+
+  /* 오답 — 건 코인만큼 실제로 차감한다(노력 → 용돈 차례, 하한 0P) */
+  function focusChargeMiss() {
+    if (bonusCapFilled()) return 0;
+    const stake = Math.max(0, Math.round(Number(state.bet) || 0));
+    if (stake <= 0) return 0;
+    const avail = Math.max(0, W.effort + W.deposit);
+    const amt = Math.min(stake, avail);
+    if (amt > 0) {
+      payCoins(amt, '🎧 집중 오답 차감 (' + (state.focusTry || 1) + '차)');
+      bumpHud('hudEffort');
+    }
+    return amt;
+  }
+
+  /* 집중 모드 채점 — 틀리면 정답을 알려 주지 않고 같은 문제에서 다시 */
+  function gradeFocus() {
+    if (state.phase !== 'thinking' || state.answered || !state.selected) return;
+    const q = state.currentQ;
+    const ok = state.selected === q.answer;
+    const tryNo = Math.max(1, state.focusTry || 1);
+    const fb = document.getElementById('feedbackBar');
+    state.attempts++;
+    localStorage.setItem(LS.attempts, String(state.attempts));
+
+    if (ok) {
+      state.answered = true;
+      state.phase = 'resolved';
+      state.solved++;
+      rewardAnswer();
+      revealAnswer();
+      const prize = focusSettleWin(tryNo);
+      playTone('ok');
+      let msg;
+      if (prize > 0 && tryNo === 1) msg = '🌟 한 번에 정답! +' + fmtP(prize) + 'P ';
+      else if (prize > 0) msg = '👏 ' + tryNo + '차에 정답! +' + fmtP(prize) + 'P ';
+      else if (bonusCapFilled()) msg = '✅ 정답! 이번 주는 가득 차서 연습 0P예요. ';
+      else msg = '✅ ' + tryNo + '차에 정답! 점수는 없어요(0P). ';
+      if (q.explainHtml) {
+        fb.className = 'feedback-bar show ok rich';
+        document.getElementById('feedbackText').innerHTML =
+          '<span class="fb-head">' + esc(msg) + '</span>' + q.explainHtml;
+      } else {
+        fb.className = 'feedback-bar show ok';
+        document.getElementById('feedbackText').textContent = msg + (q.explain || '');
+      }
+      updateFocusNote();
+      renderStats();
+      return;
+    }
+
+    /* 오답 처리 */
+    playTone('no');
+    const el = state.selectedEl;
+    if (el) {
+      el.classList.remove('selected');
+      el.classList.add('miss-x');
+      el.disabled = true;
+      el.setAttribute('aria-pressed', 'false');
+    }
+    const lost = focusChargeMiss();
+    state.selected = null;
+    state.selectedEl = null;
+    state.focusTry = tryNo + 1;
+    const nxt = state.focusTry;
+    fb.className = 'feedback-bar show no';
+    fb.classList.remove('rich');
+    let msg = '❌ 아쉬워요! ';
+    if (lost > 0) msg += '−' + fmtP(lost) + 'P · ';
+    msg += nxt >= 3
+      ? '다시 듣고 골라 보세요! ' + nxt + '차부터는 점수가 없어요.'
+      : (state.bet > 0
+          ? '다시 듣고 골라 보세요! ' + nxt + '차 도전! 맞히면 +' + fmtP(focusPrizeFor(state.bet, nxt)) + 'P'
+          : '다시 듣고 골라 보세요! 연습이라 잃을 코인이 없어요.');
+    document.getElementById('feedbackText').textContent = msg;
+    updateFocusNote();
+    renderStats();
+    updateConfirm();
+  }
+
   // ================= 문제 출제 =================
   function nextQuestion() {
     stopThinkTimer();
@@ -5543,12 +5797,17 @@ window.JK_SYNC_CONFIG = {
     state.betSel = 50;
     state.betOpen = false;
     state.shieldArmed = false;
+    state.focusTry = 1;
 
+    const focus = isFocusSubj(state.subj);
     document.getElementById('qTag').textContent = q.tag;
     document.getElementById('feedbackBar').className = 'feedback-bar';
     showNext(false);
     setThinkBubble('idle');
-    setHero('ready', '배팅부터 골라 보자! 🎯 문제 열기를 누르면 시작!');
+    setFocusMode(focus);
+    setHero('ready', focus
+      ? (state.subj === 'story' ? '이야기를 편하게 들어 봐! 📖' : '편하게 들어 봐! 🎧 시간제한 없어요')
+      : '배팅부터 골라 보자! 🎯 문제 열기를 누르면 시작!');
     showBetPhase();
     updateConfirm();
   }
@@ -5567,6 +5826,10 @@ window.JK_SYNC_CONFIG = {
     document.getElementById('betPanel').hidden = false;
     document.getElementById('itemBar').style.display = 'none';
     document.getElementById('betCat').textContent = state.currentQ ? state.currentQ.tag : '';
+    const ob = document.getElementById('openBtn');
+    if (ob) ob.textContent = isFocusSubj(state.subj)
+      ? (state.subj === 'story' ? '📖 이야기 듣기' : '🎧 듣기 시작')
+      : '🎯 문제 열기';
     renderBetOptions();
   }
 
@@ -5578,10 +5841,15 @@ window.JK_SYNC_CONFIG = {
     document.getElementById('betDep').textContent = fmtP(W.deposit);
     /* 주간 상한이 차면 실력만 쌓는 연습 모드로 — 코인을 잃지 않는다 */
     const note = document.getElementById('betNote');
+    const focusNote = isFocusSubj(state.subj);
     if (note) {
-      note.innerHTML = capFull
-        ? '이번 주 보상 <b>100,000P</b>(1만 원)를 다 모았어요. 다음 주 월요일까지는 <b>연습(0P)</b>으로 실력만 쌓아요 — 코인은 하나도 잃지 않아요.'
-        : '맞히면 <b>건 코인만큼 따고</b>, 틀리거나 라이벌에게 먼저 지면 <b>건 코인만큼 잃어요</b>. 🪙 노력에서 먼저 내요.<br>퀴즈·집중 보상은 <b>하루 제한 없이</b> 쌓여요. 일주일에 <b>100,000P</b>(1만 원)까지 모을 수 있어요.';
+      if (capFull) {
+        note.innerHTML = '이번 주 보상 <b>100,000P</b>(1만 원)를 다 모았어요. 다음 주 월요일까지는 <b>연습(0P)</b>으로 실력만 쌓아요 — 코인은 하나도 잃지 않아요.';
+      } else if (focusNote) {
+        note.innerHTML = '🎧 시간제한도 라이벌도 없어요. <b>연습(0P)</b>으로 들으면 잃을 코인이 없어요.<br>걸고 맞히면 <b>1차 100% · 2차 50% · 3차부터 0P</b>, 틀리면 <b>건 코인만큼 −</b>(틀릴 때마다).'
+      } else {
+        note.innerHTML = '맞히면 <b>건 코인만큼 따고</b>, 틀리거나 라이벌에게 먼저 지면 <b>건 코인만큼 잃어요</b>. 🪙 노력에서 먼저 내요.<br>퀴즈·집중 보상은 <b>하루 제한 없이</b> 쌓여요. 일주일에 <b>100,000P</b>(1만 원)까지 모을 수 있어요.';
+      }
     }
     if (capFull && state.betSel > 0) state.betSel = 0;
     grid.innerHTML = '';
@@ -5601,9 +5869,11 @@ window.JK_SYNC_CONFIG = {
       btn.onclick = () => {
         state.betSel = b.stake;
         renderBetOptions();
+        updateFocusNote();
       };
       grid.appendChild(btn);
     });
+    updateFocusNote();
   }
 
   function renderQuestionBody() {
@@ -5634,11 +5904,18 @@ window.JK_SYNC_CONFIG = {
       wrap.appendChild(btn);
     });
 
+    const focusNow = isFocusSubj(state.subj);
     const qh = document.getElementById('qHint');
-    if (qh) qh.textContent = '먼저 풀고 ⚔️ 확인!';
+    if (qh) qh.textContent = focusNow ? '몇 번이든 다시 듣고 골라요' : '먼저 풀고 ⚔️ 확인!';
+    const cbtn = document.getElementById('confirmBtn');
+    if (cbtn) cbtn.textContent = focusNow ? '✅ 확인' : '⚔️ 정답 확인';
 
     const chip = document.getElementById('betChip');
-    if (state.bet > 0) {
+    if (focusNow) {
+      chip.hidden = false;
+      chip.className = 'bet-chip';
+      chip.textContent = state.bet > 0 ? '🎯 ' + fmtP(state.bet) + 'P 걸고 도전' : '🆓 연습';
+    } else if (state.bet > 0) {
       chip.hidden = false;
       chip.className = 'bet-chip';
       chip.textContent = '🪙 ' + fmtP(state.bet) + 'P 걸었어요';
@@ -5650,16 +5927,21 @@ window.JK_SYNC_CONFIG = {
     renderItems();
   }
 
-  // 문제 열기 = 배팅 코인 차감 후 라이벌 타이머 시작
+  // 문제 열기 = 배팅 코인 차감 후 라이벌 타이머 시작 (🎧 집중 모드는 결산을 끝에 한다)
   function openQuestion() {
     if (state.phase !== 'bet') return;
+    const focus = isFocusSubj(state.subj);
     /* 주간 상한을 다 채웠으면 건 코인 없이 연습으로만 — 잃을 코인이 없게 */
     if (state.betSel > 0 && bonusCapFilled()) {
       state.betSel = 0;
       renderBetOptions();
       showToast('이번 주 보상이 가득 찼어요. 오늘은 연습(0P)으로 해요!');
     }
-    if (state.betSel > 0) {
+    if (focus) {
+      /* 집중 모드는 코인을 미리 내지 않는다 — 맞히면 적립·틀리면 차감을 그때 한다 */
+      state.bet = state.betSel;
+      state.betOpen = state.betSel > 0;
+    } else if (state.betSel > 0) {
       if (!payCoins(state.betSel, '⚔️ 배팅 ' + fmtP(state.betSel) + 'P')) {
         showToast('코인이 모자라요! 🆓 연습으로 해 봐요');
         state.betSel = 0;
@@ -5675,7 +5957,12 @@ window.JK_SYNC_CONFIG = {
     state.phase = 'thinking';
     renderQuestionBody();
     updateConfirm();
-    beginRound();
+    if (focus) {
+      state.focusTry = 1;
+      updateFocusNote();
+    } else {
+      beginRound();
+    }
   }
 
   // 라이벌의 생각 시간 시작 (버저 카운트다운)

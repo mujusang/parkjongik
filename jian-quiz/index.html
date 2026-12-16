@@ -1951,30 +1951,24 @@
   .pin-open-btn:active { transform: scale(0.98); }
   .pin-set-note { font-size: 11.5px; color: var(--text-muted); text-align: center; margin-top: 8px; min-height: 14px; }
 
-  /* 📞 나래 연결 링크 보관함 — 화면에는 안 보이고, 카드를 그릴 때 여기서 꺼내 씁니다
+  /* 💬 나래에게 말 걸기 링크 보관함 — 화면에는 안 보이고, 카드를 그릴 때 여기서 꺼내 씁니다
      (display:none 이 아니라 화면 밖에 두는 이유: 피클 앱이 화면에 그려진 링크를 볼 수도 있어서) */
-  #promptLinkPool, #callLinkPool {
+  #promptLinkPool {
     position: absolute !important; left: -9999px; top: 0;
     width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none;
   }
 
-  /* 📞 전화가 바로 안 걸릴 때 아래에 뜨는 안내 띠 */
-  .call-fallback {
-    position: fixed; left: 10px; right: 10px; bottom: calc(12px + env(safe-area-inset-bottom));
-    z-index: 55; display: flex; align-items: center; gap: 9px;
-    background: #111827; color: #fff; border-radius: 16px; padding: 11px 12px;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
-    font-family: 'Pretendard', sans-serif; font-size: 12px; line-height: 1.45;
+  /* 💬 말 걸기 버튼 아래 안내 — 누른 뒤 채팅방 위 📞 전화 버튼으로 이어지게 */
+  .call-guide {
+    font-family: 'Pretendard', sans-serif; font-size: 11px; font-weight: 700;
+    line-height: 1.4; color: var(--text-muted); margin: 6px 0 0;
   }
-  .call-fallback[hidden] { display: none !important; }
-  .cf-txt { flex: 1; min-width: 0; }
-  .cf-slot { flex: none; }
-  .cf-slot:empty { display: none; }
-  .cf-slot a { white-space: nowrap; }
-  .cf-close {
-    flex: none; width: 26px; height: 26px; border-radius: 50%; border: none; cursor: pointer;
-    background: rgba(255, 255, 255, 0.18); color: #fff; font-size: 13px; line-height: 1;
+  .panel-lead {
+    font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); font-weight: 600;
+    background: var(--bg-soft); border: 1.5px dashed var(--border);
+    border-radius: 12px; padding: 8px 10px; margin: 0 0 10px;
   }
+  .panel-lead b { color: var(--text); }
 
   .fld-lbl { display: block; font-size: 11.5px; font-weight: 800; color: var(--text-muted); margin-top: 10px; }
   .fld {
@@ -2280,6 +2274,7 @@
   @media (max-width: 430px) { .talk-acts { flex-direction: column; } }
   .talk-acts > * { flex: 1; min-width: 0; }
   .talk-card .prompt-link.small { width: 100%; font-size: 13px; padding: 9px 6px; }
+  .talk-card .call-guide { font-size: 10.5px; margin-top: 2px; }
   .talk-done {
     width: 100%; border: 2px dashed var(--border); background: var(--bg-soft); color: var(--text-muted);
     border-radius: 11px; padding: 9px 8px; font-family: 'Jua', sans-serif; font-size: 13px;
@@ -2310,6 +2305,12 @@
   .play-desc { font-size: 12.5px; color: var(--text-muted); line-height: 1.4; }
   .play-acts { grid-column: 1 / -1; display: flex; gap: 6px; margin-top: 4px; }
   .play-acts > * { flex: 1; }
+  .play-card .call-guide { grid-column: 1 / -1; margin-top: 0; }
+  .m-body .call-guide { margin-top: 3px; }
+  .bk-acts .call-guide { margin-top: 1px; font-size: 10.5px; }
+  .hero-guide { font-size: 12px; margin: 7px 0 10px; text-align: center; }
+  .quest-hero .hero-guide { color: var(--ink-soft); }
+  .quest-hero .qh-alt { margin-top: 0; }
   .play-pts {
     font-size: 13px; font-weight: 800; color: #5B3FA8; background: #EDE6FF;
     border-radius: 999px; padding: 3px 9px; white-space: nowrap;
@@ -2328,6 +2329,7 @@
     width: 100%; border: none; border-radius: 11px; padding: 9px 6px; cursor: pointer;
     font-family: 'Jua', sans-serif; font-size: 13.5px; color: #fff; background: var(--indigo);
   }
+  a.bk-btn.prompt-link { display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.25; }
   .bk-btn.read { background: linear-gradient(135deg, #FF8A3D, #FF3D6E); }
   .bk-btn.read.done { background: var(--bg-soft); color: var(--text-muted); border: 2px dashed var(--border); cursor: default; }
   .bk-btn.get { background: var(--gold-bg); color: #8A5A00; font-size: 12.5px; padding: 7px 6px; }
@@ -2585,31 +2587,26 @@
 <!-- JK-PWA-END -->
 </head>
 <body>
-<!-- ═══════ 📞 전화 바로 걸기 링크 보관함 ═══════
-     📞 버튼은 누르는 즉시 전화 통화로 이어집니다(pickle://call).
-     피클 앱은 HTML 파일에 처음부터 적혀 있는 링크만 연결하므로, 링크는 여기에 정적으로 적어 두고
+<!-- ═══════ 💬 나래에게 말 걸기 링크 보관함 (prompt:) ═══════
+     💬 버튼은 누르는 즉시 채팅 시트로 지안이의 말이 나래에게 전송됩니다(prompt:).
+     보낸 뒤 채팅방 위 📞 전화 버튼을 누르면 통화로 이어집니다.
+     피클 앱은 HTML 파일에 처음부터 적혀 있는 prompt: 링크만 연결하므로, 링크는 여기에 정적으로 적어 두고
      카드를 그릴 때 JS가 이 요소를 그대로 옮겨 씁니다(새로 만들지 않습니다). -->
-<div id="callLinkPool" aria-hidden="true">
-  <a class="prompt-link small" data-call="talk-en" data-fallback="talk-en" href="pickle://call">📞 나래 연결</a>
-  <a class="prompt-link small" data-call="talk-zh" data-fallback="talk-zh" href="pickle://call">📞 나래 연결</a>
-  <a class="prompt-link small" data-call="play-en-chain" data-fallback="play-en-chain" href="pickle://call">📞 나래 연결</a>
-  <a class="prompt-link small" data-call="play-zh-topic" data-fallback="play-zh-topic" href="pickle://call">📞 나래 연결</a>
-  <a class="prompt-link small" data-call="play-speed" data-fallback="play-speed" href="pickle://call">📞 나래 연결</a>
-  <a class="prompt-link small" data-call="piano" data-fallback="piano" href="pickle://call">📞 나래 연결</a>
-  <a class="prompt-link small" data-call="talk-song" data-fallback="talk-song" href="pickle://call">📞 나래 연결</a>
-  <a class="prompt-link small" data-call="talk-recite" data-fallback="talk-recite" href="pickle://call">📞 나래 연결</a>
-</div>
-<!-- ═══════ 📨 전화가 안 걸릴 때 쓰는 말 걸기 링크 보관함 (prompt:) ═══════ -->
 <div id="promptLinkPool" aria-hidden="true">
-  <a class="prompt-link small" data-prompt="read" href="prompt:나래야! 나 지금 책 읽어주고 맥락 퀴즈 풀래!">📞 나래한테 책 읽어주기</a>
-  <a class="prompt-link small" data-prompt="talk-en" href="prompt:나래야! 나 지금 영어 회화 연습할래!">📞 나래 연결</a>
-  <a class="prompt-link small" data-prompt="talk-zh" href="prompt:나래야! 나 지금 중국어 회화 연습할래!">📞 나래 연결</a>
-  <a class="prompt-link small" data-prompt="play-en-chain" href="prompt:나래야! 나랑 영어 끝말잇기 하자!">📞 나래 연결</a>
-  <a class="prompt-link small" data-prompt="play-zh-topic" href="prompt:나래야! 나랑 중국어 주제 릴레이 하자!">📞 나래 연결</a>
-  <a class="prompt-link small" data-prompt="play-speed" href="prompt:나래야! 나랑 알파벳·주음부호 스피드 퀴즈 하자!">📞 나래 연결</a>
-  <a class="prompt-link small" data-prompt="piano" href="prompt:나래야! 나 지금 피아노 연주 들려줄게!">📞 나래 연결</a>
-  <a class="prompt-link small" data-prompt="talk-song" href="prompt:나래야! 나 지금 노래 불러줄게, 전화해 줘!">📞 나래 연결</a>
-  <a class="prompt-link small" data-prompt="talk-recite" href="prompt:나래야! 나 학교에서 배운 암송 들려줄게, 전화해 줘!">📞 나래 연결</a>
+  <a class="prompt-link small" data-prompt="book-read-1" href="prompt:나래야! 지안이의 책장에 있는 책을 나래한테 소리 내어 읽어줄게!">💬 말 걸고 전화 · 낭독</a>
+  <a class="prompt-link small" data-prompt="book-read-2" href="prompt:나래야! 지안이의 책장에 있는 책을 나래한테 소리 내어 읽어줄게!">💬 말 걸고 전화 · 낭독</a>
+  <a class="prompt-link small" data-prompt="book-read-3" href="prompt:나래야! 지안이의 책장에 있는 책을 나래한테 소리 내어 읽어줄게!">💬 말 걸고 전화 · 낭독</a>
+  <a class="prompt-link small" data-prompt="book-read-4" href="prompt:나래야! 지안이의 책장에 있는 책을 나래한테 소리 내어 읽어줄게!">💬 말 걸고 전화 · 낭독</a>
+  <a class="prompt-link small" data-prompt="book-read-5" href="prompt:나래야! 지안이의 책장에 있는 책을 나래한테 소리 내어 읽어줄게!">💬 말 걸고 전화 · 낭독</a>
+  <a class="prompt-link small" data-prompt="book-read-6" href="prompt:나래야! 지안이의 책장에 있는 책을 나래한테 소리 내어 읽어줄게!">💬 말 걸고 전화 · 낭독</a>
+  <a class="prompt-link small" data-prompt="talk-en" href="prompt:나래야! 나 지금 영어 회화 연습할래!">💬 말 걸고 전화</a>
+  <a class="prompt-link small" data-prompt="talk-zh" href="prompt:나래야! 나 지금 중국어 회화 연습할래!">💬 말 걸고 전화</a>
+  <a class="prompt-link small" data-prompt="play-en-chain" href="prompt:나래야! 나랑 영어 끝말잇기 하자!">💬 말 걸고 전화</a>
+  <a class="prompt-link small" data-prompt="play-zh-topic" href="prompt:나래야! 나랑 중국어 주제 릴레이 하자!">💬 말 걸고 전화</a>
+  <a class="prompt-link small" data-prompt="play-speed" href="prompt:나래야! 나랑 알파벳·주음부호 스피드 퀴즈 하자!">💬 말 걸고 전화</a>
+  <a class="prompt-link small" data-prompt="piano" href="prompt:나래야! 나 지금 피아노 연주 들려줄게!">💬 말 걸고 전화</a>
+  <a class="prompt-link small" data-prompt="talk-song" href="prompt:나래야! 나 지금 노래 불러줄게, 전화해 줘!">💬 말 걸고 전화</a>
+  <a class="prompt-link small" data-prompt="talk-recite" href="prompt:나래야! 나 학교에서 배운 암송 들려줄게, 전화해 줘!">💬 말 걸고 전화</a>
   <a class="prompt-link small" data-prompt="coupon-1" href="prompt:나래야! 지안이 퀴즈 배틀에서 산 자유시간 쿠폰 확인해서 아빠한테 알려줘!">아빠한테 알리기</a>
   <a class="prompt-link small" data-prompt="coupon-2" href="prompt:나래야! 지안이 퀴즈 배틀에서 산 자유시간 쿠폰 확인해서 아빠한테 알려줘!">아빠한테 알리기</a>
   <a class="prompt-link small" data-prompt="coupon-3" href="prompt:나래야! 지안이 퀴즈 배틀에서 산 자유시간 쿠폰 확인해서 아빠한테 알려줘!">아빠한테 알리기</a>
@@ -2618,12 +2615,6 @@
   <a class="prompt-link small" data-prompt="date-2" href="prompt:나래야! 지안이가 월·목 피아노 후 아빠랑 30분 짬 놀이터권을 샀어. 아빠한테 알려줘!">아빠한테 알리기</a>
   <a class="prompt-link small" data-prompt="date-3" href="prompt:나래야! 지안이가 월·목 피아노 후 아빠랑 30분 짬 놀이터권을 샀어. 아빠한테 알려줘!">아빠한테 알리기</a>
   <a class="prompt-link small" data-prompt="cash-out" href="prompt:나래야! 지안이가 용돈 출금을 신청했어. 아빠한테 알려줘!">나래한테 알리기</a>
-</div>
-<!-- 📞 전화가 바로 안 걸릴 때만 아래에 띄우는 안내 띠 -->
-<div class="call-fallback" id="callFallback" hidden>
-  <div class="cf-txt" id="cfText"></div>
-  <div class="cf-slot" id="cfSlot"></div>
-  <button class="cf-close" id="cfClose" type="button" aria-label="닫기">✕</button>
 </div>
 <div class="app">
   <header class="header">
@@ -2865,7 +2856,8 @@
       </div>
       <h2 class="qh-title">📖 나래한테 책 소리 내어 읽어주기</h2>
       <p class="qh-desc">눈으로만 읽는 것보다 <b>소리 내어 읽는 것</b>이 훨씬 좋아요. 나래한테 책을 읽어 주고, 다 읽으면 책장에서 맥락 퀴즈를 풀어요. 한 권을 끝내면 가장 큰 코인이 쏙!</p>
-      <a class="prompt-link" data-call="read" data-fallback="read" href="pickle://call">📞 나래한테 책 읽어주기</a>
+      <a class="prompt-link" data-prompt="read" href="prompt:나래야! 나 지금 책 읽어주고 맥락 퀴즈 풀래!">💬 말 걸고 전화 · 책 읽어주기</a>
+      <p class="call-guide hero-guide">💬 누른 뒤 채팅방 위 📞 전화 버튼을 눌러 주세요</p>
       <div class="qh-alt">
         <div class="qh-alt-row"><span>📞 나래한테 통화로 읽어주기</span><b>4,000P</b></div>
         <div class="qh-alt-row"><span>📖 혼자 읽고 책장에서 퀴즈만</span><b>2,500P</b></div>
@@ -2877,6 +2869,7 @@
         <span>📞 나래랑 말하기</span>
         <span class="panel-hint">하루 1번씩 · 아빠 PIN 승인</span>
       </h2>
+      <p class="panel-lead">💬 버튼을 누르면 채팅방에 말이 보내져요. <b>누른 뒤 채팅방 위 📞 전화 버튼을 눌러 주세요.</b></p>
       <div class="talk-grid" id="talkCards"></div>
       <p class="tiny-note">나래가 전화를 걸면 한 문장씩 <b>핑퐁 퀴즈</b>로 주고받아요. 맞히고 따라 말하면 끝!</p>
       <h3 class="play-head">🎲 말놀이 게임 <span class="panel-hint">하루 1번씩 · 아빠 PIN 승인</span></h3>
@@ -3921,6 +3914,8 @@ window.JK_SYNC_CONFIG = {
 })();
 </script>
 <!-- ═══════════ JK-SYNC-END ═══════════ -->
+
+
 
 
 
@@ -7512,9 +7507,10 @@ window.JK_SYNC_CONFIG = {
   /* 🎲 말놀이(끝말잇기·주제 릴레이·스피드 퀴즈) — 하루 한 번씩 */
   function playMissions() { return MISSIONS.filter(function(m) { return m.group === 'play'; }); }
 
-  /* 📞 나래 연결 — 피클 앱은 HTML에 처음부터 적힌 prompt: 링크만 연결합니다.
+  /* 💬 나래에게 말 걸기 — 피클 앱은 HTML에 처음부터 적힌 prompt: 링크만 연결합니다.
      그래서 링크는 #promptLinkPool 에 정적으로 두고, 카드를 그릴 때 그 요소를 그대로 꺼내 옮깁니다.
-     (새로 createElement 로 만들면 피클 앱이 못 알아봐요. 이 요소는 지우지 마세요.) */
+     (새로 createElement 로 만들면 피클 앱이 못 알아봐요. 이 요소는 지우지 마세요.)
+     한 번 누르면 채팅 시트로 말이 전송되고, 보낸 뒤 채팅방 위 📞 전화 버튼으로 통화합니다. */
   function promptLinkFor(id) {
     const pool = document.getElementById('promptLinkPool');
     if (!pool) return null;
@@ -7528,91 +7524,19 @@ window.JK_SYNC_CONFIG = {
       pool.appendChild(a);
     });
   }
-
-  /* 📞 전화 바로 걸기 — 피클 앱 안에서는 pickle://call 로 곧장 통화가 열립니다.
-     통화가 안 열리면(웹 브라우저 등) 페이지 안에 안내 띠를 띄웁니다. */
-  function callLinkFor(id) {
-    const pool = document.getElementById('callLinkPool');
-    if (!pool) return null;
-    return pool.querySelector('a[data-call="' + id + '"]');
+  /* 버튼 아래 안내 문구 — 한 번 누른 뒤 채팅방 위 📞 전화 버튼으로 이어지게 */
+  const CALL_GUIDE_TEXT = '💬 누른 뒤 채팅방 위 📞 전화 버튼을 눌러 주세요';
+  function callGuide(extra) {
+    const p = document.createElement('p');
+    p.className = 'call-guide' + (extra ? ' ' + extra : '');
+    p.textContent = CALL_GUIDE_TEXT;
+    return p;
   }
-  function parkCallLinks(box) {
-    const pool = document.getElementById('callLinkPool');
-    if (!pool || !box) return;
-    Array.prototype.forEach.call(box.querySelectorAll('a[href^="pickle://"]'), function(a) {
-      pool.appendChild(a);
-    });
-  }
-  function newCallLink(cls, id, label) {
-    const a = document.createElement('a');
-    a.className = cls;
-    a.href = 'pickle://call';
-    a.setAttribute('data-call', id);
-    a.setAttribute('data-fallback', id);
-    a.textContent = label;
-    return a;
-  }
-
-  /* ── 전화가 안 걸렸을 때의 안내 띠 ──────────────────────────── */
-  const CALL_GUIDE = {
-    app: '전화가 바로 안 걸렸어요. 아래 「나래에게 말 걸기」를 한 번 눌러 주세요.',
-    web: '전화는 피클 앱에서 걸 수 있어요. 피클 앱에서 「지안이의 퀴즈 배틀」을 열고 📞 버튼을 눌러 주세요.'
-  };
-  let cfTimer = 0, cfHideTimer = 0, cfPageHidden = false;
-
-  function hideCallFallback() {
-    const bar = document.getElementById('callFallback');
-    clearTimeout(cfHideTimer);
-    if (!bar) return;
-    bar.hidden = true;
-  }
-  function showCallFallback(id, why) {
-    const bar = document.getElementById('callFallback');
-    const slot = document.getElementById('cfSlot');
-    const txt = document.getElementById('cfText');
-    const pool = document.getElementById('promptLinkPool');
-    if (!bar || !slot || !txt) return;
-    Array.prototype.forEach.call(slot.querySelectorAll('a'), function(a) { if (pool) pool.appendChild(a); });
-    slot.innerHTML = '';
-    const a = pool ? pool.querySelector('a.prompt-link[data-prompt="' + id + '"]') : null;
-    if (a && why !== 'web') {
-      a.textContent = '📨 나래에게 말 걸기';
-      slot.appendChild(a);
-    }
-    txt.textContent = CALL_GUIDE[why] || CALL_GUIDE.app;
-    bar.hidden = false;
-    clearTimeout(cfHideTimer);
-    cfHideTimer = setTimeout(hideCallFallback, 20000);
-  }
-
-  (function installCallWatch() {
-    const closeBtn = document.getElementById('cfClose');
-    if (closeBtn) closeBtn.onclick = function() { hideCallFallback(); };
-    document.addEventListener('visibilitychange', function() {
-      if (document.visibilityState === 'hidden') { cfPageHidden = true; hideCallFallback(); }
-    });
-    document.addEventListener('click', function(e) {
-      const el = e.target;
-      const a = el && el.closest ? el.closest('a[href^="pickle://"]') : null;
-      if (!a) return;
-      const web = !!(window.JK_SYNC && window.JK_SYNC.mode === 'direct');
-      const id = a.getAttribute('data-fallback') || a.getAttribute('data-call') || '';
-      if (web) { e.preventDefault(); showCallFallback(id, 'web'); return; }
-      hideCallFallback();
-      cfPageHidden = false;
-      clearTimeout(cfTimer);
-      cfTimer = setTimeout(function() {
-        if (cfPageHidden || document.visibilityState !== 'visible') return;
-        showCallFallback(id, 'app');
-      }, 1300);
-    }, true);
-  })();
 
   function renderPlayCards() {
     const box = document.getElementById('playCards');
     if (!box) return;
     parkPromptLinks(box);
-    parkCallLinks(box);
     box.innerHTML = '';
     playMissions().forEach(function(m) {
       const done = doneToday(m.id);
@@ -7634,9 +7558,9 @@ window.JK_SYNC_CONFIG = {
         ok.textContent = '오늘 완료 ✔ 내일 또 해요';
         acts.appendChild(ok);
       } else {
-        const a = callLinkFor(m.id);
+        const a = promptLinkFor(m.id);
         if (a) {
-          a.textContent = '📞 나래한테 말 걸기';
+          a.textContent = '💬 말 걸고 전화';
           acts.appendChild(a);
         }
         const btn = document.createElement('button');
@@ -7647,6 +7571,7 @@ window.JK_SYNC_CONFIG = {
         acts.appendChild(btn);
       }
       card.appendChild(acts);
+      if (!done) card.appendChild(callGuide());
       box.appendChild(card);
     });
   }
@@ -7655,7 +7580,6 @@ window.JK_SYNC_CONFIG = {
     const box = document.getElementById('talkCards');
     if (!box) return;
     parkPromptLinks(box);
-    parkCallLinks(box);
     box.innerHTML = '';
     talkMissions().forEach(function(m) {
       const done = doneToday(m.id);
@@ -7675,9 +7599,9 @@ window.JK_SYNC_CONFIG = {
         d.textContent = '완료 ✔ 내일 또 해요';
         acts.appendChild(d);
       } else {
-        const a = callLinkFor(m.id);
+        const a = promptLinkFor(m.id);
         if (a) {
-          a.textContent = '📞 나래 연결';
+          a.textContent = '💬 말 걸고 전화';
           acts.appendChild(a);
         }
         const btn = document.createElement('button');
@@ -7689,6 +7613,7 @@ window.JK_SYNC_CONFIG = {
         acts.appendChild(btn);
       }
       card.appendChild(acts);
+      if (!done) card.appendChild(callGuide());
       box.appendChild(card);
     });
   }
@@ -7736,7 +7661,6 @@ window.JK_SYNC_CONFIG = {
     const box = document.getElementById('missionList');
     if (!box) return;
     parkPromptLinks(box);
-    parkCallLinks(box);
     box.innerHTML = '';
     MISSIONS.filter(function(m) { return !m.group; }).forEach(function(m) {
       const done = doneToday(m.id);
@@ -7744,7 +7668,8 @@ window.JK_SYNC_CONFIG = {
       card.className = 'm-card' + (done ? ' done' : '');
       card.innerHTML = '<div class="m-ico">' + m.icon + '</div>' +
         '<div class="m-body"><div class="m-name">' + esc(m.name) + '</div>' +
-        '<div class="m-desc">' + esc(m.desc || '') + '</div></div>';
+        '<div class="m-desc">' + esc(m.desc || '') + '</div>' +
+        (m.prompt ? '<div class="call-guide">' + CALL_GUIDE_TEXT + '</div>' : '') + '</div>';
       const side = document.createElement('div');
       side.className = 'm-side';
       const pts = document.createElement('span');
@@ -7752,9 +7677,9 @@ window.JK_SYNC_CONFIG = {
       pts.textContent = '+' + fmtP(m.pts) + 'P';
       side.appendChild(pts);
       if (m.prompt) {
-        const a = callLinkFor(m.id);
+        const a = promptLinkFor(m.id);
         if (a) {
-          a.textContent = '📞 나래 연결';
+          a.textContent = '💬 말 걸고 전화';
           side.appendChild(a);
         }
       }
@@ -7822,10 +7747,11 @@ window.JK_SYNC_CONFIG = {
   function renderBookShelf() {
     const box = document.getElementById('bookShelf');
     if (!box) return;
+    parkPromptLinks(box);
     const books = getBooks();
     box.innerHTML = '';
     let qn = 0;
-    books.forEach(function(b) {
+    books.forEach(function(b, bi) {
       qn += b.quizzes.length;
       const key = bookKeyOf(b);
       const readKey = readKeyOf(b);
@@ -7845,7 +7771,13 @@ window.JK_SYNC_CONFIG = {
       quizBtn.textContent = done ? '📖 퀴즈 다시' : '📖 퀴즈 2,500P';
       quizBtn.onclick = function() { openBook(b); };
       acts.appendChild(quizBtn);
-      acts.appendChild(newCallLink('bk-btn read', 'read', readDone ? '📞 낭독 다시 하기' : '📞 낭독 전화'));
+      /* 💬 낭독 링크 — #promptLinkPool에 정적으로 적어 둔 링크(book-read-1~6)를 그대로 옮겨 씁니다 */
+      const readLink = promptLinkFor('book-read-' + (bi + 1));
+      if (readLink) {
+        readLink.className = 'bk-btn read prompt-link small';
+        readLink.textContent = readDone ? '💬 말 걸고 전화 · 낭독 다시' : '💬 말 걸고 전화 · 낭독';
+        acts.appendChild(readLink);
+      }
       const readBtn = document.createElement('button');
       readBtn.type = 'button';
       readBtn.className = 'bk-btn get' + (readDone ? ' done' : '');
@@ -7853,6 +7785,7 @@ window.JK_SYNC_CONFIG = {
       readBtn.disabled = readDone;
       readBtn.onclick = function() { claimReadAloud(b); };
       acts.appendChild(readBtn);
+      if (readLink) acts.appendChild(callGuide());
       card.appendChild(acts);
       box.appendChild(card);
     });

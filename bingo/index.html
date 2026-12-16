@@ -11,6 +11,7 @@
 <meta property="og:title" content="🎯 초2 지안이가 말로 만든 바이브 코딩 빙고 게임">
 <meta property="og:description" content="아빠가 주무시는 사이, 초2 지안이가 AI 비서 나래에게 말로 주문해 1인 빙고판부터 2인 대결 게임까지 직접 완성! 제작 스토리 영상과 아빠의 칭찬 노래도 함께 만나 보세요.">
 <meta name="twitter:card" content="summary">
+<title>빙고판</title>
 <style>
   :root{
     --cream:#f7eeda;
@@ -281,9 +282,8 @@
   body[data-play="duel"] footer.note{display:none}
 
   /* ── 2인 대결 ─────────────────────────── */
-  #duelWrap{display:none}
-  body[data-play="duel"] #duelWrap{display:block}
-  body[data-play="duel"] #soloWrap{display:none}
+  #duelWrap{display:block}
+  #soloWrap{display:none}
 
   .duel-boards{display:flex;flex-direction:column;gap:10px;margin-top:12px}
   .pboard{margin-top:0;padding:8px;border-radius:20px}
@@ -348,6 +348,116 @@
     background:var(--coral);color:#fff8ef;cursor:pointer;
   }
   .result .rbtn:active{transform:scale(.96)}
+
+  /* ── [hidden] ─────────────────────────── */
+  [hidden]{display:none !important}
+
+  /* ── 🤖 나래 대결 · 직접 배치 ─────────── */
+  .aibar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px}
+  .aibar[hidden]{display:none !important}
+  .aitag{font-family:Jua,sans-serif;font-size:13px;color:var(--ink-soft)}
+  body[data-play="duel"] .soloonly{display:none !important}
+
+  .placebar{
+    margin-top:10px;padding:12px 13px;border-radius:18px;
+    background:var(--paper);border:2px solid var(--coral);box-shadow:var(--shadow);
+  }
+  .pstep{font-family:Jua,sans-serif;font-size:15px;color:var(--coral-deep);line-height:1.3}
+  .pnext{
+    margin-top:6px;font-family:Jua,sans-serif;font-size:14px;color:var(--ink);
+    display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.3;
+  }
+  .pnext b{
+    font-family:JetBrains Mono,ui-monospace,monospace;
+    font-size:clamp(21px,7vw,28px);color:var(--coral-deep);
+    background:var(--coral-soft);border-radius:10px;padding:2px 10px;line-height:1.15;
+  }
+  .pnext span{font-size:12px;color:var(--ink-soft)}
+  .pbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .pbtn{
+    font-family:Pretendard,sans-serif;font-size:12.5px;font-weight:700;
+    padding:8px 11px;border-radius:999px;border:1px solid var(--line);
+    background:var(--cream);color:var(--ink);cursor:pointer;white-space:nowrap;
+  }
+  .pbtn:active{transform:scale(.96)}
+  .pbtn.go{background:var(--coral);border-color:var(--coral);color:#fff8ef}
+  .pbtn[aria-pressed="true"]{background:var(--chip-on);color:var(--chip-on-ink);border-color:var(--chip-on)}
+  #plCandsWrap{margin-top:10px}
+  .cands{display:flex;flex-wrap:wrap;gap:5px;max-height:128px;overflow:auto;padding:2px 0}
+  .cand{
+    font-family:JetBrains Mono,ui-monospace,monospace;font-size:12.5px;font-weight:700;
+    padding:6px 10px;border-radius:999px;border:1px solid var(--line);
+    background:var(--chip);color:var(--ink);cursor:pointer;
+  }
+  body[data-kind="words"] .cand{font-family:Pretendard,sans-serif;font-weight:600}
+  .cand:active{transform:scale(.94)}
+  .candempty{font-size:12px;color:var(--ink-soft)}
+  .candhint{font-size:11px;color:var(--ink-soft);margin-bottom:5px;line-height:1.35}
+  .cell.placed{background:var(--coral-soft);color:var(--coral-deep);box-shadow:inset 0 0 0 2px var(--coral) inset}
+  .cell.placed .mark{opacity:.45}
+
+  /* ── 보기 방식 · 중립 화면 · 호명 확정 ── */
+  .hidebar{align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .viewseg{display:flex;gap:4px;padding:4px;background:var(--paper);border:1px solid var(--line);border-radius:999px}
+  .viewseg .chip{font-size:12px;padding:6px 10px}
+  .hidehint{font-size:11.5px;color:var(--ink-soft);line-height:1.35;flex:1 1 140px}
+
+  .lockmsg{
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    min-height:170px;padding:22px 14px;border-radius:14px;
+    background:rgba(0,0,0,.20);color:#fff8ec;
+    font-family:Jua,sans-serif;font-size:15px;line-height:1.45;letter-spacing:.2px;
+  }
+  .lockmsg[hidden]{display:none !important}
+
+  .neutral{
+    margin-top:12px;padding:20px 16px 18px;border-radius:24px;
+    background:linear-gradient(160deg,var(--wood-1) 0%,var(--wood-2) 55%,var(--wood-3) 100%);
+    box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.28);
+    color:#fff8ec;text-align:center;
+  }
+  .neutral[hidden]{display:none !important}
+  .neutral .nlock{font-size:34px;line-height:1}
+  .neutral h3{font-family:Jua,sans-serif;font-size:19px;margin:8px 0 4px;color:#fff8ec;letter-spacing:.2px}
+  .neutral .ninfo{font-size:12.5px;color:rgba(255,248,236,.88);line-height:1.6}
+  .neutral .nbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  .nbtn{
+    font-family:Jua,sans-serif;font-size:16px;line-height:1.2;
+    padding:12px 16px 11px;border-radius:16px;border:none;cursor:pointer;
+    background:rgba(255,248,236,.18);color:#fff8ec;
+    display:flex;flex-direction:column;align-items:center;gap:4px;min-width:118px;
+    transition:transform .1s, background .16s;
+  }
+  .nbtn small{font-family:JetBrains Mono,ui-monospace,monospace;font-size:10.5px;font-weight:700;opacity:.9}
+  .nbtn.turn{background:#fff8ec;color:#3a2415;box-shadow:0 0 0 3px var(--coral), 0 6px 18px rgba(0,0,0,.25)}
+  .nbtn.turn small{color:var(--coral-deep)}
+  .nbtn:active{transform:scale(.96)}
+
+  .actionbar{
+    margin-top:10px;padding:10px 12px;border-radius:18px;
+    background:var(--paper);border:2px solid var(--coral);box-shadow:var(--shadow);
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  }
+  .actionbar[hidden]{display:none !important}
+  .actionbar .abinfo{flex:1 1 180px;min-width:0;font-family:Jua,sans-serif;font-size:14px;color:var(--ink);line-height:1.4;word-break:keep-all}
+  .actionbar .abinfo b{
+    font-family:JetBrains Mono,ui-monospace,monospace;font-size:18px;color:var(--coral-deep);
+    background:var(--coral-soft);border-radius:8px;padding:1px 8px;
+  }
+  .actionbar .abbtns{display:flex;gap:6px;flex:0 0 auto}
+  .actionbar .pbtn.go:disabled{opacity:.42;cursor:default}
+
+  /* 보이기/가리기 */
+  .pboard .cell.masked{background:rgba(255,255,255,.12);color:rgba(255,248,236,.92);box-shadow:none}
+  .pboard .cell.masked .mark{opacity:.4}
+  .pboard .cell.masked .txt{font-family:Jua,sans-serif;font-size:1.05em}
+  .pboard .cell.sel{
+    box-shadow:0 0 0 3px #f0b357 inset, 0 0 14px rgba(240,179,87,.55);
+    background:rgba(240,179,87,.22);transform:scale(1.04);
+  }
+  body[data-thinking="1"] #board1{opacity:.55;filter:saturate(.7);pointer-events:none}
+  body[data-place] .duel-boards{display:block}
+  body[data-place] .duel-boards .pboard{width:min(100%,420px);margin-left:auto;margin-right:auto}
 
   /* ── toast ────────────────────────────── */
   #toast{
@@ -529,7 +639,7 @@
       --wood-1:#ffffff;--wood-2:#ffffff;--wood-3:#ffffff;--coral-deep:#8f2c17;
     }
     body{background:#fff;padding:0;color:#111}
-    .panel,.actions,#toast,#party,#modal,footer.note,#customPanel,.no-print,.modebar,.gearbtn{display:none !important}
+    .panel,.actions,#toast,#party,#modal,footer.note,#customPanel,.no-print,.modebar,.gearbtn,.lockmsg{display:none !important}
     .boardwrap{
       background:#fff;box-shadow:none;border:none;padding:0;margin:0;max-width:none;
     }
@@ -592,7 +702,7 @@
     </div>
     <div class="score">
       <b id="bingoCount">0</b>
-      <small id="scoreLabelSolo">빙고 · 목표 <span class="goalv" id="goalShown">1줄</span></small>
+      <small id="scoreLabelSolo">나 vs 🤖 나래 · 목표 <span class="goalv" id="goalShown">1줄</span></small>
       <small id="scoreLabelDuel">1P : 2P · 목표 <span class="goalv" id="goalShown2">1줄</span></small>
     </div>
   </header>
@@ -634,9 +744,10 @@
   })();
   </script>
 
+
   <div class="modebar no-print">
     <div class="seg" id="playSeg" role="tablist" aria-label="놀이 방식">
-      <button type="button" data-play="solo" role="tab" aria-pressed="true">🙂 1인 혼자하기</button>
+      <button type="button" data-play="solo" role="tab" aria-pressed="true">🤖 나래와 대결</button>
       <button type="button" data-play="duel" role="tab" aria-pressed="false">⚔️ 2인 대결</button>
     </div>
     <button class="gearbtn" type="button" id="btnPanel" aria-pressed="false" aria-label="설정 열기">⚙</button>
@@ -682,19 +793,62 @@
     </div>
   </section>
 
-  <div class="boardwrap" id="soloWrap">
-    <div id="board" role="grid" aria-label="빙고판"></div>
+  <div class="aibar soloonly no-print" id="aiBar">
+    <span class="aitag">🙋 나 vs 🤖 나래</span>
+    <button class="chip" type="button" id="aiPlaceBtn">✏️ 내 판 직접 배치</button>
+    <button class="chip" type="button" id="aiRandomBtn">🎲 랜덤 판으로 시작</button>
+  </div>
+
+  <div class="placebar no-print" id="placeBar" hidden>
+    <div class="pstep" id="placeStep">1P 판 만들기</div>
+    <div class="pnext" id="placeNext"></div>
+    <div class="pbtns">
+      <button class="pbtn" type="button" id="plUndo">↩️ 하나 지우기</button>
+      <button class="pbtn" type="button" id="plClear">🗑 싹 비우기</button>
+      <button class="pbtn" type="button" id="plRest">🎲 랜덤 채우기</button>
+      <button class="pbtn" type="button" id="plTyping" aria-pressed="false">⌨️ 직접 타이핑</button>
+      <button class="pbtn go" type="button" id="plDone">✅ 완료</button>
+      <button class="pbtn" type="button" id="plRandom">🎲 랜덤 자동 채우기</button>
+    </div>
+    <div id="plCandsWrap">
+      <div class="candhint">빈 칸을 누르면 다음 순서대로 들어가요 · 남은 후보 칩을 누르면 첫 빈 칸에 들어가요 · 이미 든 칸을 다시 누르면 비워져요</div>
+      <div class="cands" id="placeCands"></div>
+    </div>
   </div>
 
   <div id="duelWrap">
+    <div class="hidebar no-print duelonly" id="hideBar">
+      <div class="viewseg" role="group" aria-label="보기 방식">
+        <button class="chip" type="button" id="viewPass" aria-pressed="true">🙈 교대로 보기</button>
+        <button class="chip" type="button" id="viewOpen" aria-pressed="false">👀 둘 다 보기</button>
+      </div>
+      <span class="hidehint" id="viewHint">자기 차례에만 자기 판이 보이고, 부르면 패드를 넘겨요</span>
+    </div>
     <div class="result" id="duelResult" hidden></div>
-    <div class="duel-boards">
+    <div class="actionbar no-print" id="actionBar" hidden>
+      <div class="abinfo" id="actionInfo"></div>
+      <div class="abbtns">
+        <button class="pbtn" type="button" id="abClose">닫기</button>
+        <button class="pbtn go" type="button" id="abConfirm">호명 완료</button>
+      </div>
+    </div>
+    <div class="neutral no-print" id="neutral" hidden>
+      <div class="nlock" aria-hidden="true">🔒</div>
+      <h3>두 판 모두 가려져 있어요</h3>
+      <div class="ninfo" id="neutralInfo"></div>
+      <div class="nbtns">
+        <button class="nbtn" type="button" id="neutralBtn1"><span id="neutralName1">1P</span><small id="neutralSub1">0 빙고</small></button>
+        <button class="nbtn" type="button" id="neutralBtn2"><span id="neutralName2">2P</span><small id="neutralSub2">0 빙고</small></button>
+      </div>
+    </div>
+    <div class="duel-boards" id="duelBoards">
       <div class="boardwrap pboard" data-p="1" id="pwrap1">
         <div class="phead">
           <button class="pname" type="button" id="p1name" aria-label="1P 이름 바꾸기">1P</button>
           <span class="pbadge" id="p1badge"><b>0</b> 빙고</span>
           <span class="pturn" id="p1turn">차례</span>
         </div>
+        <div class="lockmsg" id="lockmsg1" hidden></div>
         <div id="board1" role="grid" aria-label="1P 빙고판"></div>
       </div>
       <div class="boardwrap pboard" data-p="2" id="pwrap2">
@@ -703,6 +857,7 @@
           <span class="pbadge" id="p2badge"><b>0</b> 빙고</span>
           <span class="pturn" id="p2turn">차례</span>
         </div>
+        <div class="lockmsg" id="lockmsg2" hidden></div>
         <div id="board2" role="grid" aria-label="2P 빙고판"></div>
       </div>
     </div>
@@ -716,7 +871,7 @@
     <button class="act primary" type="button" id="btnPrint"><span class="ico">🖨</span>인쇄하기</button>
   </div>
 
-  <footer class="note">칸을 누르면 도장이 찍힙니다 · 가로·세로·대각선 한 줄이 빙고</footer>
+  <footer class="note">칸을 고르고 [호명 완료]를 누르면 도장이 찍힙니다 · 가로·세로·대각선 한 줄이 빙고</footer>
 </div>
 
 <div id="toast" role="status"><span id="toastMsg"></span><button type="button" id="toastUndo" hidden>되돌리기</button></div>
@@ -759,33 +914,53 @@
   ];
 
   var KEY = {
-    size:"bingo_size", mode:"bingo_mode", cells:"bingo_cells", checked:"bingo_checked", goal:"bingo_goal",
-    play:"bingo_play_mode",
+    size:"bingo_size", mode:"bingo_mode", goal:"bingo_goal", play:"bingo_play_mode",
     p1c:"bingo_p1_cells", p2c:"bingo_p2_cells",
     p1k:"bingo_p1_checked", p2k:"bingo_p2_checked",
     turn:"bingo_turn", p1n:"bingo_p1_name", p2n:"bingo_p2_name",
     sync:"bingo_sync_call", winner:"bingo_duel_winner",
-    custom:"bingo_custom_list", dsize:"bingo_duel_size", dmode:"bingo_duel_mode"
+    custom:"bingo_custom_list", dsize:"bingo_duel_size", dmode:"bingo_duel_mode",
+    dview:"bingo_duel_view", dopen:"bingo_duel_open", dlast:"bingo_duel_lastcall",
+    a1c:"bingo_ai_p1_cells", a2c:"bingo_ai_p2_cells",
+    a1k:"bingo_ai_p1_checked", a2k:"bingo_ai_p2_checked",
+    aturn:"bingo_ai_turn", aname:"bingo_ai_p1_name", awinner:"bingo_ai_winner",
+    asize:"bingo_ai_size", amode:"bingo_ai_mode"
   };
 
   /* ───────────── 상태 ───────────── */
-  var S = {size:5, mode:"num25", goal:1, cells:[], checked:[]};
-  var D = {
+  var S = {size:5, mode:"num25", goal:1};           // 공통 설정
+  var D = {                                         // ⚔️ 2인 대결
     cells:{1:[],2:[]}, checked:{1:[],2:[]},
     turn:1, names:{1:"1P",2:"2P"}, sync:true, winner:null,
-    size:0, mode:""
+    size:0, mode:"", valid:false,
+    view:"pass",        // "pass" = 🙈 교대로 보기, "open" = 👀 둘 다 보기
+    open:null,          // pass: 지금 화면에 연 판 주인 (null = 중립 화면)
+    sel:-1,             // 임시 선택한 칸
+    lastCall:""         // 직전에 부른 값
   };
-  var CUSTOM = [];              // 직접 채우기 단어 목록 (1P·2P 공통)
-  var play = "solo";            // "solo" | "duel"
+  var G = {                                         // 🤖 나래와 대결
+    cells:{1:[],2:[]}, checked:{1:[],2:[]},
+    turn:1, names:{1:"1P",2:"🤖 나래"}, winner:null,
+    size:0, mode:"", valid:false, thinking:false,
+    sel:-1
+  };
+  var CUSTOM = [];              // 직접 채우기 단어 목록
+  var play = "solo";            // "solo" = 🤖 나래와 대결, "duel" = ⚔️ 2인 대결
   var panelOpen = false;        // 2인 대결에서 설정 펼침 여부
-  var editing = false;          // 직접 채우기 편집 모드 (기기별, 저장 안 함)
   var celebrated = false;       // 이번 판에서 이미 축하했는지
   var booted = false;           // 첫 화면에서는 축하를 띄우지 않는다
-  var undoSnap = null;          // 체크 지우기 되돌리기용
+  var lastAiCall = "";          // 나래가 마지막으로 부른 값
+
+  // 판 직접 배치 상태
+  var PL = { active:false, game:"duel", step:"p1", who:1, draft:[], undo:[], typed:false };
+
+  // 나래 타이머
+  var aiTimer = null;
+  var aiSeq = 0;
+  var aiResumePending = false;
 
   var $ = function(sel){ return document.querySelector(sel); };
   var id = function(s){ return document.getElementById(s); };
-  var board = $("#board");
 
   function modeById(m){
     for(var i=0;i<MODES.length;i++){ if(MODES[i].id===m) return MODES[i]; }
@@ -801,7 +976,6 @@
   function sample(arr, n){
     return shuffleArr(arr.slice()).slice(0, n);
   }
-  function emptyChecked(size){ return new Array(size*size).fill(false); }
   function sameValues(a, b){
     if(!a || !b || a.length !== b.length) return false;
     for(var i=0;i<a.length;i++){ if(a[i] !== b[i]) return false; }
@@ -821,25 +995,9 @@
     return out;
   }
   function goalText(){ return S.goal > 0 ? (S.goal + "줄") : "자유"; }
+  function cur(){ return play === "duel" ? D : G; }
 
   /* ───────────── 판 만들기 ───────────── */
-  function makeCells(size, modeId){
-    var n = size*size;
-    var m = modeById(modeId);
-    if(m.kind === "num"){
-      var nums = [];
-      for(var i=1;i<=m.max;i++) nums.push(String(i));
-      return sample(nums, n);
-    }
-    if(m.kind === "words"){
-      var out = sample(m.pool, Math.min(n, m.pool.length));
-      while(out.length < n) out.push("");
-      return out;
-    }
-    return new Array(n).fill("");
-  }
-
-  /* 2인 대결: 두 판이 나눠 쓰는 값 묶음 (같은 값이 양쪽에 모두 있어야 함께 부를 수 있다) */
   function duelSet(){
     var n = S.size*S.size;
     var m = modeById(S.mode);
@@ -853,13 +1011,11 @@
       while(out.length < n) out.push("");
       return out;
     }
-    // 직접 채우기: 단어가 모자라면 빈칸은 각 판에 다른 자리로 들어간다
     var words = uniqueWords(CUSTOM);
     if(words.length > n) words = sample(words, n);
     return words;
   }
 
-  /* 같은 값 묶음을 한 판에 (각 판마다 다르게) 배치 */
   function placeValues(set){
     var n = S.size*S.size;
     if(set.length >= n) return shuffleArr(set.slice(0, n));
@@ -869,20 +1025,25 @@
     return out;
   }
 
-  function buildDuel(){
-    var n = S.size*S.size;
-    var set = duelSet();
-    var v1 = placeValues(set);
-    var v2 = placeValues(set);
+  function makeDifferent(v1, v2){
+    var n = v1.length;
     var tries = 0;
-    while(sameValues(v1, v2) && tries < 12){ v2 = placeValues(set); tries++; }
+    while(sameValues(v1, v2) && tries < 12){ v2 = placeValues(duelSet()); tries++; }
     if(sameValues(v1, v2) && n > 1){
-      // 그래도 같으면 자리 하나를 맞바꿔 다르게 만든다
       var i = -1, j = -1, a, b;
       for(a=0;a<n;a++){ if(v2[a] !== ""){ i = a; break; } }
       for(b=n-1;b>=0;b--){ if(v2[b] !== "" && v2[b] !== v2[i]){ j = b; break; } }
       if(i >= 0 && j >= 0 && i !== j){ var t = v2[i]; v2[i] = v2[j]; v2[j] = t; }
     }
+    return v2;
+  }
+
+  function buildDuel(){
+    var n = S.size*S.size;
+    var set = duelSet();
+    var v1 = placeValues(set);
+    var v2 = placeValues(set);
+    v2 = makeDifferent(v1, v2);
     D.cells[1] = v1;
     D.cells[2] = v2;
     D.checked[1] = new Array(n).fill(false);
@@ -891,6 +1052,10 @@
     D.winner = null;
     D.size = S.size;
     D.mode = S.mode;
+    D.valid = true;
+    D.lastCall = "";
+    D.open = null;
+    D.sel = -1;
   }
 
   function reshuffleDuel(){
@@ -904,6 +1069,49 @@
     D.checked[2] = new Array(n).fill(false);
     D.turn = 1;
     D.winner = null;
+    D.valid = true;
+    D.lastCall = "";
+    D.open = null;
+    D.sel = -1;
+  }
+
+  function buildAi(){
+    cancelAiTimer();
+    var n = S.size*S.size;
+    var set = duelSet();
+    var v1 = placeValues(set);
+    var v2 = placeValues(set);
+    v2 = makeDifferent(v1, v2);
+    G.cells[1] = v1;
+    G.cells[2] = v2;
+    G.checked[1] = new Array(n).fill(false);
+    G.checked[2] = new Array(n).fill(false);
+    G.turn = 1;
+    G.winner = null;
+    G.size = S.size;
+    G.mode = S.mode;
+    G.valid = true;
+    G.thinking = false;
+    G.sel = -1;
+    lastAiCall = "";
+  }
+
+  function reshuffleAi(){
+    cancelAiTimer();
+    var n = S.size*S.size;
+    G.cells[1] = shuffleArr(G.cells[1].slice());
+    G.cells[2] = shuffleArr(G.cells[2].slice());
+    if(sameValues(G.cells[1], G.cells[2]) && n > 1){
+      var t = G.cells[2][0]; G.cells[2][0] = G.cells[2][1]; G.cells[2][1] = t;
+    }
+    G.checked[1] = new Array(n).fill(false);
+    G.checked[2] = new Array(n).fill(false);
+    G.turn = 1;
+    G.winner = null;
+    G.valid = true;
+    G.thinking = false;
+    G.sel = -1;
+    lastAiCall = "";
   }
 
   /* ───────────── 저장/복원 ───────────── */
@@ -912,8 +1120,6 @@
       localStorage.setItem(KEY.size, String(S.size));
       localStorage.setItem(KEY.mode, S.mode);
       localStorage.setItem(KEY.goal, String(S.goal));
-      localStorage.setItem(KEY.cells, JSON.stringify(S.cells));
-      localStorage.setItem(KEY.checked, JSON.stringify(S.checked));
     }catch(e){}
   }
   function saveDuel(){
@@ -929,55 +1135,48 @@
       localStorage.setItem(KEY.winner, D.winner == null ? "" : String(D.winner));
       localStorage.setItem(KEY.dsize, String(D.size || S.size));
       localStorage.setItem(KEY.dmode, D.mode || S.mode);
+      localStorage.setItem(KEY.dview, D.view);
+      localStorage.setItem(KEY.dopen, D.open == null ? "" : String(D.open));
+      localStorage.setItem(KEY.dlast, D.lastCall || "");
+      localStorage.setItem(KEY.play, play);
+    }catch(e){}
+  }
+  function saveAi(){
+    try{
+      localStorage.setItem(KEY.a1c, JSON.stringify(G.cells[1]));
+      localStorage.setItem(KEY.a2c, JSON.stringify(G.cells[2]));
+      localStorage.setItem(KEY.a1k, JSON.stringify(G.checked[1]));
+      localStorage.setItem(KEY.a2k, JSON.stringify(G.checked[2]));
+      localStorage.setItem(KEY.aturn, String(G.turn));
+      localStorage.setItem(KEY.aname, G.names[1]);
+      localStorage.setItem(KEY.awinner, G.winner == null ? "" : String(G.winner));
+      localStorage.setItem(KEY.asize, String(G.size || S.size));
+      localStorage.setItem(KEY.amode, G.mode || S.mode);
       localStorage.setItem(KEY.play, play);
     }catch(e){}
   }
   function saveCustom(){
     try{ localStorage.setItem(KEY.custom, JSON.stringify(CUSTOM)); }catch(e){}
   }
-  function saveAll(){ save(); saveDuel(); saveCustom(); }
+  function savePlay(){
+    try{ localStorage.setItem(KEY.play, play); }catch(e){}
+  }
 
   function load(){
-    var size = 5, mode = "num25", goal = 1, cells = null, checked = null;
+    var size = 5, mode = "num25", goal = 1;
     try{
       var s = localStorage.getItem(KEY.size);
       var m = localStorage.getItem(KEY.mode);
       var g = localStorage.getItem(KEY.goal);
-      var c = localStorage.getItem(KEY.cells);
-      var k = localStorage.getItem(KEY.checked);
-
       if(s && [3,4,5].indexOf(parseInt(s,10)) >= 0) size = parseInt(s,10);
       if(m && modeById(m).id === m) mode = m;
       if(g !== null && g !== "" && !isNaN(parseInt(g,10))) goal = parseInt(g,10);
-      if(c){ var parsed = JSON.parse(c); if(Array.isArray(parsed)) cells = parsed; }
-      if(k){ var pk = JSON.parse(k); if(Array.isArray(pk)) checked = pk; }
-    }catch(e){ cells = null; }
-
-    try{
       var cl = localStorage.getItem(KEY.custom);
       if(cl){ var arr = JSON.parse(cl); if(Array.isArray(arr)) CUSTOM = uniqueWords(arr.map(function(v){ return v == null ? "" : String(v); })); }
-    }catch(e){}
-
-    try{
       var pm = localStorage.getItem(KEY.play);
       if(pm === "duel" || pm === "solo") play = pm;
     }catch(e){}
-
-    var fresh = true;
-    if(cells && cells.length === size*size){
-      S.size = size; S.mode = mode; S.goal = goal;
-      S.cells = cells.map(function(v){ return v == null ? "" : String(v); });
-      S.checked = (checked && checked.length === size*size)
-        ? checked.map(function(b){ return !!b; })
-        : emptyChecked(size);
-      fresh = false;
-    }
-    if(fresh){
-      S.size = 5; S.mode = "num25"; S.goal = 1;
-      S.cells = makeCells(5, "num25");
-      S.checked = emptyChecked(5);
-      save();
-    }
+    S.size = size; S.mode = mode; S.goal = goal;
     if(goal !== 0 && goal !== 1 && goal !== 3 && goal !== 5){ S.goal = 1; }
   }
 
@@ -985,6 +1184,7 @@
     var n = S.size*S.size;
     var c1 = null, c2 = null, k1 = null, k2 = null;
     var turn = "1", nm1 = "1P", nm2 = "2P", sync = "1", win = "", dsz = "", dmd = "";
+    var view = "pass", open = "", last = "";
     try{
       var a = localStorage.getItem(KEY.p1c); if(a){ var pa = JSON.parse(a); if(Array.isArray(pa)) c1 = pa.map(function(v){ return v == null ? "" : String(v); }); }
       var b = localStorage.getItem(KEY.p2c); if(b){ var pb = JSON.parse(b); if(Array.isArray(pb)) c2 = pb.map(function(v){ return v == null ? "" : String(v); }); }
@@ -997,6 +1197,9 @@
       win = localStorage.getItem(KEY.winner) || "";
       dsz = localStorage.getItem(KEY.dsize) || "";
       dmd = localStorage.getItem(KEY.dmode) || "";
+      view = localStorage.getItem(KEY.dview) || "pass";
+      open = localStorage.getItem(KEY.dopen) || "";
+      last = localStorage.getItem(KEY.dlast) || "";
     }catch(e){}
 
     D.names[1] = String(nm1).slice(0,8) || "1P";
@@ -1004,16 +1207,60 @@
     D.sync = (sync !== "0");
     D.winner = (win === "1" || win === "2" || win === "draw") ? win : null;
     D.turn = (turn === "2") ? 2 : 1;
+    D.view = (view === "open") ? "open" : "pass";
+    D.open = (open === "1") ? 1 : ((open === "2") ? 2 : null);
+    D.sel = -1;
+    D.lastCall = last;
 
     var ok = !!(c1 && c2 && c1.length === n && c2.length === n && dsz === String(S.size) && dmd === S.mode);
     if(ok){
       D.cells[1] = c1; D.cells[2] = c2;
       D.checked[1] = (k1 && k1.length === n) ? k1.map(function(v){ return !!v; }) : new Array(n).fill(false);
       D.checked[2] = (k2 && k2.length === n) ? k2.map(function(v){ return !!v; }) : new Array(n).fill(false);
-      D.size = S.size; D.mode = S.mode;
+      D.size = S.size; D.mode = S.mode; D.valid = true;
     }else{
-      buildDuel();
-      saveDuel();
+      D.valid = false;
+      D.cells[1] = []; D.cells[2] = [];
+      D.checked[1] = []; D.checked[2] = [];
+      D.winner = null; D.turn = 1; D.open = null; D.lastCall = "";
+    }
+  }
+
+  function loadAi(){
+    var n = S.size*S.size;
+    var c1 = null, c2 = null, k1 = null, k2 = null;
+    var turn = "1", nm = "1P", win = "", asz = "", amd = "";
+    try{
+      var a = localStorage.getItem(KEY.a1c); if(a){ var pa = JSON.parse(a); if(Array.isArray(pa)) c1 = pa.map(function(v){ return v == null ? "" : String(v); }); }
+      var b = localStorage.getItem(KEY.a2c); if(b){ var pb = JSON.parse(b); if(Array.isArray(pb)) c2 = pb.map(function(v){ return v == null ? "" : String(v); }); }
+      var ka = localStorage.getItem(KEY.a1k); if(ka){ var pka = JSON.parse(ka); if(Array.isArray(pka)) k1 = pka; }
+      var kb = localStorage.getItem(KEY.a2k); if(kb){ var pkb = JSON.parse(kb); if(Array.isArray(pkb)) k2 = pkb; }
+      turn = localStorage.getItem(KEY.aturn) || "1";
+      nm = localStorage.getItem(KEY.aname) || "1P";
+      win = localStorage.getItem(KEY.awinner) || "";
+      asz = localStorage.getItem(KEY.asize) || "";
+      amd = localStorage.getItem(KEY.amode) || "";
+    }catch(e){}
+
+    G.names[1] = String(nm).slice(0,8) || "1P";
+    G.names[2] = "🤖 나래";
+    G.winner = (win === "1" || win === "2" || win === "draw") ? win : null;
+    G.turn = (turn === "2") ? 2 : 1;
+    G.thinking = false;
+    G.sel = -1;
+
+    var ok = !!(c1 && c2 && c1.length === n && c2.length === n && asz === String(S.size) && amd === S.mode);
+    if(ok){
+      G.cells[1] = c1; G.cells[2] = c2;
+      G.checked[1] = (k1 && k1.length === n) ? k1.map(function(v){ return !!v; }) : new Array(n).fill(false);
+      G.checked[2] = (k2 && k2.length === n) ? k2.map(function(v){ return !!v; }) : new Array(n).fill(false);
+      G.size = S.size; G.mode = S.mode; G.valid = true;
+      if(!G.winner && G.turn === 2){ G.turn = 1; }
+    }else{
+      G.valid = false;
+      G.cells[1] = []; G.cells[2] = [];
+      G.checked[1] = []; G.checked[2] = [];
+      G.winner = null; G.turn = 1;
     }
   }
 
@@ -1052,113 +1299,298 @@
     return {count: cnt, cells: winCells};
   }
 
-  function bingoInfo(){ return lineInfo(S.checked, S.size); }
-
-  /* ───────────── 그리기: 1인 ───────────── */
-  function renderGrid(){
-    board.style.setProperty("--n", S.size);
-    board.innerHTML = "";
+  /* ───────────── 판 직접 배치 ───────────── */
+  function placeBlank(){ var n = S.size*S.size, o=[]; for(var i=0;i<n;i++) o.push(""); return o; }
+  function placePool(){
     var m = modeById(S.mode);
-    document.body.dataset.kind = (m.kind === "num") ? "num" : "words";
-    document.body.dataset.edit = editing ? "1" : "0";
+    if(m.kind === "num"){ var a=[]; for(var i=1;i<=m.max;i++) a.push(String(i)); return a; }
+    if(m.kind === "words") return uniqueWords(m.pool.slice());
+    return uniqueWords(CUSTOM.slice());
+  }
+  function placeUnit(){ var m = modeById(S.mode); return m.kind === "num" ? "숫자" : "단어"; }
+  function placeNextValue(){
+    var pool = placePool(), used = {}, i;
+    for(i=0;i<PL.draft.length;i++){ if(PL.draft[i]) used[PL.draft[i]] = 1; }
+    for(i=0;i<pool.length;i++){ if(!used[pool[i]]) return pool[i]; }
+    return null;
+  }
 
-    for(var i=0;i<S.cells.length;i++){
-      var cell = document.createElement("div");
-      cell.className = "cell";
-      cell.setAttribute("role","gridcell");
-      cell.dataset.i = String(i);
+  function startPlacement(game){
+    cancelAiTimer();
+    var n = S.size*S.size;
+    PL.active = true; PL.game = game; PL.step = "p1"; PL.who = 1;
+    PL.draft = placeBlank(); PL.undo = []; PL.typed = false;
+    if(game === "duel"){
+      D.checked[1] = new Array(n).fill(false);
+      D.checked[2] = new Array(n).fill(false);
+      D.winner = null; D.turn = 1; D.valid = false; D.open = null; D.sel = -1; D.lastCall = "";
+      D.cells[1] = []; D.cells[2] = [];
+    }else{
+      G.checked[1] = new Array(n).fill(false);
+      G.checked[2] = new Array(n).fill(false);
+      G.winner = null; G.turn = 1; G.valid = false; G.thinking = false; G.sel = -1;
+      G.cells[1] = []; G.cells[2] = [];
+      lastAiCall = "";
+    }
+    hideParty();
+    renderDuel(); renderResult(); renderPlace(); syncChips();
+    try{ window.scrollTo(0,0); }catch(e){}
+  }
 
-      if(editing){
-        var input = document.createElement("input");
-        input.type = "text";
-        input.value = S.cells[i];
-        input.setAttribute("aria-label", (i+1) + "번째 칸");
-        input.maxLength = 14;
-        input.addEventListener("input", onCellInput);
-        cell.appendChild(input);
-        cell.classList.add("editing");
-      }else{
-        var mark = document.createElement("span");
-        mark.className = "mark";
-        var txt = document.createElement("span");
-        txt.className = "txt";
-        txt.textContent = S.cells[i] === "" ? "＋" : S.cells[i];
-        if(S.cells[i] === "") txt.classList.add("emptyhint");
-        cell.appendChild(mark);
-        cell.appendChild(txt);
-        cell.setAttribute("role","button");
-        cell.tabIndex = 0;
-        cell.setAttribute("aria-pressed", S.checked[i] ? "true" : "false");
+  function sanitizePlaceDraft(){
+    var n = S.size*S.size, seen = {}, pool = placePool(), rem = [], i;
+    for(i=0;i<n;i++){
+      var v = PL.draft[i] || "";
+      if(v === "") continue;
+      if(seen[v]){ PL.draft[i] = ""; } else seen[v] = v;
+    }
+    for(i=0;i<pool.length;i++){ if(!seen[pool[i]]) rem.push(pool[i]); }
+    shuffleArr(rem);
+    var r = 0;
+    for(i=0;i<n;i++){
+      if((PL.draft[i] || "") === ""){
+        if(r < rem.length) PL.draft[i] = rem[r++];
       }
-      board.appendChild(cell);
     }
-    paint();
+    var blanks = 0;
+    for(i=0;i<n;i++){ if((PL.draft[i] || "") === "") blanks++; }
+    return blanks;
   }
 
-  function onCellInput(ev){
-    var cell = ev.target.closest(".cell");
-    if(!cell) return;
-    var i = parseInt(cell.dataset.i, 10);
-    S.cells[i] = ev.target.value;
-    save();
+  function placeTap(p, i){
+    if(!PL.active || PL.typed) return;
+    if(p !== PL.who){ toast("지금은 " + PL.who + "P 판을 만드는 중이에요"); return; }
+    var prev = PL.draft[i] || "";
+    if(prev !== ""){
+      PL.undo.push({i:i, prev:prev});
+      PL.draft[i] = "";
+    }else{
+      var v = placeNextValue();
+      if(v === null){ toast("넣을 수 있는 값이 모두 들어갔어요"); return; }
+      PL.undo.push({i:i, prev:""});
+      PL.draft[i] = v;
+    }
+    renderDuel(); renderPlace();
   }
 
-  function paint(){
-    var info = bingoInfo();
-    var nodes = board.children;
-    for(var i=0;i<nodes.length;i++){
-      var cell = nodes[i];
-      if(editing) continue;
-      cell.setAttribute("aria-pressed", S.checked[i] ? "true" : "false");
-      if(info.cells[i]) cell.classList.add("win");
-      else cell.classList.remove("win");
-    }
-    id("bingoCount").textContent = String(info.count);
-    id("goalShown").textContent = goalText();
-    id("goalShown2").textContent = goalText();
-
-    var checkedCount = S.checked.filter(Boolean).length;
-    var m = modeById(S.mode);
-    var label = "custom" === S.mode ? "직접 채우기" : m.label;
-    id("subline").textContent = label + " · " + S.size + "×" + S.size + " · " + checkedCount + "칸 찍음";
-
-    if(booted && S.goal > 0 && info.count >= S.goal && !celebrated){
-      celebrated = true;
-      celebrate(info.count);
-    }
-    if(S.goal > 0 && info.count < S.goal && celebrated){
-      celebrated = false;
-    }
+  function placeValue(v){
+    if(!PL.active || PL.typed) return;
+    if(v == null || v === "") return;
+    var idx = -1;
+    for(var i=0;i<PL.draft.length;i++){ if((PL.draft[i] || "") === ""){ idx = i; break; } }
+    if(idx < 0){ toast("빈 칸이 없어요 · 칸을 비우거나 '나머지 랜덤 채우기'를 눌러 주세요"); return; }
+    PL.undo.push({i:idx, prev:""});
+    PL.draft[idx] = String(v);
+    renderDuel(); renderPlace();
   }
 
-  /* ───────────── 그리기: 2인 ───────────── */
+  function placeUndo(){
+    if(!PL.active) return;
+    var a = PL.undo.pop();
+    if(!a){ toast("되돌릴 게 없어요"); return; }
+    PL.draft[a.i] = a.prev;
+    renderDuel(); renderPlace();
+  }
+
+  function placeClear(){
+    if(!PL.active) return;
+    PL.draft = placeBlank(); PL.undo = [];
+    renderDuel(); renderPlace();
+  }
+
+  function placeRestRandom(){
+    if(!PL.active) return;
+    var pool = placePool(), used = {}, rem = [], i;
+    for(i=0;i<PL.draft.length;i++){ if(PL.draft[i]) used[PL.draft[i]] = 1; }
+    for(i=0;i<pool.length;i++){ if(!used[pool[i]]) rem.push(pool[i]); }
+    shuffleArr(rem);
+    var r = 0, filled = 0;
+    for(i=0;i<PL.draft.length;i++){
+      if((PL.draft[i] || "") === "" && r < rem.length){ PL.draft[i] = rem[r++]; filled++; }
+    }
+    PL.undo = [];
+    renderDuel(); renderPlace();
+    toast(filled ? filled + "칸을 랜덤으로 채웠어요" : "채울 칸이 없어요");
+  }
+
+  function placeTypingToggle(){
+    if(!PL.active) return;
+    PL.typed = !PL.typed;
+    renderDuel(); renderPlace();
+  }
+
+  function placeDone(){
+    if(!PL.active) return;
+    var blanks = sanitizePlaceDraft();
+    var n = S.size*S.size;
+    if(PL.game === "duel"){
+      if(PL.step === "p1"){
+        D.cells[1] = PL.draft.slice();
+        D.cells[2] = placeBlank();
+        D.checked[1] = new Array(n).fill(false);
+        D.checked[2] = new Array(n).fill(false);
+        D.turn = 1; D.winner = null; D.size = S.size; D.mode = S.mode; D.valid = false;
+        D.open = null; D.sel = -1; D.lastCall = "";
+        PL.step = "p2"; PL.who = 2; PL.draft = placeBlank(); PL.undo = []; PL.typed = false;
+        renderDuel(); renderPlace();
+        try{ window.scrollTo(0,0); }catch(e){}
+        toast("✅ " + D.names[1] + " 판 완성! 이제 " + D.names[2] + " 차례 — 빈 칸을 눌러 채워 주세요");
+        return;
+      }
+      // 2P 완성 → 대결 시작 (두 판 모두 가려지고 중립 화면)
+      D.cells[2] = PL.draft.slice();
+      D.checked[1] = new Array(n).fill(false);
+      D.checked[2] = new Array(n).fill(false);
+      D.turn = 1; D.winner = null; D.size = S.size; D.mode = S.mode; D.valid = true;
+      D.lastCall = ""; D.open = null; D.sel = -1;
+      PL.active = false;
+      hideParty();
+      saveDuel();
+      renderDuel(); renderResult(); renderPlace(); syncChips();
+      toast(D.view === "pass"
+        ? "⚔️ 대결 시작! " + D.names[1] + "님부터 — 자기 이름을 눌러 판을 여세요" + (blanks > 0 ? " · 빈칸 " + blanks + "개" : "")
+        : "⚔️ 대결 시작! " + D.names[1] + "부터 불러요" + (blanks > 0 ? " · 빈칸 " + blanks + "개" : ""));
+      try{ window.scrollTo(0,0); }catch(e){}
+      return;
+    }
+    // 🤖 나래와 대결 — 내 판 완성 → 나래 판은 같은 값들로 랜덤 배치
+    var draft = PL.draft.slice();
+    G.cells[1] = draft;
+    var v2 = draft.slice();
+    var tries = 0;
+    do { v2 = shuffleArr(draft.slice()); tries++; }
+    while(draft.length > 1 && sameValues(v2, draft) && tries < 20);
+    G.cells[2] = v2;
+    G.checked[1] = new Array(n).fill(false);
+    G.checked[2] = new Array(n).fill(false);
+    G.turn = 1; G.winner = null; G.size = S.size; G.mode = S.mode; G.valid = true; G.thinking = false; G.sel = -1;
+    lastAiCall = "";
+    PL.active = false;
+    cancelAiTimer();
+    hideParty();
+    saveAi();
+    renderDuel(); renderResult(); renderPlace(); syncChips();
+    toast("🤖 나래와 대결 시작! 내 판에서 칸을 고르고 [호명 완료]를 눌러요" + (blanks > 0 ? " · 빈칸 " + blanks + "개" : ""));
+    try{ window.scrollTo(0,0); }catch(e){}
+  }
+
+  function startRandomDuel(){
+    PL.active = false;
+    buildDuel();
+    saveDuel();
+    renderDuel(); renderResult(); renderPlace(); syncChips(); hideParty();
+    toast(D.view === "pass"
+      ? "🎲 랜덤 판으로 대결 시작! " + D.names[1] + "님부터 — 자기 이름을 눌러 판을 여세요"
+      : "🎲 랜덤 판으로 대결 시작! " + D.names[1] + "부터 불러요");
+    try{ window.scrollTo(0,0); }catch(e){}
+  }
+
+  function startRandomAi(){
+    PL.active = false;
+    buildAi();
+    saveAi();
+    renderDuel(); renderResult(); renderPlace(); syncChips(); hideParty();
+    toast("🎲 랜덤 판으로 🤖 나래와 대결 시작! 내가 먼저 불러요");
+    try{ window.scrollTo(0,0); }catch(e){}
+  }
+
+  /* ───────────── 그리기 ───────────── */
   function renderDuelBoard(p){
     var el = id("board" + p);
+    var n = S.size*S.size;
     el.style.setProperty("--n", S.size);
     el.innerHTML = "";
-    var cells = D.cells[p] || [];
-    for(var i=0;i<cells.length;i++){
-      var cell = document.createElement("div");
-      cell.className = "cell";
-      cell.dataset.i = String(i);
-      var mark = document.createElement("span");
-      mark.className = "mark";
-      var txt = document.createElement("span");
-      txt.className = "txt";
-      if(cells[i] === ""){
-        txt.textContent = "＋";
-        txt.classList.add("emptyhint");
-        cell.classList.add("blank");
-        cell.setAttribute("aria-disabled","true");
-      }else{
-        txt.textContent = cells[i];
-        cell.tabIndex = 0;
-        cell.setAttribute("role","button");
+    var lock = id("lockmsg" + p);
+
+    /* 1) 판 배치 단계 — 지금 배치하는 사람의 판 하나만 보인다 */
+    var wrapEl = id("pwrap" + p);
+    if(PL.active){
+      var activeHere = (PL.step === "p1" && p === 1) || (PL.step === "p2" && p === 2);
+      if(!activeHere){
+        wrapEl.hidden = true;
+        el.hidden = true;
+        lock.hidden = true;
+        return;
       }
-      cell.appendChild(mark);
-      cell.appendChild(txt);
-      cell.setAttribute("aria-pressed", D.checked[p][i] ? "true" : "false");
-      el.appendChild(cell);
+      wrapEl.hidden = false;
+      lock.hidden = true; el.hidden = false;
+      var draft = PL.draft;
+      for(var i=0;i<n;i++){
+        var cell = document.createElement("div");
+        cell.className = "cell" + (PL.typed ? " editing" : "") + ((draft[i] || "") !== "" ? " placed" : "");
+        cell.dataset.i = String(i);
+        cell.setAttribute("role","gridcell");
+        if(PL.typed){
+          var input = document.createElement("input");
+          input.type = "text";
+          input.value = draft[i] || "";
+          input.maxLength = 14;
+          input.setAttribute("aria-label", (i+1) + "번째 칸");
+          (function(idx){
+            input.addEventListener("input", function(ev){
+              PL.draft[idx] = String(ev.target.value || "").trim();
+              updatePlaceBar();
+            });
+          })(i);
+          cell.appendChild(input);
+        }else{
+          var mark = document.createElement("span");
+          mark.className = "mark";
+          var txt = document.createElement("span");
+          txt.className = "txt" + (((draft[i] || "") === "") ? " emptyhint" : "");
+          txt.textContent = ((draft[i] || "") === "") ? "＋" : draft[i];
+          cell.appendChild(mark);
+          cell.appendChild(txt);
+          cell.setAttribute("role","button");
+          cell.tabIndex = 0;
+        }
+        el.appendChild(cell);
+      }
+      return;
+    }
+
+    /* 2) 게임 중 */
+    wrapEl.hidden = false;
+    var ST = cur();
+    var cells = ST.cells[p] || [];
+
+    if(play === "duel" && D.view === "pass" && !D.winner && D.open !== p){
+      el.hidden = true;
+      lock.hidden = false;
+      lock.textContent = "🔒 " + D.names[p] + " 판은 가려져 있어요" + (D.open == null ? "" : " · " + D.names[D.turn] + " 차례에 열려요");
+      return;
+    }
+
+    lock.hidden = true; el.hidden = false;
+    var masked = (play === "solo" && p === 2 && !G.winner);   // 나래 판은 승부가 날 때까지 ?로 가림
+    for(var k=0;k<n;k++){
+      var c = document.createElement("div");
+      c.className = "cell";
+      c.dataset.i = String(k);
+      var mk = document.createElement("span");
+      mk.className = "mark";
+      var tx = document.createElement("span");
+      tx.className = "txt";
+      var val = (cells[k] == null ? "" : cells[k]);
+      if(val === ""){
+        tx.textContent = "＋";
+        tx.classList.add("emptyhint");
+        c.classList.add("blank");
+        c.setAttribute("aria-disabled","true");
+      }else if(masked){
+        tx.textContent = "?";
+        c.classList.add("masked");
+      }else{
+        tx.textContent = val;
+        if(!(play === "solo" && p === 2)){
+          c.tabIndex = 0;
+          c.setAttribute("role","button");
+        }
+      }
+      c.appendChild(mk);
+      c.appendChild(tx);
+      c.setAttribute("aria-pressed", (ST.checked[p] && ST.checked[p][k]) ? "true" : "false");
+      el.appendChild(c);
     }
   }
 
@@ -1170,59 +1602,184 @@
     paintDuel();
   }
 
-  function paintDuel(){
-    var i1 = lineInfo(D.checked[1], S.size);
-    var i2 = lineInfo(D.checked[2], S.size);
-    var pair = {1: i1, 2: i2};
-    for(var p=1;p<=2;p++){
-      var el = id("board" + p);
-      var info = pair[p];
-      var nodes = el.children;
-      for(var i=0;i<nodes.length;i++){
-        nodes[i].setAttribute("aria-pressed", D.checked[p][i] ? "true" : "false");
-        if(info.cells[i]) nodes[i].classList.add("win");
-        else nodes[i].classList.remove("win");
+  function neutralOn(){
+    return play === "duel" && D.view === "pass" && !PL.active && !D.winner && D.open == null;
+  }
+
+  function updateActionBar(){
+    var bar = id("actionBar");
+    if(!bar) return;
+    var info = id("actionInfo");
+    var confirm = id("abConfirm");
+    var close = id("abClose");
+    if(PL.active){ bar.hidden = true; return; }
+    var ST = cur();
+    if(ST.winner){ bar.hidden = true; return; }
+
+    if(play === "solo"){
+      bar.hidden = false;
+      close.hidden = true;
+      confirm.hidden = false;
+      if(G.turn === 2 || G.thinking){
+        info.textContent = "🤖 나래가 고르는 중...";
+        confirm.disabled = true;
+      }else if(G.sel >= 0 && (G.cells[1][G.sel] || "") !== ""){
+        info.textContent = "";
+        var s0 = document.createElement("span"); s0.textContent = "선택한 칸: ";
+        var b0 = document.createElement("b"); b0.textContent = G.cells[1][G.sel];
+        var s0b = document.createElement("span"); s0b.textContent = " — [호명 완료]를 누르면 나래가 응수해요";
+        info.appendChild(s0); info.appendChild(b0); info.appendChild(s0b);
+        confirm.disabled = false;
+      }else{
+        info.textContent = "🙋 내 차례 — 내 판에서 부를 칸을 하나 고르세요";
+        confirm.disabled = true;
       }
-      id("p" + p + "name").textContent = D.names[p];
-      id("p" + p + "badge").innerHTML = "<b>" + info.count + "</b> 빙고";
-      var wrap = id("pwrap" + p);
-      var isTurn = D.sync && !D.winner && String(D.turn) === String(p);
-      wrap.classList.toggle("myturn", isTurn);
-      if(isTurn) id("p" + p + "turn").textContent = "차례";
+      return;
     }
 
-    id("bingoCount").textContent = i1.count + " : " + i2.count;
+    /* 2인 대결 */
+    if(D.view !== "pass" || D.open == null){ bar.hidden = true; return; }
+    bar.hidden = false;
+    close.hidden = false;
+    close.textContent = "닫기";
+    if(D.open === D.turn){
+      confirm.hidden = false;
+      if(D.sel >= 0 && (D.cells[D.open][D.sel] || "") !== ""){
+        info.textContent = "";
+        var s1 = document.createElement("span"); s1.textContent = "선택한 칸: ";
+        var b1 = document.createElement("b"); b1.textContent = D.cells[D.open][D.sel];
+        var s1b = document.createElement("span"); s1b.textContent = " — [호명 완료]를 누르면 확정!";
+        info.appendChild(s1); info.appendChild(b1); info.appendChild(s1b);
+        confirm.disabled = false;
+      }else{
+        info.textContent = D.names[D.open] + " 차례 — 부를 칸을 하나 고르세요 (다른 칸으로 바꿀 수 있어요)";
+        confirm.disabled = true;
+      }
+    }else{
+      confirm.hidden = true;
+      info.textContent = "👀 " + D.names[D.open] + " 판 미리보기 (보기 전용) — 지금은 " + D.names[D.turn] + " 차례예요";
+    }
+  }
+
+  function paintDuel(){
+    var ST = cur();
+    var pf;
+    if(PL.active){
+      pf = {1:{count:0, cells:{}}, 2:{count:0, cells:{}}};
+    }else{
+      pf = {1:lineInfo(ST.checked[1], S.size), 2:lineInfo(ST.checked[2], S.size)};
+    }
+    for(var p=1;p<=2;p++){
+      var el = id("board" + p);
+      var info = pf[p];
+      var nodes = el.children;
+      var selIdx = -1;
+      if(!PL.active){
+        if(play === "solo" && p === 1) selIdx = G.sel;
+        else if(play === "duel" && D.view === "pass" && D.open === p) selIdx = D.sel;
+        for(var i=0;i<nodes.length;i++){
+          nodes[i].setAttribute("aria-pressed", ST.checked[p][i] ? "true" : "false");
+          if(info.cells[i]) nodes[i].classList.add("win");
+          else nodes[i].classList.remove("win");
+          nodes[i].classList.toggle("sel", i === selIdx);
+        }
+      }
+      id("p" + p + "name").textContent = ST.names[p];
+      id("p" + p + "badge").innerHTML = "<b>" + info.count + "</b> 빙고";
+      var wrap = id("pwrap" + p);
+      var isTurn = !PL.active && !ST.winner && ST.turn === p;
+      wrap.classList.toggle("myturn", isTurn);
+      var placingHere = PL.active && ((PL.step === "p1" && p === 1) || (PL.step === "p2" && p === 2));
+      wrap.classList.toggle("placing", placingHere);
+      id("p" + p + "turn").textContent = (play === "solo" && p === 2 && G.thinking) ? "고르는 중…" : "차례";
+    }
+
+    id("bingoCount").textContent = pf[1].count + " : " + pf[2].count;
     id("goalShown").textContent = goalText();
     id("goalShown2").textContent = goalText();
 
     var m = modeById(S.mode);
     var label = (S.mode === "custom") ? "직접 채우기" : m.label;
-    var turnText = (D.sync && !D.winner) ? (" · " + D.names[D.turn] + " 차례") : "";
-    id("subline").textContent = "2인 대결 · " + label + " · " + S.size + "×" + S.size + turnText;
-
-    // 빈칸 안내 (직접 채우기에서 말이 모자랄 때)
-    var blanks = 0;
-    for(var q=0;q<D.cells[1].length;q++){ if(D.cells[1][q] === "") blanks++; }
-    var hint = id("duelHint");
-    if(S.mode === "custom" && blanks > 0){
-      hint.hidden = false;
-      hint.textContent = "빈칸 " + blanks + "개 · 말을 " + (S.size*S.size) + "개 이상 붙여넣으면 다 채워집니다";
+    if(play === "duel"){
+      var turnText = (!PL.active && !D.winner)
+        ? (neutralOn() ? " · " + D.names[D.turn] + " 차례 (판 열기)" : " · " + D.names[D.turn] + " 차례")
+        : (PL.active ? " · 판 배치 중" : "");
+      id("subline").textContent = "2인 대결 · " + label + " · " + S.size + "×" + S.size + turnText;
     }else{
-      hint.hidden = true;
-      hint.textContent = "";
+      var stText = PL.active ? " · 내 판 배치 중" : (G.winner ? "" : (G.turn === 2 ? " · 🤖 나래가 고르는 중…" : " · 내 차례"));
+      id("subline").textContent = "🤖 나래와 대결 · " + label + " · " + S.size + "×" + S.size + stText;
     }
+
+    /* 중립 화면 */
+    var nOn = neutralOn();
+    var neutral = id("neutral");
+    var boards = id("duelBoards");
+    if(neutral) neutral.hidden = !nOn;
+    if(boards) boards.hidden = nOn;
+    if(nOn){
+      id("neutralName1").textContent = D.names[1];
+      id("neutralName2").textContent = D.names[2];
+      id("neutralSub1").textContent = pf[1].count + " 빙고" + (D.turn === 1 ? " · 차례" : "");
+      id("neutralSub2").textContent = pf[2].count + " 빙고" + (D.turn === 2 ? " · 차례" : "");
+      id("neutralBtn1").classList.toggle("turn", D.turn === 1);
+      id("neutralBtn2").classList.toggle("turn", D.turn === 2);
+      id("neutralInfo").textContent = "지금 차례: " + D.names[D.turn] + " · 목표 " + goalText()
+        + (D.lastCall ? " · 직전 호명: '" + D.lastCall + "'" : " · 아직 호명 전");
+    }
+
+    /* 보기 방식 버튼 */
+    id("viewPass").setAttribute("aria-pressed", D.view === "pass" ? "true" : "false");
+    id("viewOpen").setAttribute("aria-pressed", D.view === "open" ? "true" : "false");
+    id("viewHint").textContent = (D.view === "pass")
+      ? "자기 차례에만 자기 판이 보이고, 부르면 패드를 넘겨요"
+      : "두 판을 나란히 두고 함께 봐요";
+
+    /* 힌트 */
+    var hint = id("duelHint");
+    if(play === "solo"){
+      if(PL.active || G.winner || G.turn === 1){ hint.hidden = true; hint.textContent = ""; }
+      else{
+        hint.hidden = false;
+        hint.textContent = "🤖 나래가 고르는 중...";
+      }
+    }else{
+      if(PL.active || nOn || (D.view === "pass" && D.open != null && !D.winner)){
+        hint.hidden = true; hint.textContent = "";
+      }else{
+        var blanks = 0;
+        if(D.cells[1]){
+          for(var q=0;q<D.cells[1].length;q++){ if(D.cells[1][q] === "") blanks++; }
+        }
+        if(S.mode === "custom" && blanks > 0 && !D.winner){
+          hint.hidden = false;
+          hint.textContent = "빈칸 " + blanks + "개 · 말을 " + (S.size*S.size) + "개 이상 붙여넣으면 다 채워집니다";
+        }else if(D.view === "pass" && D.winner){
+          hint.hidden = false;
+          hint.textContent = "🤝 게임 끝 — 두 판을 모두 열어 서로의 판을 볼 수 있어요";
+        }else{
+          hint.hidden = true; hint.textContent = "";
+        }
+      }
+    }
+    updateActionBar();
+    document.body.dataset.thinking = (play === "solo" && G.thinking && !PL.active) ? "1" : "0";
   }
 
   function renderResult(){
     var box = id("duelResult");
-    if(!D.winner){ box.hidden = true; box.innerHTML = ""; return; }
+    var ST = cur();
+    if(!ST.winner || PL.active){ box.hidden = true; box.innerHTML = ""; return; }
     box.hidden = false;
     box.innerHTML = "";
     var txt;
-    if(D.winner === "draw"){
+    if(ST.winner === "draw"){
       txt = "🤝 무승부! 둘 다 목표 " + goalText() + " 달성";
+    }else if(play === "solo" && ST.winner === "2"){
+      txt = "🤖 나래 승리! 다시 한 판 붙어볼까요?";
+    }else if(play === "solo"){
+      txt = "🎉 " + ST.names[1] + " 승리! · 목표 " + goalText();
     }else{
-      txt = "🎉 " + D.names[D.winner] + " 승리! · 목표 " + goalText();
+      txt = "🎉 " + ST.names[ST.winner] + " 승리! · 목표 " + goalText();
     }
     var span = document.createElement("span");
     span.className = "rtext";
@@ -1230,90 +1787,372 @@
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "rbtn";
-    btn.textContent = "새 대결 시작";
-    btn.addEventListener("click", startNewDuel);
+    btn.textContent = (play === "duel") ? "새 대결 시작" : "새 판 시작";
+    btn.addEventListener("click", function(){
+      if(play === "duel") startPlacement("duel");
+      else startPlacement("ai");
+    });
     box.appendChild(span);
     box.appendChild(btn);
   }
 
-  function startNewDuel(){
-    buildDuel();
-    saveDuel();
-    renderDuel();
-    renderResult();
-    hideParty();
-    toast("새 대결을 시작합니다 · " + D.names[1] + "부터");
-  }
-
-  /* ───────────── 상호작용: 1인 ───────────── */
-  function toggleCell(i){
-    if(editing) return;
-    S.checked[i] = !S.checked[i];
-    save();
-    paint();
-  }
-
-  board.addEventListener("click", function(ev){
-    var cell = ev.target.closest(".cell");
-    if(!cell) return;
-    var i = parseInt(cell.dataset.i, 10);
-    if(isNaN(i)) return;
-    if(editing){
-      var inp = cell.querySelector("input");
-      if(inp) inp.focus();
+  /* ───────────── 판 직접 배치 UI ───────────── */
+  function renderPlace(){
+    var bar = id("placeBar");
+    if(!bar) return;
+    var aiBar = id("aiBar");
+    if(!PL.active){
+      bar.hidden = true;
+      document.body.removeAttribute("data-place");
+      if(aiBar) aiBar.hidden = (play !== "solo");
       return;
     }
-    toggleCell(i);
-  });
+    bar.hidden = false;
+    if(aiBar) aiBar.hidden = true;
+    document.body.dataset.place = PL.step;
+    updatePlaceBar();
+  }
 
-  board.addEventListener("keydown", function(ev){
-    if(editing) return;
-    if(ev.key !== "Enter" && ev.key !== " ") return;
-    var cell = ev.target.closest(".cell");
-    if(!cell) return;
-    ev.preventDefault();
-    toggleCell(parseInt(cell.dataset.i, 10));
-  });
+  function updatePlaceBar(){
+    if(!PL.active) return;
+    var n = S.size*S.size;
+    var nm = (PL.game === "duel") ? D.names : G.names;
+    var stepEl = id("placeStep");
+    var nextEl = id("placeNext");
+    var done = id("plDone");
 
-  /* ───────────── 상호작용: 2인 ───────────── */
+    id("plUndo").hidden = false;
+    id("plClear").hidden = false;
+    id("plRest").hidden = false;
+    id("plTyping").hidden = false;
+    id("plCandsWrap").hidden = PL.typed;
+    id("plRandom").hidden = false;
+    id("plRandom").textContent = (PL.game === "ai") ? "🎲 랜덤 판으로 바로 시작" : "🎲 랜덤 자동 채우기";
+
+    var activeName = (PL.step === "p1") ? nm[1] : nm[2];
+    if(PL.game === "ai") stepEl.textContent = "✏️ 내 판 직접 배치 (" + nm[1] + " · 1/1)";
+    else stepEl.textContent = (PL.step === "p1" ? "1️⃣ " + nm[1] + " 판 만들기 (1/2)" : "2️⃣ " + nm[2] + " 판 만들기 (2/2)");
+
+    var filled = 0, i;
+    for(i=0;i<PL.draft.length;i++){ if(PL.draft[i]) filled++; }
+    nextEl.textContent = "";
+    if(PL.typed){
+      var sp = document.createElement("span");
+      sp.textContent = "⌨️ 직접 타이핑 모드 — 칸을 눌러 직접 쓰세요 (" + filled + "/" + n + "칸)";
+      nextEl.appendChild(sp);
+    }else{
+      var nv = placeNextValue();
+      var lead = document.createElement("span");
+      lead.textContent = "다음 놓을 " + placeUnit() + ": ";
+      var big = document.createElement("b");
+      big.textContent = nv === null ? "[ — ]" : ("[ " + nv + " ]");
+      var tail = document.createElement("span");
+      tail.textContent = nv === null
+        ? " — 넣을 값이 다 찼어요 (" + filled + "/" + n + "칸)"
+        : " — 빈 칸을 누르세요 (" + filled + "/" + n + "칸)";
+      nextEl.appendChild(lead); nextEl.appendChild(big); nextEl.appendChild(tail);
+    }
+
+    done.textContent = "✅ 완료";
+    done.classList.add("go");
+    id("plRest").textContent = "🎲 랜덤 채우기";
+    id("plTyping").setAttribute("aria-pressed", PL.typed ? "true" : "false");
+    id("plTyping").textContent = PL.typed ? "🔢 순서대로 놓기" : "⌨️ 직접 타이핑";
+
+    var cands = id("placeCands");
+    cands.innerHTML = "";
+    if(PL.typed) return;
+    var pool = placePool(), used = {};
+    for(i=0;i<PL.draft.length;i++){ if(PL.draft[i]) used[PL.draft[i]] = 1; }
+    var isNum = (modeById(S.mode).kind === "num");
+    for(var k=0;k<pool.length;k++){
+      if(used[pool[k]]) continue;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "cand" + (isNum ? " num" : "");
+      b.textContent = pool[k];
+      b.dataset.val = pool[k];
+      cands.appendChild(b);
+    }
+    if(!pool.length){
+      var emp = document.createElement("span");
+      emp.className = "candempty";
+      emp.textContent = "후보가 없어요 — '⌨️ 직접 타이핑'으로 직접 써 보세요";
+      cands.appendChild(emp);
+    }
+  }
+
+  /* ───────────── 🤖 나래 대결 로직 ───────────── */
+  function markValue(st, val){
+    var any = false, p, i;
+    for(p=1;p<=2;p++){
+      var cells = st.cells[p] || [], checked = st.checked[p] || [];
+      for(i=0;i<cells.length;i++){
+        if(cells[i] === val && !checked[i]){ checked[i] = true; any = true; }
+      }
+    }
+    return any;
+  }
+
+  function wouldCompleteFor(st, p, val){
+    var size = st.size || S.size;
+    var lines = allLines(size);
+    var cells = st.cells[p] || [], checked = st.checked[p] || [];
+    var tmp = checked.slice();
+    for(var i=0;i<cells.length;i++){ if(cells[i] === val) tmp[i] = true; }
+    for(var l=0;l<lines.length;l++){
+      var all = true, hasVal = false;
+      for(var j=0;j<lines[l].length;j++){
+        var q = lines[l][j];
+        if(!tmp[q]){ all = false; break; }
+        if(cells[q] === val) hasVal = true;
+      }
+      if(all && hasVal) return true;
+    }
+    return false;
+  }
+
+  function aiChoose(st){
+    var size = st.size || S.size;
+    var lines = allLines(size);
+    var cells = st.cells[2] || [], checked = st.checked[2] || [];
+    var cands = [], i, l, j;
+    for(i=0;i<cells.length;i++){ if(!checked[i] && cells[i] !== "") cands.push(i); }
+    if(!cands.length) return -1;
+
+    // 1) 완성까지 한 칸 남은 줄이 있으면 그 칸을 바로 고른다
+    for(var c=0;c<cands.length;c++){
+      var idx = cands[c];
+      for(l=0;l<lines.length;l++){
+        if(lines[l].indexOf(idx) < 0) continue;
+        var others = 0, ok = true;
+        for(j=0;j<lines[l].length;j++){
+          var q = lines[l][j];
+          if(q === idx) continue;
+          if(!checked[q]){ ok = false; break; }
+          others++;
+        }
+        if(ok && others === lines[l].length - 1) return idx;
+      }
+    }
+
+    // 2) 많이 채워진 줄 가중치 + 약간의 랜덤성
+    var bestIdx = -1, bestScore = -1;
+    for(var c2=0;c2<cands.length;c2++){
+      var ci = cands[c2];
+      var val = cells[ci];
+      var sc = 0;
+      for(l=0;l<lines.length;l++){
+        if(lines[l].indexOf(ci) < 0) continue;
+        var filled = 0;
+        for(j=0;j<lines[l].length;j++){ if(checked[lines[l][j]]) filled++; }
+        sc += Math.pow(filled + 1, 2);
+      }
+      if((st.cells[1] || []).indexOf(val) < 0) sc *= 1.12;     // 상대 판에 없는 값이면 살짝 선호
+      if(wouldCompleteFor(st, 1, val)) sc *= 0.35;              // 이 값을 부르면 상대가 빙고면 감점
+      sc *= (0.8 + Math.random() * 0.4);                        // 약간의 랜덤성
+      if(sc > bestScore){ bestScore = sc; bestIdx = ci; }
+    }
+    return bestIdx;
+  }
+
+  function aiDelay(){ return 500 + Math.floor(Math.random() * 301); }   // 0.5~0.8초
+
+  function cancelAiTimer(){
+    aiSeq++;
+    if(aiTimer){ clearTimeout(aiTimer); aiTimer = null; }
+    G.thinking = false;
+  }
+
+  function scheduleAiTurn(){
+    if(aiTimer){ clearTimeout(aiTimer); aiTimer = null; }
+    aiSeq++;
+    var seq = aiSeq;
+    G.turn = 2;
+    G.thinking = true;
+    G.sel = -1;
+    paintDuel();
+    aiTimer = setTimeout(function(){
+      aiTimer = null;
+      if(seq !== aiSeq) return;                              // 취소되었으면 아무것도 안 함
+      if(play !== "solo" || PL.active) return;
+      if(G.turn !== 2 || G.winner){ G.thinking = false; paintDuel(); return; }
+      aiMove();
+    }, aiDelay());
+  }
+
+  function aiMove(){
+    if(play !== "solo" || PL.active || G.turn !== 2 || G.winner){ G.thinking = false; paintDuel(); return; }
+    var idx = aiChoose(G);
+    if(idx < 0){
+      G.turn = 1; G.thinking = false;
+      paintDuel();
+      return;
+    }
+    var val = G.cells[2][idx];
+    markValue(G, val);
+    lastAiCall = val;
+    G.turn = 1; G.thinking = false; G.sel = -1;
+    saveAi();
+    var won = checkWinner();
+    if(!won) paintDuel();
+    toast("🤖 나래가 '" + val + "'를 불렀어요!");
+    return val;
+  }
+
+  /* ───────────── 공통 승패 판정 ───────────── */
   function checkWinner(){
-    if(D.winner) return false;
+    if(PL.active) return false;
+    var ST = cur();
+    if(ST.winner) return false;
     var g = S.goal;
     if(!(g > 0)) return false;
-    var c1 = lineInfo(D.checked[1], S.size).count;
-    var c2 = lineInfo(D.checked[2], S.size).count;
+    var c1 = lineInfo(ST.checked[1], S.size).count;
+    var c2 = lineInfo(ST.checked[2], S.size).count;
     if(c1 < g && c2 < g) return false;
-    if(c1 >= g && c2 >= g) D.winner = "draw";
-    else D.winner = (c1 >= g) ? "1" : "2";
-    saveDuel();
+    if(c1 >= g && c2 >= g) ST.winner = "draw";
+    else ST.winner = (c1 >= g) ? "1" : "2";
+    if(play === "solo"){
+      cancelAiTimer();
+      G.thinking = false; G.sel = -1;
+      saveAi();
+    }else{
+      D.open = null; D.sel = -1; D.lastCall = "";   // 승부가 나면 두 판 모두 공개
+      saveDuel();
+    }
+    renderDuel();      // 승리 시 두 판 활짝 공개
     renderResult();
     paintDuel();
     if(booted) celebrateDuel();
     return true;
   }
 
-  function duelTap(p, i){
+  /* ───────────── 상호작용: 🤖 나래 ───────────── */
+  function soloSelect(i){
+    if(PL.active) return;
+    if(G.winner){ toast("판이 끝났어요 · 새 판을 눌러 주세요"); return; }
+    if(G.turn !== 1 || G.thinking){ toast("🤖 나래가 고르는 중이에요 · 잠시만요"); return; }
+    var val = (G.cells[1] || [])[i];
+    if(!val) return;
+    if(G.checked[1][i]){ toast("「" + val + "」은 이미 불렀어요"); return; }
+    G.sel = i;                     // 임시 선택 (다른 칸으로 바꿀 수 있음)
+    paintDuel();
+  }
+
+  function confirmSoloCall(){
+    if(PL.active || G.winner) return;
+    if(G.turn !== 1 || G.thinking){ toast("🤖 나래가 고르는 중이에요 · 잠시만요"); return; }
+    if(G.sel < 0){ toast("먼저 내 판에서 부를 칸을 고르세요"); return; }
+    var i = G.sel;
+    var val = (G.cells[1] || [])[i];
+    if(!val || G.checked[1][i]){ toast("다른 칸을 골라 주세요"); return; }
+    G.sel = -1;
+    markValue(G, val);             // 내 판·나래 판에 동시에 도장
+    saveAi();
+    var won = checkWinner();
+    if(!won) scheduleAiTurn();     // 나래 자동 응수 예약
+    else cancelAiTimer();
+  }
+
+  /* ───────────── 상호작용: 2인 ───────────── */
+  function duelTapOpen(p, i){
+    if(PL.active) return;
     if(D.winner){ toast("대결이 끝났어요 · 새 대결을 눌러 주세요"); return; }
     var row = D.cells[p] || [];
     var val = (row[i] == null) ? "" : row[i];
     if(val === "") return;
 
     if(D.sync){
-      var a1 = D.cells[1].indexOf(val);
-      var a2 = D.cells[2].indexOf(val);
-      var allMarked = (a1 < 0 || D.checked[1][a1]) && (a2 < 0 || D.checked[2][a2]);
-      if(allMarked){ toast("「" + val + "」은 이미 불렀어요"); return; }
-      if(a1 >= 0) D.checked[1][a1] = true;
-      if(a2 >= 0) D.checked[2][a2] = true;
+      var anyUnmarked = false;
+      for(var pp=1; pp<=2; pp++){
+        var cArr = D.cells[pp] || [], kArr = D.checked[pp] || [];
+        for(var q=0;q<cArr.length;q++){
+          if(cArr[q] === val && !kArr[q]){ anyUnmarked = true; break; }
+        }
+        if(anyUnmarked) break;
+      }
+      if(!anyUnmarked){ toast("「" + val + "」은 이미 불렀어요"); return; }
+      markValue(D, val);
       D.turn = (D.turn === 1) ? 2 : 1;
+      D.lastCall = val;
     }else{
       D.checked[p][i] = !D.checked[p][i];
-      if(D.checked[p][i]) D.turn = (p === 1) ? 2 : 1;
+      if(D.checked[p][i]){ D.turn = (p === 1) ? 2 : 1; D.lastCall = val; }
     }
     if(!checkWinner()){
       saveDuel();
       paintDuel();
     }
+  }
+
+  function duelSelectPass(p, i){
+    if(PL.active || D.winner || D.open == null || p !== D.open) return;
+    if(D.turn !== p){ toast("👀 보기 전용이에요 · 지금은 " + D.names[D.turn] + " 차례"); return; }
+    var val = (D.cells[p] || [])[i];
+    if(!val) return;
+    if(D.checked[p][i]){ toast("「" + val + "」은 이미 불렀어요"); return; }
+    D.sel = i;                     // 임시 선택
+    paintDuel();
+  }
+
+  function openBoard(p){
+    if(play !== "duel" || D.view !== "pass" || PL.active || D.winner) return;
+    if(D.open != null) return;
+    D.open = p; D.sel = -1;
+    saveDuel();
+    renderDuel(); renderResult(); paintDuel();
+    if(p === D.turn) toast("👀 " + D.names[p] + " 차례 — 판에서 부를 칸을 고르고 [호명 완료]를 누르세요");
+    else toast("👀 " + D.names[p] + " 판 보기 전용 — [닫기]로 돌아가요");
+    try{ window.scrollTo(0,0); }catch(e){}
+  }
+
+  function closeBoard(){
+    if(play !== "duel" || D.view !== "pass" || D.open == null) return;
+    D.open = null; D.sel = -1;
+    saveDuel();
+    renderDuel(); renderResult(); paintDuel();
+    try{ window.scrollTo(0,0); }catch(e){}
+  }
+
+  function confirmDuelCall(){
+    if(PL.active || D.winner) return;
+    if(D.view !== "pass" || D.open == null) return;
+    var p = D.open;
+    if(D.turn !== p){ toast("지금은 " + D.names[D.turn] + " 차례예요"); return; }
+    if(D.sel < 0){ toast("먼저 판에서 부를 칸을 고르세요"); return; }
+    var val = (D.cells[p] || [])[D.sel];
+    if(!val) return;
+    if(D.checked[p][D.sel]){ toast("「" + val + "」은 이미 불렀어요"); return; }
+    if(D.sync){
+      if(!markValue(D, val)){ toast("「" + val + "」은 이미 불렀어요"); return; }
+    }else{
+      D.checked[p][D.sel] = true;
+    }
+    D.lastCall = val;
+    D.turn = (D.turn === 1) ? 2 : 1;
+    D.sel = -1;
+    D.open = null;                 // 즉시 내 판이 사라지고 중립 화면으로
+    saveDuel();
+    var won = checkWinner();       // 승리면 두 판 공개 + 축하
+    if(!won){
+      renderDuel(); renderResult(); paintDuel();
+      toast("'" + val + "'를 불렀어요! 이제 " + D.names[D.turn] + "님 차례예요");
+      try{ window.scrollTo(0,0); }catch(e){}
+    }
+  }
+
+  function setView(v){
+    if(v !== "pass" && v !== "open") return;
+    if(D.view === v) return;
+    D.view = v; D.sel = -1; D.open = null;
+    if(D.winner){ D.open = null; }
+    saveDuel();
+    renderDuel(); renderResult(); paintDuel(); syncChips();
+    if(PL.active) toast(v === "pass" ? "🙈 대결이 시작되면 교대로 보기로 진행해요" : "👀 둘 다 보기로 진행해요");
+    else toast(v === "pass"
+      ? "🙈 교대로 보기 — 자기 이름을 눌러 자기 판만 보고, 부르면 패드를 넘겨요"
+      : "👀 둘 다 보기 — 두 판을 함께 봐요");
+    try{ window.scrollTo(0,0); }catch(e){}
   }
 
   [1,2].forEach(function(p){
@@ -1323,28 +2162,52 @@
       if(!cell) return;
       var i = parseInt(cell.dataset.i, 10);
       if(isNaN(i)) return;
-      duelTap(p, i);
+      if(PL.active){
+        if(PL.typed){
+          var inp = cell.querySelector("input"); if(inp) inp.focus();
+          return;
+        }
+        placeTap(p, i);
+        return;
+      }
+      if(play === "solo"){
+        if(p === 1) soloSelect(i);
+        else toast("내 판에서 불러 주세요");
+        return;
+      }
+      if(D.view === "pass") duelSelectPass(p, i);
+      else duelTapOpen(p, i);
     });
     el.addEventListener("keydown", function(ev){
       if(ev.key !== "Enter" && ev.key !== " ") return;
       var cell = ev.target.closest(".cell");
       if(!cell) return;
       ev.preventDefault();
-      duelTap(p, parseInt(cell.dataset.i, 10));
+      var i = parseInt(cell.dataset.i, 10);
+      if(PL.active){
+        if(PL.typed) return;
+        placeTap(p, i); return;
+      }
+      if(play === "solo"){ if(p === 1) soloSelect(i); }
+      else if(D.view === "pass") duelSelectPass(p, i);
+      else duelTapOpen(p, i);
     });
   });
 
   function attachNameEdit(p){
     var btn = id("p" + p + "name");
     btn.addEventListener("click", function(){
+      if(play === "solo" && p === 2){ toast("🤖 나래의 이름은 바꿀 수 없어요"); return; }
+      if(PL.active) return;
       if(btn.getAttribute("data-editing") === "1") return;
-      var old = D.names[p];
+      var namesObj = cur().names;
+      var old = namesObj[p];
       var input = document.createElement("input");
       input.type = "text";
       input.className = "pname-input";
       input.value = old;
       input.maxLength = 8;
-      input.setAttribute("aria-label", D.names[p] + " 이름");
+      input.setAttribute("aria-label", old + " 이름");
       btn.setAttribute("data-editing","1");
       btn.style.display = "none";
       if(btn.parentNode) btn.parentNode.insertBefore(input, btn);
@@ -1360,10 +2223,9 @@
         btn.style.display = "";
         btn.setAttribute("data-editing","0");
         if(keep && v){
-          D.names[p] = v;
-          saveDuel();
-          renderResult();
-          paintDuel();
+          namesObj[p] = v;
+          if(play === "solo"){ G.names[1] = v; saveAi(); } else { D.names[p] = v; saveDuel(); }
+          renderDuel(); renderResult(); paintDuel();
         }else{
           paintDuel();
         }
@@ -1408,9 +2270,8 @@
     });
 
     id("customPanel").classList.toggle("on", S.mode === "custom");
-    id("toggleEdit").setAttribute("aria-pressed", editing ? "true" : "false");
-    id("toggleEdit").textContent = editing ? "도장 모드로" : "칸마다 쓰기";
-    id("toggleEdit").hidden = (play === "duel");
+    id("toggleEdit").hidden = true;
+    id("fillhint").textContent = "여기 붙여넣은 단어들이 '직접 채우기' 판 재료가 됩니다. 판 배치 화면에서 후보 단어를 누르거나 직접 타이핑해서 넣어요.";
 
     id("syncChip").setAttribute("aria-pressed", D.sync ? "true" : "false");
     id("syncChip").textContent = D.sync ? "공통 호명" : "따로 찍기";
@@ -1418,34 +2279,46 @@
       ? "한 번 부르면 두 판에 같이 찍혀요"
       : "각자 판을 따로 눌러 찍어요";
 
-    id("fillhint").textContent = (play === "duel")
-      ? "2인 대결에서는 말을 붙여넣으면 두 판이 각각 다르게 섞여 만들어집니다."
-      : "칸마다 쓰기를 켜면 칸을 눌러 직접 글자를 넣을 수 있습니다. 놀이할 때는 다시 한 번 눌러 도장 모드로 돌아오세요.";
-
     id("btnPanel").hidden = (play !== "duel");
     id("btnPanel").setAttribute("aria-pressed", panelOpen ? "true" : "false");
     id("panel").classList.toggle("collapsed", play === "duel" && !panelOpen);
     id("btnNewLabel").textContent = (play === "duel") ? "새 대결" : "새 판";
+
+    var aiBar = id("aiBar");
+    if(aiBar) aiBar.hidden = PL.active || (play !== "solo");
+    var placeBar = id("placeBar");
+    if(placeBar) placeBar.hidden = !PL.active;
   }
 
   function setPlay(m){
     if(m !== "solo" && m !== "duel") return;
     if(m === play) return;
+    cancelAiTimer();
+    PL.active = false;
+    renderPlace();
     play = m;
     document.body.dataset.play = m;
     if(m === "duel"){
       if(S.goal === 0) S.goal = 1;
-      if(D.size !== S.size || D.mode !== S.mode) buildDuel();
       panelOpen = false;
-      renderDuel();
-      renderResult();
-      saveAll();
+      if(!D.valid || D.size !== S.size || D.mode !== S.mode){
+        savePlay();
+        startPlacement("duel");
+      }else{
+        renderDuel(); renderResult();
+      }
     }else{
-      renderGrid();
-      saveAll();
+      if(!G.valid || G.size !== S.size || G.mode !== S.mode){
+        savePlay();
+        startPlacement("ai");
+      }else{
+        renderDuel(); renderResult();
+      }
     }
+    renderPlace();
     syncChips();
-    try{ window.scrollTo(0, 0); }catch(e){}
+    savePlay();
+    try{ window.scrollTo(0,0); }catch(e){}
   }
 
   id("playSeg").addEventListener("click", function(ev){
@@ -1473,27 +2346,14 @@
     var size = parseInt(b.dataset.size, 10);
     if(size === S.size) return;
     S.size = size;
-    if(S.mode === "custom"){
-      var old = S.cells.slice();
-      var n = size*size;
-      var next = [];
-      for(var i=0;i<n;i++) next.push(old[i] != null ? old[i] : "");
-      S.cells = next;
-      S.checked = emptyChecked(size);
-    }else{
-      S.cells = makeCells(size, S.mode);
-      S.checked = emptyChecked(size);
-    }
     celebrated = false;
-    editing = (S.mode === "custom" && play === "solo");
+    cancelAiTimer();
+    save();
     if(play === "duel"){
-      buildDuel();
-      saveAll();
-      renderDuel();
-      renderResult();
+      D.valid = false;
+      startPlacement("duel");
     }else{
-      save();
-      renderGrid();
+      startPlacement("ai");
     }
     syncChips();
   });
@@ -1506,13 +2366,9 @@
     S.goal = g;
     celebrated = false;
     save();
-    if(play === "duel"){
-      saveDuel();
-      paintDuel();
-      renderResult();
-      checkWinner();
-    }else{
-      paint();
+    if(!PL.active){
+      if(play === "duel") saveDuel(); else saveAi();
+      if(!checkWinner()){ paintDuel(); renderResult(); }
     }
     syncChips();
   });
@@ -1523,42 +2379,20 @@
     var mode = b.dataset.mode;
     if(mode === S.mode) return;
     S.mode = mode;
-    if(mode === "custom"){
-      if(!S.cells.length || S.cells.join("") === ""){
-        S.cells = new Array(S.size*S.size).fill("");
-      }
-      editing = (play === "solo");
-    }else{
-      S.cells = makeCells(S.size, mode);
-      S.checked = emptyChecked(S.size);
-      editing = false;
-    }
     celebrated = false;
+    cancelAiTimer();
+    save();
     if(play === "duel"){
-      buildDuel();
-      saveAll();
-      renderDuel();
-      renderResult();
+      D.valid = false;
+      startPlacement("duel");
     }else{
-      save();
-      renderGrid();
+      startPlacement("ai");
     }
     syncChips();
-    if(mode === "custom" && play === "solo"){
-      id("bulkInput").focus();
+    if(mode === "custom"){
       id("bulkInput").scrollIntoView({block:"center", behavior:"smooth"});
+      if(!CUSTOM.length) toast("단어를 붙여넣고 '한 번에 채우기'를 눌러 주세요");
     }
-  });
-
-  id("toggleEdit").addEventListener("click", function(){
-    if(play === "duel") return;
-    editing = !editing;
-    if(editing){
-      S.checked = emptyChecked(S.size);
-      save();
-    }
-    renderGrid();
-    syncChips();
   });
 
   function splitWords(raw){
@@ -1570,39 +2404,24 @@
     if(parts.length === 0){ toast("넣을 말을 먼저 적어 주세요"); return; }
     CUSTOM = uniqueWords(parts).slice(0, 200);
     saveCustom();
-
+    S.mode = "custom";
+    save();
+    cancelAiTimer();
     if(play === "duel"){
-      var n = S.size*S.size;
-      S.mode = "custom";
-      buildDuel();
-      saveAll();
-      renderDuel();
-      renderResult();
+      D.valid = false;
+      startPlacement("duel");
       syncChips();
-      toast(CUSTOM.length >= n
-        ? "말 " + n + "개로 두 판을 만들었습니다"
-        : "말이 " + n + "개보다 적어 빈칸이 생깁니다 (" + CUSTOM.length + "개)");
+      toast("단어 " + CUSTOM.length + "개 — " + D.names[1] + " 판부터 배치해요");
       return;
     }
-
-    var nn = S.size*S.size;
-    var next = [];
-    for(var i=0;i<nn;i++) next.push(parts[i] != null ? parts[i] : "");
-    S.cells = next;
-    S.checked = emptyChecked(S.size);
-    S.mode = "custom";
-    editing = false;
-    celebrated = false;
-    save();
-    renderGrid();
+    startPlacement("ai");
     syncChips();
-    toast(parts.length >= nn
-      ? nn + "칸을 모두 채웠습니다"
-      : "말 " + parts.length + "개로 채웠습니다 · 남은 칸은 비어 있어요");
+    toast("단어 " + CUSTOM.length + "개 — 내 판에 배치해 주세요");
   });
 
   /* ───────────── 버튼 동작 ───────────── */
   id("btnShuffle").addEventListener("click", function(){
+    if(PL.active){ toast("판 배치 중에는 섞을 수 없어요"); return; }
     if(play === "duel"){
       reshuffleDuel();
       saveDuel();
@@ -1611,46 +2430,47 @@
       toast("두 판을 다시 섞었습니다 · 도장도 지웠어요");
       return;
     }
-    S.cells = shuffleArr(S.cells.slice());
-    S.checked = emptyChecked(S.size);
-    celebrated = false;
-    undoSnap = null;
-    save(); renderGrid(); paint();
-    toast("자리를 섞었습니다 · 도장도 지웠어요");
+    reshuffleAi();
+    saveAi();
+    renderDuel();
+    renderResult();
+    hideParty();
+    toast("판을 다시 섞었습니다 · 도장도 지웠어요");
   });
 
   id("btnClear").addEventListener("click", function(){
+    if(PL.active){ toast("판 배치 중에는 지울 도장이 없어요"); return; }
     if(play === "duel"){
       var n = S.size*S.size;
       var had = D.checked[1].filter(Boolean).length + D.checked[2].filter(Boolean).length;
       if(had === 0){ toast("지울 도장이 없습니다"); return; }
       var s1 = D.checked[1].slice(), s2 = D.checked[2].slice();
-      var st = D.turn, sw = D.winner;
+      var st = D.turn, sw = D.winner, so = D.open, sl = D.lastCall;
       D.checked[1] = new Array(n).fill(false);
       D.checked[2] = new Array(n).fill(false);
-      D.turn = 1;
-      D.winner = null;
-      saveDuel(); paintDuel(); renderResult();
+      D.turn = 1; D.winner = null; D.lastCall = ""; D.open = null; D.sel = -1;
+      saveDuel(); renderDuel(); paintDuel(); renderResult();
       toast("도장 " + had + "개를 지웠습니다", function(){
-        D.checked[1] = s1; D.checked[2] = s2; D.turn = st; D.winner = sw;
-        saveDuel(); paintDuel(); renderResult();
+        D.checked[1] = s1; D.checked[2] = s2; D.turn = st; D.winner = sw; D.open = so; D.lastCall = sl; D.sel = -1;
+        saveDuel(); renderDuel(); paintDuel(); renderResult();
         toast("되살렸습니다");
       });
       return;
     }
-    var hadSolo = S.checked.filter(Boolean).length;
-    if(hadSolo === 0){ toast("지울 도장이 없습니다"); return; }
-    undoSnap = S.checked.slice();
-    S.checked = emptyChecked(S.size);
-    celebrated = false;
-    save(); paint();
-    toast("도장 " + hadSolo + "개를 지웠습니다", function(){
-      if(!undoSnap) return;
-      if(undoSnap.length === S.size*S.size){
-        S.checked = undoSnap.slice();
-        save(); paint();
-      }
-      undoSnap = null;
+    // 🤖 나래와 대결
+    var hadAi = G.checked[1].filter(Boolean).length + G.checked[2].filter(Boolean).length;
+    if(hadAi === 0){ toast("지울 도장이 없습니다"); return; }
+    cancelAiTimer();                                  // 진행 중인 나래 타이머 반드시 취소
+    var a1 = G.checked[1].slice(), a2 = G.checked[2].slice(), aw = G.winner;
+    var nn = S.size*S.size;
+    G.checked[1] = new Array(nn).fill(false);
+    G.checked[2] = new Array(nn).fill(false);
+    G.turn = 1; G.winner = null; G.thinking = false; G.sel = -1; lastAiCall = "";
+    saveAi(); paintDuel(); renderResult();
+    toast("도장 " + hadAi + "개를 지웠습니다", function(){
+      cancelAiTimer();
+      G.checked[1] = a1; G.checked[2] = a2; G.winner = aw; G.turn = 1; G.thinking = false; G.sel = -1;
+      saveAi(); paintDuel(); renderResult();
       toast("되살렸습니다");
     });
   });
@@ -1659,36 +2479,66 @@
     if(play === "duel"){
       showModal(
         "새 대결을 시작할까요?",
-        "두 판이 새로 만들어지고 찍은 도장이 모두 사라집니다.",
+        "판 배치부터 새로 시작합니다. 두 판과 찍은 도장이 모두 새로 만들어져요.",
         "새 대결 시작",
         function(){
-          buildDuel();
-          saveDuel();
-          renderDuel();
-          renderResult();
           hideParty();
-          toast("새 대결을 시작합니다 · " + D.names[1] + "부터");
+          startPlacement("duel");
         }
       );
       return;
     }
+    // 새 판을 누르면 진행 중인 나래 타이머 취소
+    aiResumePending = (G.turn === 2 && !G.winner && !PL.active && G.valid);
+    cancelAiTimer();
+    paintDuel();                       // 진행 중이던 나래 타이머 취소를 화면에도 즉시 반영
     showModal(
       "새 판을 만들까요?",
-      "지금 판과 찍은 도장이 모두 사라지고 " + S.size + "×" + S.size + " " + (S.mode==="custom" ? "빈 판" : "새 판") + "이 만들어집니다.",
+      "지금 판과 찍은 도장이 모두 사라지고 " + S.size + "×" + S.size + " 내 판을 새로 배치합니다.",
       "새 판 만들기",
       function(){
-        S.cells = makeCells(S.size, S.mode);
-        S.checked = emptyChecked(S.size);
-        celebrated = false;
-        undoSnap = null;
-        editing = (S.mode === "custom");
-        save(); renderGrid(); syncChips();
-        toast("새 판을 만들었습니다");
+        startPlacement("ai");
       }
     );
   });
 
   id("btnPrint").addEventListener("click", function(){ window.print(); });
+
+  // 판 직접 배치 버튼
+  id("aiPlaceBtn").addEventListener("click", function(){
+    if(play !== "solo") return;
+    startPlacement("ai");
+  });
+  id("aiRandomBtn").addEventListener("click", function(){
+    if(play !== "solo") return;
+    startRandomAi();
+  });
+  id("plUndo").addEventListener("click", placeUndo);
+  id("plClear").addEventListener("click", placeClear);
+  id("plRest").addEventListener("click", placeRestRandom);
+  id("plTyping").addEventListener("click", placeTypingToggle);
+  id("plDone").addEventListener("click", placeDone);
+  id("plRandom").addEventListener("click", function(){
+    if(!PL.active) return;
+    if(PL.game === "duel") startRandomDuel();
+    else startRandomAi();
+  });
+  id("placeCands").addEventListener("click", function(ev){
+    var b = ev.target && ev.target.closest ? ev.target.closest(".cand") : null;
+    if(!b || !PL.active) return;
+    placeValue(b.dataset.val);
+  });
+
+  // 보기 방식 전환 · 중립 화면 · 호명 확정
+  id("viewPass").addEventListener("click", function(){ setView("pass"); });
+  id("viewOpen").addEventListener("click", function(){ setView("open"); });
+  id("neutralBtn1").addEventListener("click", function(){ openBoard(1); });
+  id("neutralBtn2").addEventListener("click", function(){ openBoard(2); });
+  id("abConfirm").addEventListener("click", function(){
+    if(play === "solo") confirmSoloCall();
+    else confirmDuelCall();
+  });
+  id("abClose").addEventListener("click", closeBoard);
 
   /* ───────────── 축하 ───────────── */
   var partyTimer = null;
@@ -1719,41 +2569,33 @@
     partyTimer = setTimeout(hideParty, 5600);
   }
 
-  function celebrate(count){
-    var m = modeById(S.mode);
-    var card = document.createElement("div");
-    card.className = "card";
-    var big = document.createElement("div");
-    big.className = "big";
-    big.textContent = (S.goal === 1 || count === 1) ? "🎉 빙고!" : "🎉 " + count + "줄 빙고!";
-    var small = document.createElement("div");
-    small.className = "small";
-    small.textContent = (S.goal === 0 ? "한 줄 완성" : "목표 " + S.goal + "줄 달성") + " · " + m.label;
-    card.appendChild(big);
-    card.appendChild(small);
-    card.addEventListener("click", hideParty);
-    showParty(card);
-  }
-
   function celebrateDuel(){
+    var ST = cur();
     var card = document.createElement("div");
     card.className = "card";
     var big = document.createElement("div");
     big.className = "big";
     var small = document.createElement("div");
     small.className = "small";
-    if(D.winner === "draw"){
+    if(ST.winner === "draw"){
       big.textContent = "🤝 무승부!";
       small.textContent = "둘 다 목표 " + goalText() + " 달성";
+    }else if(play === "solo" && ST.winner === "2"){
+      big.textContent = "🤖 나래 승리!";
+      small.textContent = "다시 한 판 붙어볼까요?";
     }else{
-      big.textContent = "🎉 " + D.names[D.winner] + " 승리!";
+      big.textContent = "🎉 " + ST.names[ST.winner] + " 승리!";
       small.textContent = "목표 " + goalText() + " 먼저 완성";
     }
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "again";
-    btn.textContent = "새 대결 시작";
-    btn.addEventListener("click", function(){ hideParty(); startNewDuel(); });
+    btn.textContent = (play === "duel") ? "새 대결 시작" : "새 판 시작";
+    btn.addEventListener("click", function(){
+      hideParty();
+      if(play === "duel") startPlacement("duel");
+      else startPlacement("ai");
+    });
     card.appendChild(big);
     card.appendChild(small);
     card.appendChild(btn);
@@ -1801,35 +2643,53 @@
     id("modal").classList.remove("on");
     modalYesFn = null;
   }
-  id("modalNo").addEventListener("click", hideModal);
+  function resumeAiIfNeeded(){
+    if(aiResumePending){ aiResumePending = false; scheduleAiTurn(); }
+  }
+  id("modalNo").addEventListener("click", function(){
+    hideModal();
+    resumeAiIfNeeded();
+  });
   id("modalYes").addEventListener("click", function(){
     var fn = modalYesFn;
     hideModal();
+    aiResumePending = false;
     if(fn) fn();
   });
   id("modal").addEventListener("click", function(ev){
-    if(ev.target === id("modal")) hideModal();
+    if(ev.target === id("modal")){
+      hideModal();
+      resumeAiIfNeeded();
+    }
   });
 
   /* ───────────── 시작 ───────────── */
   load();
   loadDuel();
+  loadAi();
   attachNameEdit(1);
   attachNameEdit(2);
   document.body.dataset.play = play;
   panelOpen = false;
   renderChips();
   if(play === "duel"){
-    if(D.size !== S.size || D.mode !== S.mode){ buildDuel(); saveDuel(); }
-    renderDuel();
-    renderResult();
+    if(D.valid && D.size === S.size && D.mode === S.mode){
+      renderDuel(); renderResult(); renderPlace();
+    }else{
+      startPlacement("duel");
+    }
   }else{
-    renderGrid();
+    if(G.valid && G.size === S.size && G.mode === S.mode){
+      renderDuel(); renderResult(); renderPlace();
+    }else{
+      startPlacement("ai");
+    }
   }
   syncChips();
   if(S.mode === "custom") id("customPanel").classList.add("on");
   booted = true;
 })();
+
 </script>
 </body>
 </html>

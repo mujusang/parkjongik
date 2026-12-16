@@ -3333,6 +3333,7 @@ window.JK_SYNC_CONFIG = {
 
 
 
+
 <script>
 (async function() {
   try { if (window.JK_SYNC) await window.JK_SYNC.ready(); } catch (e) {}
@@ -3757,7 +3758,7 @@ window.JK_SYNC_CONFIG = {
       audio: it.a,
       answer: it.kr,
       choices: shuffle([it.kr].concat(it.wrong)),
-      explain: '🔊 ' + name + ' “' + it.say + '” = ' + it.kr + '!'
+      explain: '🔊 ' + name + ' “' + it.say + '” = ' + it.kr + (/[.!?~]$/.test(it.kr) ? '' : '!')
     };
   }
 

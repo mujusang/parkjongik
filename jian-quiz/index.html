@@ -2902,7 +2902,7 @@
         <div class="bs-box">
           <div class="bs-lbl">💵 용돈 포인트</div>
           <div class="bs-num" id="bankDeposit">0P</div>
-          <div class="bs-sub">어른들께 받아 입금한 용돈<br>배팅 · 아이템 · 저축만 OK</div>
+          <div class="bs-sub">어른들께 받아 입금한 용돈<br>배팅 · 아이템 · 저축 · 출금 OK</div>
         </div>
       </div>
       <div class="bank-rules">💡 자유시간(로블럭스·유튜브)은 <b>🪙 노력 포인트만</b> 쓸 수 있어요. 용돈으로는 살 수 없어요!</div>
@@ -2979,7 +2979,7 @@
         <span>💵 용돈 출금 · 입금</span>
         <span class="panel-hint">10,000P = 1,000원</span>
       </h2>
-      <div class="tiny-note" style="margin:0 0 4px;">1,000원 = 10,000P · 출금은 🪙 노력 포인트에서만, 신청하면 바로 되고 현금은 아빠가 드릴 때 받아요. 입금과 신청한 출금의 <b>취소</b>는 아빠 PIN이 필요해요.</div>
+      <div class="tiny-note" style="margin:0 0 4px;">1,000원 = 10,000P · 🪙 노력·💵 용돈 포인트 모두 출금할 수 있어요(용돈 포인트부터 사용). 입금과 신청한 출금의 <b>취소</b>는 아빠 PIN이 필요해요.</div>
       <div class="money-row">
         <input id="cashOutAmt" type="number" inputmode="numeric" min="1000" step="1000" placeholder="출금 금액 (원) · 1,000원 = 10,000P">
         <button id="cashOutBtn" type="button">출금 신청</button>
@@ -3882,6 +3882,7 @@ window.JK_SYNC_CONFIG = {
 })();
 </script>
 <!-- ═══════════ JK-SYNC-END ═══════════ -->
+
 
 
 
@@ -6717,7 +6718,7 @@ window.JK_SYNC_CONFIG = {
     return true;
   }
 
-  // 노력 포인트만 사용 (자유시간·현금)
+  // 노력 포인트만 사용 (자유시간 · 현금 출금은 2026-12-16 부터 노력+용돈 합산)
   function payEffort(amount, why) {
     const amt = Math.round(Number(amount) || 0);
     if (W.effort < amt) return false;
@@ -8105,8 +8106,9 @@ window.JK_SYNC_CONFIG = {
     });
   }
 
-  /* ---------- ↩️ 출금 신청 취소 (아빠 PIN 승인 → 🪙 노력 포인트 복구) ----------
-     · 빠졌던 포인트를 정확히 돌려준다(💵 용돈 포인트가 아니라 effort 로).
+  /* ---------- ↩️ 출금 신청 취소 (아빠 PIN 승인 → 나갔던 지갑으로 복구) ----------
+     · 신청할 때 어느 지갑에서 얼마씩 나갔는지(usedDeposit·usedEffort)를 그대로 돌려준다.
+       그 기록이 없는 옛 신청은 전부 🪙 노력 포인트에서 나간 것이라 노력으로 돌려준다.
      · 두 번 눌러 두 번 돌려받지 못하게, PIN 을 누르기 전에 확인하고 누른 뒤에도 한 번 더 본다.
      · 취소한 줄은 지우지 않고 canceled 로 남긴다. 기기끼리 기록을 합칠 때 '같은 시각(t)은 하나만'
        남기는 규칙이라, 지우면 다른 기기의 옛 기록에서 그대로 되살아난다. 그래서 취소한 줄은
@@ -8145,10 +8147,11 @@ window.JK_SYNC_CONFIG = {
     }
     const won = Math.round(Number(cur.won) || 0);
     const pts = Math.round(Number(cur.pts) || won * PTS_PER_WON);
+    const refund = cashRefundSplit(cur, pts);
     cashCancelBusy = true;
     let ok = false;
     try {
-      ok = await askPin('용돈 <b>' + fmtP(won) + '원</b> 출금 신청을 취소할까요?<br>노력 포인트 <b>' + fmtP(pts) + 'P</b>가 다시 돌아와요.<br>아빠 PIN 4자리를 눌러 주세요.');
+      ok = await askPin('용돈 <b>' + fmtP(won) + '원</b> 출금 신청을 취소할까요?<br>' + cashRefundText(refund) + '가 다시 돌아와요.<br>아빠 PIN 4자리를 눌러 주세요.');
     } finally {
       cashCancelBusy = false;
     }
@@ -8161,15 +8164,16 @@ window.JK_SYNC_CONFIG = {
     }
     const after = cashLogList();
     const markT = Math.max(Date.now(), key + 1);
-    const mark = { t: markT, reqT: key, won: won, pts: pts, done: !!(cur && cur.done), canceled: true };
+    const mark = { t: markT, reqT: key, won: won, pts: pts, usedDeposit: refund.deposit, usedEffort: refund.effort, done: !!(cur && cur.done), canceled: true };
     const next = after.filter(function(x) { return !(x && Math.round(Number(x.t)) === key); });
     next.unshift(mark);
     /* 먼저 표시·저장해서 같은 신청을 두 번 취소하지 못하게 한다 */
     writeJson(LS.cash, next.slice(0, 20));
-    addCoins(pts, '↩️ 용돈 ' + fmtP(won) + '원 출금 취소', 'effort');
+    if (refund.deposit > 0) addCoins(refund.deposit, '↩️ 용돈 ' + fmtP(won) + '원 출금 취소', 'deposit');
+    if (refund.effort > 0) addCoins(refund.effort, '↩️ 용돈 ' + fmtP(won) + '원 출금 취소', 'effort');
     renderCashLog();
     renderWish();
-    showToast('↩️ 출금 신청을 취소했어요 · 노력 포인트 ' + fmtP(pts) + 'P가 돌아왔어요');
+    showToast('↩️ 출금 신청을 취소했어요 · ' + cashRefundText(refund, true) + '가 돌아왔어요');
   }
 
   function renderWish() {
@@ -8271,21 +8275,65 @@ window.JK_SYNC_CONFIG = {
 
   /* 2026-12-16: 지안이가 바로 신청한다 — 출금 신청에는 아빠 PIN 을 묻지 않는다.
      (현금은 아빠 앞에서 받으니 PIN 이 필요 없다. 실수로 낸 신청은 옆의 취소 버튼으로 되돌린다 — 취소는 아빠 PIN.) */
+  /* 2026-12-16: 💵 용돈 포인트도 현금으로 찾는다.
+     · 출금 가능액 = 🪙 노력 포인트 + 💵 용돈 포인트
+     · 차감은 💵 용돈 포인트부터 — 🪙 노력 포인트는 자유시간·배팅에 먼저 쓰이니 아껴 둔다.
+     · 어느 지갑에서 얼마씩 나갔는지 usedDeposit·usedEffort 로 남겨 취소할 때 그대로 돌려준다. */
+  function cashOutSplit(pts) {
+    const total = Math.max(0, Math.round(Number(pts) || 0));
+    const deposit = Math.max(0, Math.round(Number(W.deposit) || 0));
+    const usedDeposit = Math.min(deposit, total);
+    return { usedDeposit: usedDeposit, usedEffort: Math.max(0, total - usedDeposit) };
+  }
+
   function requestCashOut() {
     const inp = document.getElementById('cashOutAmt');
     const won = Math.round(Number(inp.value) || 0);
     const pts = won * PTS_PER_WON;
     if (won < CASH_MIN_WON) { showToast('1,000원(10,000P)부터 출금할 수 있어요'); return; }
     if (won % 1000 !== 0) { showToast('1,000원 단위로 신청해요'); return; }
-    if (pts > W.effort) { showToast('🪙 노력 포인트가 모자라요 (' + fmtP(W.effort) + 'P · ' + fmtP(pts) + 'P 필요)'); return; }
-    payEffort(pts, '💵 용돈 ' + fmtP(won) + '원 출금 신청');
+    const have = W.effort + W.deposit;
+    if (pts > have) { showToast('🪙 노력·💵 용돈 포인트 합쳐 ' + fmtP(have) + 'P 있어요 (' + fmtP(pts) + 'P 필요)'); return; }
+    const why = '💵 용돈 ' + fmtP(won) + '원 출금 신청';
+    const split = cashOutSplit(pts);
+    if (split.usedDeposit > 0) {
+      W.deposit -= split.usedDeposit;
+      logCoin({ w: 'deposit', d: -split.usedDeposit, why: why });
+    }
+    if (split.usedEffort > 0) {
+      W.effort -= split.usedEffort;
+      logCoin({ w: 'effort', d: -split.usedEffort, why: why });
+    }
+    saveWallet();
+    paintWallet();
+    bumpHud(split.usedEffort > 0 ? 'hudEffort' : 'hudDeposit');
     const list = readJson(LS.cash, []);
     const arr = Array.isArray(list) ? list : [];
-    arr.unshift({ t: Date.now(), won: won, pts: pts, done: false });
+    arr.unshift({ t: Date.now(), won: won, pts: pts, usedDeposit: split.usedDeposit, usedEffort: split.usedEffort, done: false });
     writeJson(LS.cash, arr.slice(0, 20));
     inp.value = '';
     renderCashLog();
     showToast('💵 ' + fmtP(won) + '원 출금 신청 완료!');
+  }
+
+  /* 취소할 때 돌려줄 지갑별 금액 — 신청 기록의 usedDeposit·usedEffort 를 그대로 쓰고,
+     그 기록이 없는 옛 신청(2026-12-16 이전)은 전부 🪙 노력 포인트에서 나간 것이라 노력으로 돌려준다. */
+  function cashRefundSplit(rec, pts) {
+    const total = Math.max(0, Math.round(Number(pts) || 0));
+    if (!rec || (rec.usedDeposit === undefined && rec.usedEffort === undefined)) return { deposit: 0, effort: total };
+    let deposit = Math.max(0, Math.round(Number(rec.usedDeposit) || 0));
+    let effort = Math.max(0, Math.round(Number(rec.usedEffort) || 0));
+    if (deposit + effort !== total) {   /* 기록이 어긋나면 총액을 지킨다 */
+      deposit = Math.min(deposit, total);
+      effort = total - deposit;
+    }
+    return { deposit: deposit, effort: effort };
+  }
+
+  function cashRefundText(r, plain) {
+    const d = r.deposit > 0 ? (plain ? '💵 용돈 포인트 ' + fmtP(r.deposit) + 'P' : '💵 용돈 포인트 <b>' + fmtP(r.deposit) + 'P</b>') : '';
+    const e = r.effort > 0 ? (plain ? '🪙 노력 포인트 ' + fmtP(r.effort) + 'P' : '🪙 노력 포인트 <b>' + fmtP(r.effort) + 'P</b>') : '';
+    return (d && e) ? (d + '와 ' + e) : (d || e);
   }
 
   async function doDeposit() {

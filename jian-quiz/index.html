@@ -2979,7 +2979,7 @@
         <span>💵 용돈 출금 · 입금</span>
         <span class="panel-hint">10,000P = 1,000원</span>
       </h2>
-      <div class="tiny-note" style="margin:0 0 4px;">1,000원 = 10,000P · 출금은 🪙 노력 포인트에서만, 입금은 아빠 PIN이 필요해요. 신청한 출금은 옆의 <b>취소</b> 버튼으로 되돌릴 수 있어요(아빠 PIN).</div>
+      <div class="tiny-note" style="margin:0 0 4px;">1,000원 = 10,000P · 출금은 🪙 노력 포인트에서만, 신청하면 바로 되고 현금은 아빠가 드릴 때 받아요. 입금과 신청한 출금의 <b>취소</b>는 아빠 PIN이 필요해요.</div>
       <div class="money-row">
         <input id="cashOutAmt" type="number" inputmode="numeric" min="1000" step="1000" placeholder="출금 금액 (원) · 1,000원 = 10,000P">
         <button id="cashOutBtn" type="button">출금 신청</button>
@@ -3882,6 +3882,7 @@ window.JK_SYNC_CONFIG = {
 })();
 </script>
 <!-- ═══════════ JK-SYNC-END ═══════════ -->
+
 
 
 
@@ -8268,15 +8269,15 @@ window.JK_SYNC_CONFIG = {
   const PTS_PER_WON = 10;
   const CASH_MIN_WON = 1000;
 
-  async function requestCashOut() {
+  /* 2026-12-16: 지안이가 바로 신청한다 — 출금 신청에는 아빠 PIN 을 묻지 않는다.
+     (현금은 아빠 앞에서 받으니 PIN 이 필요 없다. 실수로 낸 신청은 옆의 취소 버튼으로 되돌린다 — 취소는 아빠 PIN.) */
+  function requestCashOut() {
     const inp = document.getElementById('cashOutAmt');
     const won = Math.round(Number(inp.value) || 0);
     const pts = won * PTS_PER_WON;
     if (won < CASH_MIN_WON) { showToast('1,000원(10,000P)부터 출금할 수 있어요'); return; }
     if (won % 1000 !== 0) { showToast('1,000원 단위로 신청해요'); return; }
     if (pts > W.effort) { showToast('🪙 노력 포인트가 모자라요 (' + fmtP(W.effort) + 'P · ' + fmtP(pts) + 'P 필요)'); return; }
-    const ok = await askPin('용돈 <b>' + fmtP(won) + '원</b>을 출금 신청할까요?<br>노력 포인트 <b>' + fmtP(pts) + 'P</b>가 빠져요.<br>아빠 PIN 4자리를 눌러 주세요.');
-    if (!ok) return;
     payEffort(pts, '💵 용돈 ' + fmtP(won) + '원 출금 신청');
     const list = readJson(LS.cash, []);
     const arr = Array.isArray(list) ? list : [];

@@ -3480,6 +3480,7 @@ window.JK_SYNC_CONFIG = {
 
 
 
+
 <script>
 (async function() {
   try { if (window.JK_SYNC) await window.JK_SYNC.ready(); } catch (e) {}
@@ -4805,6 +4806,7 @@ window.JK_SYNC_CONFIG = {
     betOpen: false,
     shieldArmed: false,
     focusTry: 1,
+    focusResult: '',
     items: readItems(),
     artType: 'draw',
     pausedLeft: null
@@ -5644,6 +5646,11 @@ window.JK_SYNC_CONFIG = {
     const note = document.getElementById('focusNote');
     const el = document.getElementById('focusTry');
     if (!note || !el || note.hidden) return;
+    if (state.phase === 'resolved' && state.focusResult) {
+      note.classList.remove('capfull');
+      el.textContent = state.focusResult;
+      return;
+    }
     const cap = bonusCapFilled();
     note.classList.toggle('capfull', cap);
     if (cap) { el.textContent = '이번 주 가득 · 연습 0P'; return; }
@@ -5676,9 +5683,11 @@ window.JK_SYNC_CONFIG = {
     if (prize > 0) {
       const got = addBonus(prize, '🎧 집중 정답 · ' + tryNo + '차');
       setBetChip('win', '+' + fmtP(got) + 'P' + (tryNo === 2 ? ' · 2차 절반' : ''));
+      state.focusResult = '✅ ' + tryNo + '차 정답 · +' + fmtP(got) + 'P';
       if (got < prize) announceWeeklyCap();
     } else {
       setFocusChipPlain(tryNo >= 3 ? tryNo + '차 정답 · 0P' : '0P 연습');
+      state.focusResult = tryNo >= 3 ? '✅ ' + tryNo + '차 정답 · 0P' : '✅ 정답 · 연습 0P';
     }
     const paid = prize > 0 ? prize : 0;
     state.bet = 0;
@@ -5731,6 +5740,8 @@ window.JK_SYNC_CONFIG = {
         fb.className = 'feedback-bar show ok';
         document.getElementById('feedbackText').textContent = msg + (q.explain || '');
       }
+      const qhOk = document.getElementById('qHint');
+      if (qhOk) qhOk.textContent = '✅ 채점 끝 · 다음 문제로';
       updateFocusNote();
       renderStats();
       return;
@@ -5801,6 +5812,7 @@ window.JK_SYNC_CONFIG = {
     state.betOpen = false;
     state.shieldArmed = false;
     state.focusTry = 1;
+    state.focusResult = '';
 
     const focus = isFocusSubj(state.subj);
     document.getElementById('qTag').textContent = q.tag;

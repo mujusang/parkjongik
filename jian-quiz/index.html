@@ -3921,6 +3921,7 @@ window.JK_SYNC_CONFIG = {
 
 
 
+
 <script>
 (async function() {
   try { if (window.JK_SYNC) await window.JK_SYNC.ready(); } catch (e) {}
@@ -7655,17 +7656,35 @@ window.JK_SYNC_CONFIG = {
       { q: '여우가 어린 왕자에게 가르쳐 준 가장 중요한 것은?', choices: ['길들인다는 것', '돈 버는 법', '빨리 달리기', '노래 부르기'], answer: '길들인다는 것', explain: '서로를 길들이면 세상에 하나뿐인 사이가 돼요.' },
       { q: '어린 왕자에게 장미꽃이 특별한 까닭은?', choices: ['자기가 돌봐 준 꽃이라서', '제일 비싼 꽃이라서', '제일 큰 꽃이라서', '냄새가 좋아서'], answer: '자기가 돌봐 준 꽃이라서', explain: '정성을 쏟은 만큼 그 꽃이 소중해지는 거예요.' }
     ]
+  }, {
+    id: 'gangnam-sajangnim',
+    emoji: '📚',
+    title: '강남 사장님',
+    author: '',
+    quizzes: [
+      { q: '애들이 동네 편의점·식당·PC방을 샅샅이 돌아다닌 까닭은?', choices: ['일(아르바이트)을 구하려고', '간식을 사 먹으려고', '친구를 만나려고', '숙제를 하려고'], answer: '일(아르바이트)을 구하려고', explain: '가는 곳마다 "안 된다"는 말만 들었어요. 애들은 일자리를 찾고 있었어요.' },
+      { q: '애들은 며칠째 허탕을 치고 있었나요?', choices: ['4일째', '2일째', '10일째', '첫날'], answer: '4일째', explain: '"벌써 4일째 허탕이다"라고 했어요.' },
+      { q: '집으로 돌아오는 길에 애들 눈에 띈 것은?', choices: ['빌라 전봇대에 붙은 전단지', '동네 강아지', '편의점 간판', '친구의 자전거'], answer: '빌라 전봇대에 붙은 전단지', explain: '전단지는 양쪽 끝이 떨어져 아슬아슬하게 펄럭이고 있었어요.' }
+    ]
   }];
 
   function getBooks() {
     const arr = readJson(LS.books, null);
+    let stored = [];
     if (Array.isArray(arr)) {
-      const ok = arr.filter(function(b) {
+      stored = arr.filter(function(b) {
         return b && b.title && Array.isArray(b.quizzes) && b.quizzes.length;
       });
-      if (ok.length) return ok;
     }
-    return SAMPLE_BOOKS;
+    /* 저장된 책은 그대로 두고, 저장 목록에 없는 SAMPLE_BOOKS 책은 늘 합쳐서 보여 준다 */
+    const out = stored.slice();
+    SAMPLE_BOOKS.forEach(function(sb) {
+      const dup = out.some(function(b) {
+        return (sb.id && b.id && sb.id === b.id) || (sb.title && b.title === sb.title);
+      });
+      if (!dup) out.push(sb);
+    });
+    return out;
   }
 
   /* 책 보상 — 혼자 읽고 퀴즈 2,500P · 나래한테 소리 내어 읽어주기 4,000P(최고) */

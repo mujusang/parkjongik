@@ -89,6 +89,13 @@
   }
   .score small{font-size:11px;color:var(--ink-soft);letter-spacing:.3px;display:block}
   .score .goalv{font-family:JetBrains Mono,ui-monospace,monospace;color:var(--ink)}
+  .soundbtn{
+    margin-top:6px;font-family:Jua,sans-serif;font-size:12px;line-height:1;
+    padding:6px 10px;border-radius:999px;border:1px solid var(--line);
+    background:var(--paper);color:var(--ink);cursor:pointer;white-space:nowrap;
+  }
+  .soundbtn:active{transform:scale(.95)}
+  .soundbtn[aria-pressed="false"]{opacity:.62}
   #scoreLabelDuel{display:none}
   body[data-play="duel"] #scoreLabelDuel{display:block}
   body[data-play="duel"] #scoreLabelSolo{display:none}
@@ -458,6 +465,7 @@
   body[data-thinking="1"] #board1{opacity:.55;filter:saturate(.7);pointer-events:none}
   body[data-place] .duel-boards{display:block}
   body[data-place] .duel-boards .pboard{width:min(100%,420px);margin-left:auto;margin-right:auto}
+  body[data-place] #hideBar{display:none !important}
 
   /* ── toast ────────────────────────────── */
   #toast{
@@ -704,6 +712,7 @@
       <b id="bingoCount">0</b>
       <small id="scoreLabelSolo">나 vs 🤖 나래 · 목표 <span class="goalv" id="goalShown">1줄</span></small>
       <small id="scoreLabelDuel">1P : 2P · 목표 <span class="goalv" id="goalShown2">1줄</span></small>
+      <button class="soundbtn no-print" type="button" id="btnSound" aria-pressed="true" title="소리 켜기/끄기">🔊 소리</button>
     </div>
   </header>
 
@@ -924,7 +933,8 @@
     a1c:"bingo_ai_p1_cells", a2c:"bingo_ai_p2_cells",
     a1k:"bingo_ai_p1_checked", a2k:"bingo_ai_p2_checked",
     aturn:"bingo_ai_turn", aname:"bingo_ai_p1_name", awinner:"bingo_ai_winner",
-    asize:"bingo_ai_size", amode:"bingo_ai_mode"
+    asize:"bingo_ai_size", amode:"bingo_ai_mode",
+    sound:"bingo_sound"
   };
 
   /* ───────────── 상태 ───────────── */
@@ -958,6 +968,12 @@
   var aiTimer = null;
   var aiSeq = 0;
   var aiResumePending = false;
+
+  // 소리 (음성 읽기 + 효과음)
+  var soundOn = true;
+  var audioCtx = null;
+  var voiceSeq = 0;
+  var voiceTimer = null;
 
   var $ = function(sel){ return document.querySelector(sel); };
   var id = function(s){ return document.getElementById(s); };
@@ -996,6 +1012,128 @@
   }
   function goalText(){ return S.goal > 0 ? (S.goal + "줄") : "자유"; }
   function cur(){ return play === "duel" ? D : G; }
+
+  /* ───────────── 소리: 효과음(Web Audio) ───────────── */
+  function unlockAudio(){
+    try{
+      if(!soundOn) return;
+      if(!audioCtx){
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if(!AC) return;
+        audioCtx = new AC();
+      }
+      if(audioCtx.state === "suspended" && audioCtx.resume){ try{ audioCtx.resume(); }catch(e){} }
+    }catch(e){}
+  }
+  function getAudio(){
+    try{
+      if(!soundOn) return null;
+      unlockAudio();
+      return audioCtx || null;
+    }catch(e){ return null; }
+  }
+  function tone(ctx, freq, start, dur, type, peak, freqEnd){
+    var o = ctx.createOscillator();
+    var g = ctx.createGain();
+    o.type = type || "sine";
+    o.frequency.setValueAtTime(freq, start);
+    if(freqEnd) o.frequency.exponentialRampToValueAtTime(freqEnd, start + dur);
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.exponentialRampToValueAtTime(peak || 0.15, start + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    o.connect(g);
+    g.connect(ctx.destination);
+    o.start(start);
+    o.stop(start + dur + 0.02);
+  }
+  function sfxPop(){                 // 칸 누를 때: 짧은 톡
+    try{
+      var ctx = getAudio(); if(!ctx) return;
+      var t = ctx.currentTime;
+      tone(ctx, 620, t, 0.09, "sine", 0.13, 940);
+    }catch(e){}
+  }
+  function sfxDing(){                // 호명 완료·도장: 경쾌한 벨
+    try{
+      var ctx = getAudio(); if(!ctx) return;
+      var t = ctx.currentTime;
+      tone(ctx, 880, t, 0.16, "triangle", 0.16);
+      tone(ctx, 1320, t + 0.02, 0.22, "sine", 0.11);
+      tone(ctx, 1760, t + 0.06, 0.20, "sine", 0.06);
+    }catch(e){}
+  }
+  function sfxWin(){                 // 빙고 승리: 밝은 팡파레
+    try{
+      var ctx = getAudio(); if(!ctx) return;
+      var t = ctx.currentTime;
+      var notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+      for(var i=0;i<notes.length;i++){ tone(ctx, notes[i], t + i * 0.11, 0.24, "triangle", 0.16); }
+      tone(ctx, 1567.98, t + notes.length * 0.11, 0.55, "sine", 0.12);
+    }catch(e){}
+  }
+  ["pointerdown","touchstart","keydown"].forEach(function(ev){
+    try{ document.addEventListener(ev, unlockAudio, {passive:true}); }catch(e){}
+  });
+
+  /* ───────────── 소리: 음성 읽기(speechSynthesis) ───────────── */
+  function speechSupported(){
+    try{
+      return !!(typeof window !== "undefined" && window.speechSynthesis && typeof window.SpeechSynthesisUtterance !== "undefined");
+    }catch(e){ return false; }
+  }
+  function speechLangFor(text){
+    var t = String(text == null ? "" : text).trim();
+    if(/[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(t)) return "ko-KR";
+    if(/[A-Za-z]/.test(t) && /^[A-Za-z0-9\s\-'.!?,]+$/.test(t)) return "en-US";
+    return "ko-KR";
+  }
+  function rawSpeak(parts){
+    try{
+      if(!soundOn) return;
+      if(!speechSupported()) return;
+      var syn = window.speechSynthesis;
+      syn.cancel();                                   // 연타해도 밀리지 않게 먼저 비우고
+      for(var i=0;i<parts.length;i++){
+        var text = String(parts[i] == null ? "" : parts[i]).trim();
+        if(!text) continue;
+        var u = new window.SpeechSynthesisUtterance(text);
+        u.lang = speechLangFor(text);
+        u.rate = 1.0;
+        u.pitch = 1.05;
+        syn.speak(u);                                 // 같은 큐에 차례로 쌓는다
+      }
+    }catch(e){}
+  }
+  function speakNow(text){
+    voiceSeq++;
+    if(voiceTimer){ clearTimeout(voiceTimer); voiceTimer = null; }
+    rawSpeak([text]);
+  }
+  function speakSequence(parts){
+    voiceSeq++;
+    if(voiceTimer){ clearTimeout(voiceTimer); voiceTimer = null; }
+    rawSpeak(parts);
+  }
+  function speakLater(parts, ms){
+    var seq = ++voiceSeq;
+    if(voiceTimer){ clearTimeout(voiceTimer); voiceTimer = null; }
+    voiceTimer = setTimeout(function(){
+      voiceTimer = null;
+      if(seq !== voiceSeq) return;
+      rawSpeak(parts);
+    }, ms);
+  }
+  function cancelSpeech(){
+    voiceSeq++;
+    if(voiceTimer){ clearTimeout(voiceTimer); voiceTimer = null; }
+    try{ if(speechSupported()) window.speechSynthesis.cancel(); }catch(e){}
+  }
+  function soundLabel(){
+    var b = id("btnSound");
+    if(!b) return;
+    b.textContent = soundOn ? "🔊 소리" : "🔇 무음";
+    b.setAttribute("aria-pressed", soundOn ? "true" : "false");
+  }
 
   /* ───────────── 판 만들기 ───────────── */
   function duelSet(){
@@ -1059,6 +1197,7 @@
   }
 
   function reshuffleDuel(){
+    cancelSpeech();
     var n = S.size*S.size;
     D.cells[1] = shuffleArr(D.cells[1].slice());
     D.cells[2] = shuffleArr(D.cells[2].slice());
@@ -1098,6 +1237,7 @@
 
   function reshuffleAi(){
     cancelAiTimer();
+    cancelSpeech();
     var n = S.size*S.size;
     G.cells[1] = shuffleArr(G.cells[1].slice());
     G.cells[2] = shuffleArr(G.cells[2].slice());
@@ -1175,6 +1315,7 @@
       if(cl){ var arr = JSON.parse(cl); if(Array.isArray(arr)) CUSTOM = uniqueWords(arr.map(function(v){ return v == null ? "" : String(v); })); }
       var pm = localStorage.getItem(KEY.play);
       if(pm === "duel" || pm === "solo") play = pm;
+      soundOn = (localStorage.getItem(KEY.sound) !== "0");
     }catch(e){}
     S.size = size; S.mode = mode; S.goal = goal;
     if(goal !== 0 && goal !== 1 && goal !== 3 && goal !== 5){ S.goal = 1; }
@@ -1317,6 +1458,7 @@
 
   function startPlacement(game){
     cancelAiTimer();
+    cancelSpeech();
     var n = S.size*S.size;
     PL.active = true; PL.game = game; PL.step = "p1"; PL.who = 1;
     PL.draft = placeBlank(); PL.undo = []; PL.typed = false;
@@ -1364,11 +1506,14 @@
     if(prev !== ""){
       PL.undo.push({i:i, prev:prev});
       PL.draft[i] = "";
+      sfxPop();
     }else{
       var v = placeNextValue();
       if(v === null){ toast("넣을 수 있는 값이 모두 들어갔어요"); return; }
       PL.undo.push({i:i, prev:""});
       PL.draft[i] = v;
+      sfxPop();
+      speakNow(v);
     }
     renderDuel(); renderPlace();
   }
@@ -1381,6 +1526,8 @@
     if(idx < 0){ toast("빈 칸이 없어요 · 칸을 비우거나 '나머지 랜덤 채우기'를 눌러 주세요"); return; }
     PL.undo.push({i:idx, prev:""});
     PL.draft[idx] = String(v);
+    sfxPop();
+    speakNow(v);
     renderDuel(); renderPlace();
   }
 
@@ -1432,6 +1579,8 @@
         D.turn = 1; D.winner = null; D.size = S.size; D.mode = S.mode; D.valid = false;
         D.open = null; D.sel = -1; D.lastCall = "";
         PL.step = "p2"; PL.who = 2; PL.draft = placeBlank(); PL.undo = []; PL.typed = false;
+        sfxDing();
+        speakSequence(["다음, " + D.names[2] + " 차례"]);
         renderDuel(); renderPlace();
         try{ window.scrollTo(0,0); }catch(e){}
         toast("✅ " + D.names[1] + " 판 완성! 이제 " + D.names[2] + " 차례 — 빈 칸을 눌러 채워 주세요");
@@ -1446,6 +1595,8 @@
       PL.active = false;
       hideParty();
       saveDuel();
+      sfxDing();
+      speakSequence(["다음, " + D.names[1] + " 차례"]);
       renderDuel(); renderResult(); renderPlace(); syncChips();
       toast(D.view === "pass"
         ? "⚔️ 대결 시작! " + D.names[1] + "님부터 — 자기 이름을 눌러 판을 여세요" + (blanks > 0 ? " · 빈칸 " + blanks + "개" : "")
@@ -1469,6 +1620,8 @@
     cancelAiTimer();
     hideParty();
     saveAi();
+    sfxDing();
+    speakSequence(["다음, " + G.names[1] + " 차례"]);
     renderDuel(); renderResult(); renderPlace(); syncChips();
     toast("🤖 나래와 대결 시작! 내 판에서 칸을 고르고 [호명 완료]를 눌러요" + (blanks > 0 ? " · 빈칸 " + blanks + "개" : ""));
     try{ window.scrollTo(0,0); }catch(e){}
@@ -1476,6 +1629,7 @@
 
   function startRandomDuel(){
     PL.active = false;
+    cancelSpeech();
     buildDuel();
     saveDuel();
     renderDuel(); renderResult(); renderPlace(); syncChips(); hideParty();
@@ -1487,6 +1641,7 @@
 
   function startRandomAi(){
     PL.active = false;
+    cancelSpeech();
     buildAi();
     saveAi();
     renderDuel(); renderResult(); renderPlace(); syncChips(); hideParty();
@@ -1996,6 +2151,9 @@
     saveAi();
     var won = checkWinner();
     if(!won) paintDuel();
+    sfxDing();
+    // 나래가 고른 값도 0.8초 뒤에 읽어 준다 (플레이어 호명 음성과 겹치지 않게)
+    speakLater(won ? [val] : [val, "다음, " + G.names[1] + " 차례"], 800);
     toast("🤖 나래가 '" + val + "'를 불렀어요!");
     return val;
   }
@@ -2023,7 +2181,7 @@
     renderDuel();      // 승리 시 두 판 활짝 공개
     renderResult();
     paintDuel();
-    if(booted) celebrateDuel();
+    if(booted){ sfxWin(); celebrateDuel(); }
     return true;
   }
 
@@ -2036,6 +2194,8 @@
     if(!val) return;
     if(G.checked[1][i]){ toast("「" + val + "」은 이미 불렀어요"); return; }
     G.sel = i;                     // 임시 선택 (다른 칸으로 바꿀 수 있음)
+    sfxPop();
+    speakNow(val);
     paintDuel();
   }
 
@@ -2050,6 +2210,9 @@
     markValue(G, val);             // 내 판·나래 판에 동시에 도장
     saveAi();
     var won = checkWinner();
+    sfxDing();
+    // 방금 고른 값을 읽고, 이어서 "다음, 나래 차례" — cancel 없이 같은 큐에 쌓는다
+    speakSequence(won ? [val] : [val, "다음, 나래 차례"]);
     if(!won) scheduleAiTurn();     // 나래 자동 응수 예약
     else cancelAiTimer();
   }
@@ -2079,7 +2242,10 @@
       D.checked[p][i] = !D.checked[p][i];
       if(D.checked[p][i]){ D.turn = (p === 1) ? 2 : 1; D.lastCall = val; }
     }
-    if(!checkWinner()){
+    var won = checkWinner();
+    sfxDing();
+    speakSequence(won ? [val] : [val, "다음, " + D.names[D.turn] + " 차례"]);
+    if(!won){
       saveDuel();
       paintDuel();
     }
@@ -2092,6 +2258,8 @@
     if(!val) return;
     if(D.checked[p][i]){ toast("「" + val + "」은 이미 불렀어요"); return; }
     D.sel = i;                     // 임시 선택
+    sfxPop();
+    speakNow(val);
     paintDuel();
   }
 
@@ -2134,6 +2302,9 @@
     D.open = null;                 // 즉시 내 판이 사라지고 중립 화면으로
     saveDuel();
     var won = checkWinner();       // 승리면 두 판 공개 + 축하
+    sfxDing();
+    // 방금 부른 값 → 이어서 "다음, {다음 사람} 차례" (cancel 없이 큐에 추가)
+    speakSequence(won ? [val] : [val, "다음, " + D.names[D.turn] + " 차례"]);
     if(!won){
       renderDuel(); renderResult(); paintDuel();
       toast("'" + val + "'를 불렀어요! 이제 " + D.names[D.turn] + "님 차례예요");
@@ -2284,6 +2455,8 @@
     id("panel").classList.toggle("collapsed", play === "duel" && !panelOpen);
     id("btnNewLabel").textContent = (play === "duel") ? "새 대결" : "새 판";
 
+    soundLabel();
+
     var aiBar = id("aiBar");
     if(aiBar) aiBar.hidden = PL.active || (play !== "solo");
     var placeBar = id("placeBar");
@@ -2294,6 +2467,7 @@
     if(m !== "solo" && m !== "duel") return;
     if(m === play) return;
     cancelAiTimer();
+    cancelSpeech();
     PL.active = false;
     renderPlace();
     play = m;
@@ -2422,6 +2596,7 @@
   /* ───────────── 버튼 동작 ───────────── */
   id("btnShuffle").addEventListener("click", function(){
     if(PL.active){ toast("판 배치 중에는 섞을 수 없어요"); return; }
+    cancelSpeech();
     if(play === "duel"){
       reshuffleDuel();
       saveDuel();
@@ -2440,6 +2615,7 @@
 
   id("btnClear").addEventListener("click", function(){
     if(PL.active){ toast("판 배치 중에는 지울 도장이 없어요"); return; }
+    cancelSpeech();
     if(play === "duel"){
       var n = S.size*S.size;
       var had = D.checked[1].filter(Boolean).length + D.checked[2].filter(Boolean).length;
@@ -2503,6 +2679,21 @@
   });
 
   id("btnPrint").addEventListener("click", function(){ window.print(); });
+
+  // 🔊 소리 켜기/끄기
+  id("btnSound").addEventListener("click", function(){
+    soundOn = !soundOn;
+    try{ localStorage.setItem(KEY.sound, soundOn ? "1" : "0"); }catch(e){}
+    if(soundOn){
+      soundLabel();
+      unlockAudio();
+      sfxPop();
+      speakNow("소리 켜짐");
+    }else{
+      cancelSpeech();
+      soundLabel();
+    }
+  });
 
   // 판 직접 배치 버튼
   id("aiPlaceBtn").addEventListener("click", function(){

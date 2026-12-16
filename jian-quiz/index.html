@@ -3479,6 +3479,7 @@ window.JK_SYNC_CONFIG = {
 
 
 
+
 <script>
 (async function() {
   try { if (window.JK_SYNC) await window.JK_SYNC.ready(); } catch (e) {}
@@ -5759,6 +5760,8 @@ window.JK_SYNC_CONFIG = {
           ? '다시 듣고 골라 보세요! ' + nxt + '차 도전! 맞히면 +' + fmtP(focusPrizeFor(state.bet, nxt)) + 'P'
           : '다시 듣고 골라 보세요! 연습이라 잃을 코인이 없어요.');
     document.getElementById('feedbackText').textContent = msg;
+    const qh = document.getElementById('qHint');
+    if (qh) qh.textContent = '다시 듣고 골라요 · ' + nxt + '차';
     updateFocusNote();
     renderStats();
     updateConfirm();

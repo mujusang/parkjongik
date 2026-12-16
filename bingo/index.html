@@ -944,8 +944,23 @@
       }
     }catch(e){ sfxPool = { pop: [], ding: [], win: [] }; }
   }
+  var spriteWarm = false;
+  function warmVoiceSprites(){       // 첫 터치에서 음성 스프라이트를 미리 받아 두어 탐색이 바로 되게 한다
+    if(spriteWarm) return;
+    spriteWarm = true;
+    try{
+      var keys = ["n", "say"], i = 0;
+      for(var k in VOICE_SPRITE){ if(keys.indexOf(k) < 0) keys.push(k); }
+      (function loadNext(){
+        if(i >= keys.length) return;
+        var key = keys[i++];
+        try{ voiceEl(key); }catch(e){}
+        setTimeout(loadNext, 350);   // 한꺼번에 받지 않고 차례로
+      })();
+    }catch(e){}
+  }
   function unlockAudio(){            // 첫 터치에서 미리 만들어 iOS 재생 잠금을 푼다
-    try{ if(soundOn) initSfx(); }catch(e){}
+    try{ if(soundOn){ initSfx(); warmVoiceSprites(); } }catch(e){}
   }
   function playSfx(kind){
     if(!soundOn) return;
@@ -1232,7 +1247,7 @@
       if(!a){ step(); return; }
       voiceAudio = a;
       var dur = Math.max(0.25, c[2] - c[1]);
-      var moved = false, tEnd = null, tStart = null;
+      var moved = false, started = false, tEnd = null, tStart = null;
       function nextClip(){
         if(moved) return;
         moved = true;
@@ -1242,21 +1257,35 @@
         if(seq !== voicePlaySeq) return;
         step();
       }
-      function start(){
-        if(moved) return;
-        if(tStart){ clearTimeout(tStart); tStart = null; }
+      function seekTo(){               // 요청한 구간으로 이동 (iOS는 탐색이 늦게 먹는 경우가 있어 한 번 더 맞춘다)
         try{ a.currentTime = c[1]; }catch(e){}
-        tEnd = setTimeout(nextClip, dur * 1000 + 150);
+        setTimeout(function(){
+          if(moved) return;
+          try{ if(Math.abs(a.currentTime - c[1]) > 0.35) a.currentTime = c[1]; }catch(e){}
+        }, 150);
+        setTimeout(function(){
+          if(moved) return;
+          try{ if(Math.abs(a.currentTime - c[1]) > 0.35) a.currentTime = c[1]; }catch(e){}
+        }, 450);
+      }
+      function start(){
+        if(moved || started) return;
+        started = true;
+        if(tStart){ clearTimeout(tStart); tStart = null; }
+        seekTo();
+        tEnd = setTimeout(nextClip, dur * 1000 + 250);
         try{
           var pr = a.play();
           if(pr && pr.catch) pr.catch(nextClip);
         }catch(e){ nextClip(); }
       }
-      if(a.readyState >= 1) start();
+      if(a.readyState >= 2) start();
       else{
-        try{ a.addEventListener("loadedmetadata", start, {once:true}); }catch(e){}
+        var ready = function(){ if(!moved) start(); };
+        try{ a.addEventListener("canplay", ready, {once:true}); }catch(e){}
+        try{ a.addEventListener("loadeddata", ready, {once:true}); }catch(e){}
         try{ a.load(); }catch(e){}
-        tStart = setTimeout(start, 600);      // 메타데이터 이벤트가 없어도 시작
+        tStart = setTimeout(start, 700);      // 이벤트가 없어도 시작
       }
     }
     step();

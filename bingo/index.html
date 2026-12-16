@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7eeda">
-<title>빙고판</title>
 <meta name="description" content="아빠가 주무시는 사이, 초2 지안이가 AI 비서 나래에게 말로 주문해 만든 1인·2인 대결 빙고 게임. 제작 스토리 영상도 함께 만나 보세요.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mujusang.github.io/parkjongik/bingo/">
@@ -1014,6 +1013,16 @@
   function cur(){ return play === "duel" ? D : G; }
 
   /* ───────────── 소리: 효과음(Web Audio) ───────────── */
+  function playUnlockBuffer(ctx){      // iOS Safari/WKWebView 잠금 해제용 1샘플 무음 버퍼
+    try{
+      var buf = ctx.createBuffer(1, 1, 22050);
+      var src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(ctx.destination);
+      if(src.start) src.start(0);
+      else if(src.noteOn) src.noteOn(0);
+    }catch(e){}
+  }
   function unlockAudio(){
     try{
       if(!soundOn) return;
@@ -1022,7 +1031,10 @@
         if(!AC) return;
         audioCtx = new AC();
       }
-      if(audioCtx.state === "suspended" && audioCtx.resume){ try{ audioCtx.resume(); }catch(e){} }
+      if(audioCtx.state === "suspended"){
+        if(audioCtx.resume){ try{ audioCtx.resume(); }catch(e){} }
+        playUnlockBuffer(audioCtx);      // resume과 함께 무음 1샘플을 재생해 iOS 잠금을 확실히 푼다
+      }
     }catch(e){}
   }
   function getAudio(){
@@ -1046,36 +1058,57 @@
     o.start(start);
     o.stop(start + dur + 0.02);
   }
+  function whenAudioRunning(ctx, playFn){
+    // iOS는 suspended 상태에서 시작한 소리를 버릴 수 있어 resume 완료 뒤에 재생한다
+    try{
+      if(!ctx) return;
+      if(ctx.state === "suspended" && ctx.resume){
+        var p = null;
+        try{ p = ctx.resume(); }catch(e){}
+        if(p && typeof p.then === "function"){ p.then(function(){ try{ playFn(ctx); }catch(e){} }); }
+        else{ try{ playFn(ctx); }catch(e){} }
+        return;
+      }
+      playFn(ctx);
+    }catch(e){}
+  }
   function sfxPop(){                 // 칸 누를 때: 짧은 톡
     try{
       var ctx = getAudio(); if(!ctx) return;
-      var t = ctx.currentTime;
-      tone(ctx, 620, t, 0.09, "sine", 0.13, 940);
+      whenAudioRunning(ctx, function(c){
+        var t = c.currentTime;
+        tone(c, 620, t, 0.09, "sine", 0.13, 940);
+      });
     }catch(e){}
   }
   function sfxDing(){                // 호명 완료·도장: 경쾌한 벨
     try{
       var ctx = getAudio(); if(!ctx) return;
-      var t = ctx.currentTime;
-      tone(ctx, 880, t, 0.16, "triangle", 0.16);
-      tone(ctx, 1320, t + 0.02, 0.22, "sine", 0.11);
-      tone(ctx, 1760, t + 0.06, 0.20, "sine", 0.06);
+      whenAudioRunning(ctx, function(c){
+        var t = c.currentTime;
+        tone(c, 880, t, 0.16, "triangle", 0.16);
+        tone(c, 1320, t + 0.02, 0.22, "sine", 0.11);
+        tone(c, 1760, t + 0.06, 0.20, "sine", 0.06);
+      });
     }catch(e){}
   }
   function sfxWin(){                 // 빙고 승리: 밝은 팡파레
     try{
       var ctx = getAudio(); if(!ctx) return;
-      var t = ctx.currentTime;
-      var notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
-      for(var i=0;i<notes.length;i++){ tone(ctx, notes[i], t + i * 0.11, 0.24, "triangle", 0.16); }
-      tone(ctx, 1567.98, t + notes.length * 0.11, 0.55, "sine", 0.12);
+      whenAudioRunning(ctx, function(c){
+        var t = c.currentTime;
+        var notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+        for(var i=0;i<notes.length;i++){ tone(c, notes[i], t + i * 0.11, 0.24, "triangle", 0.16); }
+        tone(c, 1567.98, t + notes.length * 0.11, 0.55, "sine", 0.12);
+      });
     }catch(e){}
   }
-  ["pointerdown","touchstart","keydown"].forEach(function(ev){
-    try{ document.addEventListener(ev, unlockAudio, {passive:true}); }catch(e){}
-  });
 
   /* ───────────── 소리: 음성 읽기(speechSynthesis) ───────────── */
+  var speechVoices = [];
+  var speechWoken = false;            // 첫 터치 warm-up을 이미 했는지
+  var speechSeq = 0;                  // cancel 뒤 늦게 실행되는 speak 무효화용
+  var lastSpeechCancelAt = 0;
   function speechSupported(){
     try{
       return !!(typeof window !== "undefined" && window.speechSynthesis && typeof window.SpeechSynthesisUtterance !== "undefined");
@@ -1087,20 +1120,103 @@
     if(/[A-Za-z]/.test(t) && /^[A-Za-z0-9\s\-'.!?,]+$/.test(t)) return "en-US";
     return "ko-KR";
   }
+  function loadSpeechVoices(){
+    try{
+      if(!speechSupported()) return;
+      var v = window.speechSynthesis.getVoices();
+      if(v && v.length) speechVoices = v;
+    }catch(e){}
+  }
+  function voiceFor(lang){
+    try{
+      if(!speechVoices || !speechVoices.length) loadSpeechVoices();
+      var list = speechVoices || [];
+      var want = String(lang || "ko-KR").toLowerCase();
+      var base = want.split("-")[0];
+      var i, v;
+      for(i=0;i<list.length;i++){ v = list[i]; if(v && String(v.lang || "").toLowerCase() === want) return v; }
+      for(i=0;i<list.length;i++){ v = list[i]; if(v && String(v.lang || "").toLowerCase().indexOf(base) === 0) return v; }
+    }catch(e){}
+    return null;
+  }
+  function makeUtterance(text, lang){
+    var u = new window.SpeechSynthesisUtterance(text);
+    u.lang = lang;
+    u.rate = 1.0;
+    u.pitch = 1.05;
+    u.volume = 1.0;
+    var v = voiceFor(lang);
+    if(v){ try{ u.voice = v; }catch(e){} }
+    return u;
+  }
+  function speechChunks(parts){
+    // 같은 언어 조각끼리는 한 문장으로 합치고(예: "7. 다음, 나래 차례"), 언어가 다를 때만 나눈다
+    var out = [];
+    for(var i=0;i<(parts || []).length;i++){
+      var text = String(parts[i] == null ? "" : parts[i]).trim();
+      if(!text) continue;
+      var lang = speechLangFor(text);
+      if(out.length && out[out.length-1].lang === lang){
+        out[out.length-1].text += ". " + text;
+      }else{
+        out.push({lang: lang, text: text});
+      }
+    }
+    return out;
+  }
   function rawSpeak(parts){
     try{
       if(!soundOn) return;
       if(!speechSupported()) return;
+      var chunks = speechChunks(parts);
+      if(!chunks.length) return;
       var syn = window.speechSynthesis;
-      syn.cancel();                                   // 연타해도 밀리지 않게 먼저 비우고
-      for(var i=0;i<parts.length;i++){
-        var text = String(parts[i] == null ? "" : parts[i]).trim();
-        if(!text) continue;
-        var u = new window.SpeechSynthesisUtterance(text);
-        u.lang = speechLangFor(text);
-        u.rate = 1.0;
-        u.pitch = 1.05;
-        syn.speak(u);                                 // 같은 큐에 차례로 쌓는다
+      speechWoken = true;                           // 실제 발화를 시작했으니 warm-up은 생략
+      var mySeq = ++speechSeq;
+      var fire = function(){
+        if(mySeq !== speechSeq) return;
+        try{
+          for(var i=0;i<chunks.length;i++){
+            syn.speak(makeUtterance(chunks[i].text, chunks[i].lang));
+          }
+        }catch(e){}
+      };
+      // iOS WebKit은 cancel() 직후의 speak()를 삼킨다.
+      // 말하고 있을 때만 cancel하고 60ms 뒤에 speak, 아니면 지금 바로(터치 제스처 안에서) speak.
+      var now = (new Date()).getTime();
+      if(syn.speaking || syn.pending){
+        try{ syn.cancel(); }catch(e){}
+        lastSpeechCancelAt = now;
+        setTimeout(fire, 60);
+      }else if(now - lastSpeechCancelAt < 80){
+        setTimeout(fire, 80 - (now - lastSpeechCancelAt));
+      }else{
+        fire();
+      }
+    }catch(e){}
+  }
+  function warmUpSpeech(){
+    // iOS는 첫 사용자 터치 안에서 speechSynthesis를 한 번 깨워 두면 이후 발화가 막히지 않는다
+    try{
+      if(!soundOn) return;
+      if(!speechSupported()) return;
+      if(speechWoken) return;
+      var syn = window.speechSynthesis;
+      if(syn.speaking || syn.pending) return;
+      speechWoken = true;
+      var w = new window.SpeechSynthesisUtterance(" ");
+      w.volume = 0;
+      w.lang = "ko-KR";
+      syn.speak(w);
+    }catch(e){}
+  }
+  if(speechSupported()){
+    try{
+      loadSpeechVoices();
+      if(window.speechSynthesis.addEventListener){
+        window.speechSynthesis.addEventListener("voiceschanged", loadSpeechVoices);
+      }else{
+        window.speechSynthesis.onvoiceschanged = loadSpeechVoices;
       }
     }catch(e){}
   }
@@ -1125,6 +1241,7 @@
   }
   function cancelSpeech(){
     voiceSeq++;
+    speechSeq++;
     if(voiceTimer){ clearTimeout(voiceTimer); voiceTimer = null; }
     try{ if(speechSupported()) window.speechSynthesis.cancel(); }catch(e){}
   }
@@ -1134,6 +1251,9 @@
     b.textContent = soundOn ? "🔊 소리" : "🔇 무음";
     b.setAttribute("aria-pressed", soundOn ? "true" : "false");
   }
+  ["pointerdown","touchstart","keydown"].forEach(function(ev){
+    try{ document.addEventListener(ev, function(){ unlockAudio(); warmUpSpeech(); }, {passive:true}); }catch(e){}
+  });
 
   /* ───────────── 판 만들기 ───────────── */
   function duelSet(){

@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7eeda">
 <title>빙고판</title>
+<meta name="description" content="아빠가 주무시는 사이, 초2 지안이가 AI 비서 나래에게 말로 주문해 만든 1인·2인 대결 빙고 게임. 제작 스토리 영상도 함께 만나 보세요.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mujusang.github.io/parkjongik/bingo/">
+<meta property="og:title" content="🎯 초2 지안이가 말로 만든 바이브 코딩 빙고 게임">
+<meta property="og:description" content="아빠가 주무시는 사이, 초2 지안이가 AI 비서 나래에게 말로 주문해 1인 빙고판부터 2인 대결 게임까지 직접 완성! 제작 스토리 영상과 아빠의 칭찬 노래도 함께 만나 보세요.">
+<meta name="twitter:card" content="summary">
 <style>
   :root{
     --cream:#f7eeda;
@@ -430,8 +436,63 @@
   }
   #modal .btns .go{background:var(--coral);border-color:var(--coral);color:#fff8ef}
 
+  /* ── story card (web page intro) ──────── */
+  .story-card{
+    margin-top:10px;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:18px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  .story-head{
+    display:flex;align-items:center;gap:9px;width:100%;
+    padding:12px 14px;border:none;cursor:pointer;text-align:left;
+    background:linear-gradient(135deg,var(--coral-soft),transparent 70%);
+    color:var(--ink);
+    font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  }
+  .story-head:active{opacity:.9}
+  .story-head .spark{flex:0 0 auto;font-size:18px;line-height:1}
+  .story-head .ttl{
+    flex:1;min-width:0;
+    font-family:Jua,-apple-system,sans-serif;
+    font-size:clamp(14.5px,4vw,17px);font-weight:400;line-height:1.35;letter-spacing:.1px;
+  }
+  .story-head .chev{
+    flex:0 0 auto;font-size:12px;color:var(--ink-soft);
+    transition:transform .18s ease;
+  }
+  .story-card.collapsed .story-head .chev{transform:rotate(-90deg)}
+  .story-body{padding:2px 14px 14px}
+  .story-card.collapsed .story-body{display:none}
+  .story-text{
+    margin:0 0 10px;font-size:13.5px;line-height:1.65;color:var(--ink);
+    word-break:keep-all;
+  }
+  .story-video{width:100%;max-width:300px;margin:0 auto}
+  .story-video video{display:block;margin:0 auto}
+  .story-lyrics{max-width:300px;margin:12px auto 0;font-size:12.5px;color:var(--ink-soft)}
+  .story-lyrics summary{
+    list-style:none;cursor:pointer;text-align:center;
+    font-family:Jua,sans-serif;font-size:13.5px;color:var(--coral-deep);
+    padding:7px 4px;border-radius:999px;border:1px dashed var(--line);
+    background:var(--cream);
+  }
+  .story-lyrics summary::-webkit-details-marker{display:none}
+  .story-lyrics blockquote{
+    margin:8px 0 0;padding:11px 13px;
+    background:var(--cream);border-left:3px solid var(--coral);
+    border-radius:10px;color:var(--ink);
+    font-size:12.5px;line-height:1.75;word-break:keep-all;
+  }
+  .story-lyrics blockquote p{margin:0 0 9px}
+  .story-lyrics blockquote p:last-of-type{margin-bottom:0}
+  .story-lyrics .by{display:block;margin-top:9px;font-size:11.5px;color:var(--ink-soft);text-align:right}
+
   /* ── wide screens ─────────────────────── */
   @media (min-width:700px){
+    .story-card{max-width:600px;margin-left:auto;margin-right:auto}
     body{padding-top:26px}
     .boardwrap{padding:14px;width:100%;max-width:600px;margin-left:auto;margin-right:auto}
     #board{gap:8px}
@@ -535,6 +596,43 @@
       <small id="scoreLabelDuel">1P : 2P · 목표 <span class="goalv" id="goalShown2">1줄</span></small>
     </div>
   </header>
+
+  <section class="story-card no-print" id="storyCard" aria-labelledby="storyTtl">
+    <button type="button" class="story-head" id="storyHead" aria-expanded="true" aria-controls="storyBody" title="스토리·영상 접기/펼치기">
+      <span class="spark" aria-hidden="true">✨</span>
+      <span class="ttl" id="storyTtl">아빠 자는 밤, 초2 지안이가 AI와 말로 만든 '바이브 코딩' 빙고</span>
+      <span class="chev" aria-hidden="true">▾</span>
+    </button>
+    <div class="story-body" id="storyBody">
+      <p class="story-text">아빠가 주무시는 사이, 초등학교 2학년 지안이가 AI 비서 나래에게 말로 주문해 1인 빙고판부터 2인 대결 게임까지 직접 완성했습니다. 아래 영상에서 지안이의 제작 이야기와 책 읽기 모습도 만나 보세요!</p>
+      <div class="story-video">
+        <video controls playsinline preload="metadata" src="jian_bingo_story.mp4" style="width:100%;max-height:520px;border-radius:14px;background:#0F1419;"></video>
+      </div>
+      <details class="story-lyrics">
+        <summary>🎵 아빠의 칭찬 노래 가사 보기</summary>
+        <blockquote>
+          <p>“어이없다” 말한 건 혼낸 게 아냐<br>너무 기특해서 나온 감탄인 걸<br>지안이는 우리 집 최고 기획자<br>아빠의 자랑 사랑해 지안아</p>
+          <p>아빠가 잠든 조용한 밤에<br>혼자서 빙고판 만든 지안이<br>2인 대결까지 척척 시키니<br>아빠는 놀라서 웃음이 났지</p>
+          <p>아침에 일어나서 본 선물에<br>아빠의 피로는 사르르 녹고<br>작은 손으로 꼼지락거린<br>그 마음이 너무 예뻐 보였지</p>
+          <p>언제나 이렇게 밝게 자라줘<br>너의 모든 날을 응원할게<br>지안이가 만든 이 세상에서<br>아빠는 세상에서 제일 행복해</p>
+          <p>우리 지안이, 정말 사랑해.</p>
+          <span class="by">— 아빠가 지안이에게 부르는 칭찬 노래 (영상 배경음악)</span>
+        </blockquote>
+      </details>
+    </div>
+  </section>
+  <script>
+  (function(){
+    var card=document.getElementById('storyCard');
+    var head=document.getElementById('storyHead');
+    if(!card||!head) return;
+    head.addEventListener('click',function(){
+      var closed=card.classList.toggle('collapsed');
+      head.setAttribute('aria-expanded', closed?'false':'true');
+      if(closed){var v=card.querySelector('video'); if(v&&!v.paused) v.pause();}
+    });
+  })();
+  </script>
 
   <div class="modebar no-print">
     <div class="seg" id="playSeg" role="tablist" aria-label="놀이 방식">

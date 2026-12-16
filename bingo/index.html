@@ -970,7 +970,6 @@
 
   // 소리 (음성 읽기 + 효과음)
   var soundOn = true;
-  var audioCtx = null;
   var voiceSeq = 0;
   var voiceTimer = null;
 
@@ -1012,96 +1011,306 @@
   function goalText(){ return S.goal > 0 ? (S.goal + "줄") : "자유"; }
   function cur(){ return play === "duel" ? D : G; }
 
-  /* ───────────── 소리: 효과음(Web Audio) ───────────── */
-  function playUnlockBuffer(ctx){      // iOS Safari/WKWebView 잠금 해제용 1샘플 무음 버퍼
+  /* ───────────── 소리: 효과음(HTMLAudio) ───────────── */
+  // iOS/iPadOS 피클 앱 WebView는 Web Audio(AudioContext) 소리를 묵음 처리하는 경우가 있어,
+  // 체스판과 똑같이 폴더 안의 실제 소리 파일(pop.wav 등)을 new Audio(...)로 재생한다.
+  // (data URI보다 체스판과 같은 구조라 iOS WKWebView·CSP에서 가장 안전하다.)
+  var SFX_FILE = {
+    pop:  "pop.wav",
+    ding: "ding.wav",
+    win:  "win.wav"
+  };
+  var SFX_POOL_N = { pop: 3, ding: 3, win: 2 };   // 연타에도 소리가 끊기지 않게 미리 만들어 둔다
+  var sfxPool = { pop: [], ding: [], win: [] };
+  var sfxIdx = { pop: 0, ding: 0, win: 0 };
+  var sfxReady = false;
+  function initSfx(){
+    if(sfxReady) return;
+    sfxReady = true;
     try{
-      var buf = ctx.createBuffer(1, 1, 22050);
-      var src = ctx.createBufferSource();
-      src.buffer = buf;
-      src.connect(ctx.destination);
-      if(src.start) src.start(0);
-      else if(src.noteOn) src.noteOn(0);
-    }catch(e){}
-  }
-  function unlockAudio(){
-    try{
-      if(!soundOn) return;
-      if(!audioCtx){
-        var AC = window.AudioContext || window.webkitAudioContext;
-        if(!AC) return;
-        audioCtx = new AC();
+      for(var k in SFX_FILE){
+        var n = SFX_POOL_N[k] || 2;
+        var list = [];
+        for(var i=0;i<n;i++){
+          var a = new Audio(SFX_FILE[k]);
+          a.preload = "auto";
+          a.volume = 0.9;
+          try{ a.load(); }catch(e){}
+          list.push(a);
+        }
+        sfxPool[k] = list;
       }
-      if(audioCtx.state === "suspended"){
-        if(audioCtx.resume){ try{ audioCtx.resume(); }catch(e){} }
-        playUnlockBuffer(audioCtx);      // resume과 함께 무음 1샘플을 재생해 iOS 잠금을 확실히 푼다
+    }catch(e){ sfxPool = { pop: [], ding: [], win: [] }; }
+  }
+  function unlockAudio(){            // 첫 터치에서 미리 만들어 iOS 재생 잠금을 푼다
+    try{ if(soundOn) initSfx(); }catch(e){}
+  }
+  function playSfx(kind){
+    if(!soundOn) return;
+    try{
+      initSfx();
+      var list = sfxPool[kind];
+      if(!list || !list.length) return;
+      var slot = sfxIdx[kind] % list.length;
+      var a = list[slot];
+      sfxIdx[kind] = (slot + 1) % list.length;
+      try{ a.currentTime = 0; }catch(e){}
+      var pr = a.play();
+      if(pr && pr.catch) pr.catch(function(){});
+    }catch(e){}
+  }
+  function sfxPop(){ playSfx("pop"); }     // 칸 누를 때: 짧은 톡
+  function sfxDing(){ playSfx("ding"); }    // 호명 완료·도장: 경쾌한 벨
+  function sfxWin(){ playSfx("win"); }      // 빙고 승리: 밝은 팡파레
+
+  /* ───────────── 소리: 말소리(녹음 음성 팩) ───────────── */
+  // speechSynthesis는 iOS/iPadOS 피클 앱 WebView에서 묵음이 되는 경우가 있어,
+  // 숫자·프리셋 단어·안내 문구는 voice/*.mp3 파일을 new Audio(...)로 재생한다.
+  // (edge-tts 한국어 ko-KR-SunHiNeural · 영어 ko/en 음성으로 미리 녹음)
+  // 음성 팩에 없는 값(직접 입력한 단어 등)만 speechSynthesis로 넘긴다.
+  var VOICE_NUM_MAX = 50;
+  var VOICE_SAY = {
+    "다음, 1P 차례": "voice/turn-1p.mp3",
+    "다음, 2P 차례": "voice/turn-2p.mp3",
+    "다음, 나래 차례": "voice/turn-narae.mp3",
+    "다음, 지안 차례": "voice/turn-jian.mp3",
+    "다음, 아빠 차례": "voice/turn-dad.mp3",
+    "다음, 엄마 차례": "voice/turn-mom.mp3",
+    "소리 켜짐": "voice/sound-on.mp3",
+    "빙고!": "voice/bingo.mp3",
+    "다음 차례": "voice/turn.mp3"
+  };
+  var VOICE_POOL_FILES = {
+    animals: [
+      "voice/a01.mp3",
+      "voice/a02.mp3",
+      "voice/a03.mp3",
+      "voice/a04.mp3",
+      "voice/a05.mp3",
+      "voice/a06.mp3",
+      "voice/a07.mp3",
+      "voice/a08.mp3",
+      "voice/a09.mp3",
+      "voice/a10.mp3",
+      "voice/a11.mp3",
+      "voice/a12.mp3",
+      "voice/a13.mp3",
+      "voice/a14.mp3",
+      "voice/a15.mp3",
+      "voice/a16.mp3",
+      "voice/a17.mp3",
+      "voice/a18.mp3",
+      "voice/a19.mp3",
+      "voice/a20.mp3",
+      "voice/a21.mp3",
+      "voice/a22.mp3",
+      "voice/a23.mp3",
+      "voice/a24.mp3",
+      "voice/a25.mp3",
+      "voice/a26.mp3",
+      "voice/a27.mp3",
+      "voice/a28.mp3"
+    ],
+    food: [
+      "voice/f01.mp3",
+      "voice/f02.mp3",
+      "voice/f03.mp3",
+      "voice/f04.mp3",
+      "voice/f05.mp3",
+      "voice/f06.mp3",
+      "voice/f07.mp3",
+      "voice/f08.mp3",
+      "voice/f09.mp3",
+      "voice/f10.mp3",
+      "voice/f11.mp3",
+      "voice/f12.mp3",
+      "voice/f13.mp3",
+      "voice/f14.mp3",
+      "voice/f15.mp3",
+      "voice/f16.mp3",
+      "voice/f17.mp3",
+      "voice/f18.mp3",
+      "voice/f19.mp3",
+      "voice/f20.mp3",
+      "voice/f21.mp3",
+      "voice/f22.mp3",
+      "voice/f23.mp3",
+      "voice/f24.mp3",
+      "voice/f25.mp3",
+      "voice/f26.mp3"
+    ],
+    places: [
+      "voice/p01.mp3",
+      "voice/p02.mp3",
+      "voice/p03.mp3",
+      "voice/p04.mp3",
+      "voice/p05.mp3",
+      "voice/p06.mp3",
+      "voice/p07.mp3",
+      "voice/p08.mp3",
+      "voice/p09.mp3",
+      "voice/p10.mp3",
+      "voice/p11.mp3",
+      "voice/p12.mp3",
+      "voice/p13.mp3",
+      "voice/p14.mp3",
+      "voice/p15.mp3",
+      "voice/p16.mp3",
+      "voice/p17.mp3",
+      "voice/p18.mp3",
+      "voice/p19.mp3",
+      "voice/p20.mp3",
+      "voice/p21.mp3",
+      "voice/p22.mp3",
+      "voice/p23.mp3",
+      "voice/p24.mp3",
+      "voice/p25.mp3",
+      "voice/p26.mp3"
+    ],
+    english: [
+      "voice/e01.mp3",
+      "voice/e02.mp3",
+      "voice/e03.mp3",
+      "voice/e04.mp3",
+      "voice/e05.mp3",
+      "voice/e06.mp3",
+      "voice/e07.mp3",
+      "voice/e08.mp3",
+      "voice/e09.mp3",
+      "voice/e10.mp3",
+      "voice/e11.mp3",
+      "voice/e12.mp3",
+      "voice/e13.mp3",
+      "voice/e14.mp3",
+      "voice/e15.mp3",
+      "voice/e16.mp3",
+      "voice/e17.mp3",
+      "voice/e18.mp3",
+      "voice/e19.mp3",
+      "voice/e20.mp3",
+      "voice/e21.mp3",
+      "voice/e22.mp3",
+      "voice/e23.mp3",
+      "voice/e24.mp3",
+      "voice/e25.mp3",
+      "voice/e26.mp3",
+      "voice/e27.mp3",
+      "voice/e28.mp3"
+    ],
+    health: [
+      "voice/h01.mp3",
+      "voice/h02.mp3",
+      "voice/h03.mp3",
+      "voice/h04.mp3",
+      "voice/h05.mp3",
+      "voice/h06.mp3",
+      "voice/h07.mp3",
+      "voice/h08.mp3",
+      "voice/h09.mp3",
+      "voice/h10.mp3",
+      "voice/h11.mp3",
+      "voice/h12.mp3",
+      "voice/h13.mp3",
+      "voice/h14.mp3",
+      "voice/h15.mp3",
+      "voice/h16.mp3",
+      "voice/h17.mp3",
+      "voice/h18.mp3",
+      "voice/h19.mp3",
+      "voice/h20.mp3",
+      "voice/h21.mp3",
+      "voice/h22.mp3",
+      "voice/h23.mp3",
+      "voice/h24.mp3",
+      "voice/h25.mp3",
+      "voice/h26.mp3"
+    ]
+  };
+  var voiceWordMap = null;
+  var voiceAudio = null;
+  var voicePlaySeq = 0;
+
+  function voiceNumFile(n){
+    if(!(n >= 1 && n <= VOICE_NUM_MAX)) return null;
+    return "voice/n" + (n < 10 ? "0" : "") + n + ".mp3";
+  }
+  function buildVoiceWordMap(){
+    if(voiceWordMap) return voiceWordMap;
+    voiceWordMap = {};
+    try{
+      for(var k in VOICE_POOL_FILES){
+        var words = (typeof POOLS !== "undefined" && POOLS[k]) ? POOLS[k] : [];
+        var files = VOICE_POOL_FILES[k] || [];
+        for(var i=0;i<words.length && i<files.length;i++){
+          if(words[i]) voiceWordMap[String(words[i])] = files[i];
+        }
       }
+    }catch(e){ voiceWordMap = {}; }
+    return voiceWordMap;
+  }
+  function normSay(text){
+    return String(text == null ? "" : text)
+      .replace(/[^0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ,!.?\s]/g, " ")   // 이모지·기호 제거
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+  function voiceFileFor(text){
+    var s = normSay(text);
+    if(!s) return null;
+    if(/^[0-9]+$/.test(s)) return voiceNumFile(parseInt(s, 10));
+    if(VOICE_SAY[s]) return VOICE_SAY[s];
+    var m = s.match(/^다음,?\s*(.+?)\s*차례$/);
+    if(m){
+      var key = "다음, " + m[1] + " 차례";
+      if(VOICE_SAY[key]) return VOICE_SAY[key];
+    }
+    var wm = buildVoiceWordMap();
+    if(wm[s]) return wm[s];
+    return null;
+  }
+  function voiceFilesFor(parts){
+    var out = [];
+    for(var i=0;i<(parts || []).length;i++){
+      var f = voiceFileFor(parts[i]);
+      if(!f) return null;              // 한 조각이라도 팩에 없으면 전체를 TTS로
+      out.push(f);
+    }
+    return out.length ? out : null;
+  }
+  function stopVoiceAudio(){
+    voicePlaySeq++;
+    try{
+      if(voiceAudio){ voiceAudio.onended = null; voiceAudio.pause(); voiceAudio.currentTime = 0; }
     }catch(e){}
+    voiceAudio = null;
   }
-  function getAudio(){
-    try{
-      if(!soundOn) return null;
-      unlockAudio();
-      return audioCtx || null;
-    }catch(e){ return null; }
-  }
-  function tone(ctx, freq, start, dur, type, peak, freqEnd){
-    var o = ctx.createOscillator();
-    var g = ctx.createGain();
-    o.type = type || "sine";
-    o.frequency.setValueAtTime(freq, start);
-    if(freqEnd) o.frequency.exponentialRampToValueAtTime(freqEnd, start + dur);
-    g.gain.setValueAtTime(0.0001, start);
-    g.gain.exponentialRampToValueAtTime(peak || 0.15, start + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-    o.connect(g);
-    g.connect(ctx.destination);
-    o.start(start);
-    o.stop(start + dur + 0.02);
-  }
-  function whenAudioRunning(ctx, playFn){
-    // iOS는 suspended 상태에서 시작한 소리를 버릴 수 있어 resume 완료 뒤에 재생한다
-    try{
-      if(!ctx) return;
-      if(ctx.state === "suspended" && ctx.resume){
-        var p = null;
-        try{ p = ctx.resume(); }catch(e){}
-        if(p && typeof p.then === "function"){ p.then(function(){ try{ playFn(ctx); }catch(e){} }); }
-        else{ try{ playFn(ctx); }catch(e){} }
-        return;
+  function speakFiles(files){          // 파일들을 차례로 재생 (앞 조각이 끝나면 다음 조각)
+    stopVoiceAudio();
+    var seq = voicePlaySeq;
+    var i = 0;
+    function step(){
+      if(seq !== voicePlaySeq || i >= files.length) return;
+      var f = files[i++];
+      var a;
+      try{ a = new Audio(f); }catch(e){ step(); return; }
+      a.volume = 1.0;
+      voiceAudio = a;
+      var moved = false, wd = null;
+      function next(){
+        if(moved) return;
+        moved = true;
+        if(wd){ clearTimeout(wd); wd = null; }
+        if(seq !== voicePlaySeq) return;
+        step();
       }
-      playFn(ctx);
-    }catch(e){}
-  }
-  function sfxPop(){                 // 칸 누를 때: 짧은 톡
-    try{
-      var ctx = getAudio(); if(!ctx) return;
-      whenAudioRunning(ctx, function(c){
-        var t = c.currentTime;
-        tone(c, 620, t, 0.09, "sine", 0.13, 940);
-      });
-    }catch(e){}
-  }
-  function sfxDing(){                // 호명 완료·도장: 경쾌한 벨
-    try{
-      var ctx = getAudio(); if(!ctx) return;
-      whenAudioRunning(ctx, function(c){
-        var t = c.currentTime;
-        tone(c, 880, t, 0.16, "triangle", 0.16);
-        tone(c, 1320, t + 0.02, 0.22, "sine", 0.11);
-        tone(c, 1760, t + 0.06, 0.20, "sine", 0.06);
-      });
-    }catch(e){}
-  }
-  function sfxWin(){                 // 빙고 승리: 밝은 팡파레
-    try{
-      var ctx = getAudio(); if(!ctx) return;
-      whenAudioRunning(ctx, function(c){
-        var t = c.currentTime;
-        var notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
-        for(var i=0;i<notes.length;i++){ tone(c, notes[i], t + i * 0.11, 0.24, "triangle", 0.16); }
-        tone(c, 1567.98, t + notes.length * 0.11, 0.55, "sine", 0.12);
-      });
-    }catch(e){}
+      try{ a.onended = next; }catch(e){}
+      wd = setTimeout(next, 6000);     // ended가 안 와도 다음 조각으로 넘어가게
+      try{
+        var pr = a.play();
+        if(pr && pr.catch) pr.catch(next);
+      }catch(e){ next(); }
+    }
+    step();
   }
 
   /* ───────────── 소리: 음성 읽기(speechSynthesis) ───────────── */
@@ -1167,6 +1376,7 @@
   function rawSpeak(parts){
     try{
       if(!soundOn) return;
+      stopVoiceAudio();
       if(!speechSupported()) return;
       var chunks = speechChunks(parts);
       if(!chunks.length) return;
@@ -1221,21 +1431,24 @@
     }catch(e){}
   }
   function speakNow(text){
-    voiceSeq++;
-    if(voiceTimer){ clearTimeout(voiceTimer); voiceTimer = null; }
-    rawSpeak([text]);
+    speakSequence([text]);
   }
   function speakSequence(parts){
     voiceSeq++;
     if(voiceTimer){ clearTimeout(voiceTimer); voiceTimer = null; }
-    rawSpeak(parts);
+    if(!soundOn) return;
+    var files = voiceFilesFor(parts);
+    if(files){ speakFiles(files); return; }    // 미리 녹음한 음성 팩(아이폰·아이패드에서도 소리 남)
+    rawSpeak(parts);                           // 팩에 없는 값(직접 입력한 단어 등)만 TTS
   }
   function speakLater(parts, ms){
     var seq = ++voiceSeq;
     if(voiceTimer){ clearTimeout(voiceTimer); voiceTimer = null; }
     voiceTimer = setTimeout(function(){
       voiceTimer = null;
-      if(seq !== voiceSeq) return;
+      if(seq !== voiceSeq || !soundOn) return;
+      var files = voiceFilesFor(parts);
+      if(files){ speakFiles(files); return; }
       rawSpeak(parts);
     }, ms);
   }
@@ -1243,6 +1456,7 @@
     voiceSeq++;
     speechSeq++;
     if(voiceTimer){ clearTimeout(voiceTimer); voiceTimer = null; }
+    stopVoiceAudio();
     try{ if(speechSupported()) window.speechSynthesis.cancel(); }catch(e){}
   }
   function soundLabel(){
@@ -2273,7 +2487,7 @@
     if(!won) paintDuel();
     sfxDing();
     // 나래가 고른 값도 0.8초 뒤에 읽어 준다 (플레이어 호명 음성과 겹치지 않게)
-    speakLater(won ? [val] : [val, "다음, " + G.names[1] + " 차례"], 800);
+    speakLater(won ? [val, "빙고!"] : [val, "다음, " + G.names[1] + " 차례"], 800);
     toast("🤖 나래가 '" + val + "'를 불렀어요!");
     return val;
   }
@@ -2332,7 +2546,7 @@
     var won = checkWinner();
     sfxDing();
     // 방금 고른 값을 읽고, 이어서 "다음, 나래 차례" — cancel 없이 같은 큐에 쌓는다
-    speakSequence(won ? [val] : [val, "다음, 나래 차례"]);
+    speakSequence(won ? [val, "빙고!"] : [val, "다음, 나래 차례"]);
     if(!won) scheduleAiTurn();     // 나래 자동 응수 예약
     else cancelAiTimer();
   }
@@ -2364,7 +2578,7 @@
     }
     var won = checkWinner();
     sfxDing();
-    speakSequence(won ? [val] : [val, "다음, " + D.names[D.turn] + " 차례"]);
+    speakSequence(won ? [val, "빙고!"] : [val, "다음, " + D.names[D.turn] + " 차례"]);
     if(!won){
       saveDuel();
       paintDuel();
@@ -2424,7 +2638,7 @@
     var won = checkWinner();       // 승리면 두 판 공개 + 축하
     sfxDing();
     // 방금 부른 값 → 이어서 "다음, {다음 사람} 차례" (cancel 없이 큐에 추가)
-    speakSequence(won ? [val] : [val, "다음, " + D.names[D.turn] + " 차례"]);
+    speakSequence(won ? [val, "빙고!"] : [val, "다음, " + D.names[D.turn] + " 차례"]);
     if(!won){
       renderDuel(); renderResult(); paintDuel();
       toast("'" + val + "'를 불렀어요! 이제 " + D.names[D.turn] + "님 차례예요");

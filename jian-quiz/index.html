@@ -910,9 +910,68 @@
     .choice-btn.miss-x { background: #3B1D22; border-color: #7F3A44; color: #FECACA; }
     .choice-btn.miss-x::before { color: #FB7185; }
   }
+  /* ===== 📚 영국·대만 무료 도서관 카드 (2026-12-16) ===== */
+  .lib-card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .lib-card > summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 13px 14px;
+  }
+  .lib-card > summary::-webkit-details-marker { display: none; }
+  .lib-ico { font-size: 20px; line-height: 1; }
+  .lib-tit { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 16.5px; font-weight: 800; }
+  .lib-hint { font-size: 11.5px; color: var(--text-muted); }
+  .lib-open {
+    margin-left: auto;
+    font-size: 12px;
+    font-weight: 800;
+    color: #0F5C7A;
+    background: #EAF7FD;
+    border: 1px solid #CBE9F7;
+    border-radius: 999px;
+    padding: 3px 10px;
+    white-space: nowrap;
+  }
+  .lib-caret { display: inline-block; transition: transform 0.15s; }
+  .lib-card[open] .lib-caret { transform: rotate(180deg); }
+  .lib-body { display: grid; gap: 10px; padding: 0 14px 10px; }
+  @media (min-width: 820px) { .lib-body { grid-template-columns: 1fr 1fr; } }
+  .lib-group { background: var(--bg-soft); border-radius: 14px; padding: 9px 9px 5px; }
+  .lib-group-title { font-size: 12.5px; font-weight: 800; color: var(--text-muted); margin: 0 3px 4px; }
+  .lib-link {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    padding: 10px 11px;
+    margin-top: 6px;
+    border-radius: 12px;
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .lib-link:active { transform: scale(0.99); border-color: #46B8E0; }
+  .ll-name { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 14.5px; font-weight: 800; }
+  .ll-desc { font-size: 11.5px; color: var(--text-muted); }
+  .ll-go { margin-left: auto; font-weight: 900; color: #2A9BC7; }
+  .lib-note { margin: 0; padding: 0 14px 12px; font-size: 11.5px; color: var(--text-muted); }
+  @media (prefers-color-scheme: dark) {
+    .lib-open { background: #0E2733; border-color: #2A6E8A; color: #A9E2F5; }
+    .lib-group { background: rgba(255, 255, 255, 0.05); }
+  }
   .shape-svg { width: 190px; max-width: 100%; height: auto; display: block; margin: 0 auto; }
-  .shape-svg text { user-select: none; }
-  .choices.tight .choice-btn { font-size: 15px; }
+  .shape-svg text { user-select: none; }  .choices.tight .choice-btn { font-size: 15px; }
   .monster-stage.counter { animation: monsterCounter 0.45s ease; }
   @keyframes monsterCounter {
     0% { transform: translateX(0); }
@@ -2787,6 +2846,55 @@
       <div id="coinLog"></div>
     </section>
   </div>
+
+  <!-- ===================== 📚 영국·대만 무료 도서관 (2026-12-16) ===================== -->
+  <details class="lib-card" id="libCard">
+    <summary>
+      <span class="lib-ico">📚</span>
+      <span class="lib-tit">영국·대만 무료 도서관</span>
+      <span class="lib-hint">지안이 수준의 무료 책·수업 — 필요할 때 바로 열어 봐요</span>
+      <span class="lib-open">열기 <span class="lib-caret">▾</span></span>
+    </summary>
+    <div class="lib-body">
+      <div class="lib-group">
+        <div class="lib-group-title">🇬🇧 영국 8세(Year 3) 추천</div>
+        <a class="lib-link" href="https://www.oxfordowl.co.uk/for-home/find-a-book/library-page/?age_group=Age+7-9" target="_blank" rel="noopener">
+          <span class="ll-name">Oxford Owl</span>
+          <span class="ll-desc">무료 전자책 도서관 (7~9살)</span>
+          <span class="ll-go" aria-hidden="true">↗</span>
+        </a>
+        <a class="lib-link" href="https://www.bbc.co.uk/bitesize/subjects/zhbhcxs" target="_blank" rel="noopener">
+          <span class="ll-name">BBC Bitesize</span>
+          <span class="ll-desc">Year 3 영어 (짧은 영상·퀴즈)</span>
+          <span class="ll-go" aria-hidden="true">↗</span>
+        </a>
+        <a class="lib-link" href="https://www.thenational.academy/pupils/programmes/english-primary-year-3" target="_blank" rel="noopener">
+          <span class="ll-name">Oak National Academy</span>
+          <span class="ll-desc">Year 3 영어 수업</span>
+          <span class="ll-go" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <div class="lib-group">
+        <div class="lib-group-title">🇹🇼 대만 초등(번체·주음부호) 추천</div>
+        <a class="lib-link" href="https://children.moc.gov.tw/index" target="_blank" rel="noopener">
+          <span class="ll-name">文化部 兒童文化館</span>
+          <span class="ll-desc">무료 그림책·오디오</span>
+          <span class="ll-go" aria-hidden="true">↗</span>
+        </a>
+        <a class="lib-link" href="https://www.junyiacademy.org/" target="_blank" rel="noopener">
+          <span class="ll-name">均一教育平台</span>
+          <span class="ll-desc">대만 초등 학습 (수학·국어)</span>
+          <span class="ll-go" aria-hidden="true">↗</span>
+        </a>
+        <a class="lib-link" href="https://www.mdnkids.com/" target="_blank" rel="noopener">
+          <span class="ll-name">國語日報</span>
+          <span class="ll-desc">주음부호 어린이 신문</span>
+          <span class="ll-go" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+    <p class="lib-note">모두 무료 사이트예요. 새 창으로 열리고, 앱에서 나가고 싶지 않으면 그냥 닫으면 돼요.</p>
+  </details>
 </div><!-- /app -->
 
 <!-- ===================== PIN ===================== -->
@@ -3451,6 +3559,7 @@ window.JK_SYNC_CONFIG = {
 })();
 </script>
 <!-- ═══════════ JK-SYNC-END ═══════════ -->
+
 
 
 

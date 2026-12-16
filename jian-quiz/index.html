@@ -2368,6 +2368,188 @@
     }
     .m-talk { grid-area: talk; }
   }
+
+  /* ══════════════════════════════════════════════════════════════════
+     ♟️ 전리품 다이어리 · 성취 그래프 (2026-12-16)
+     — 원장님: "그날 그날 체스판에서 딴 기물들처럼 스티커가 쌓이는 거지 무기처럼"
+     ══════════════════════════════════════════════════════════════════ */
+  .main-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .main-tab[data-view="diary"] {
+    --tb: #8B5CF6; --tb-dark: #6D28D9; --tb-bg: #F3EEFF; --tb-line: #C9B8F5;
+    --tb-ink: #5B21B6; --tb-ring: rgba(139, 92, 246, 0.2); --tb-shadow: rgba(109, 40, 217, 0.45);
+  }
+  @media (prefers-color-scheme: dark) {
+    .main-tab[data-view="diary"] { --tb-bg: #2A1E4F; --tb-line: #5A459E; --tb-ink: #D8C9FF; }
+  }
+  @media (max-width: 480px) {
+    .main-tabs { gap: 6px; }
+    .main-tab { font-size: 12.5px; padding: 6px 2px; border-radius: 15px; }
+    .main-tab .mt-ico { font-size: 20px; }
+    .main-tab .mt-lbl { font-size: 12.5px; letter-spacing: -0.5px; white-space: normal; line-height: 1.12; word-break: keep-all; }
+  }
+
+  .view-diary { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .view-diary[hidden] { display: none !important; }
+  .diary-hero { min-width: 0; }
+  .diary-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .diary-title { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 18px; margin: 0; letter-spacing: -0.3px; line-height: 1.2; word-break: keep-all; }
+  .diary-date { font-size: 13px; font-weight: 800; color: var(--text-muted); margin-top: 2px; }
+  .diary-score { text-align: right; flex-shrink: 0; background: var(--bg-soft); border-radius: 14px; padding: 6px 11px; }
+  .diary-score .ds-lbl { display: block; font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
+  .diary-score .ds-num { font-family: 'Jua', sans-serif; font-size: 18px; white-space: nowrap; }
+  .diary-score .ds-num b { color: var(--primary); font-size: 22px; }
+
+  /* 체스판 트레이 — 6칸(폰은 3×2, 아이패드는 6×1) */
+  .tray-board {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+    padding: 8px; border-radius: 18px;
+    background: repeating-conic-gradient(var(--bg-soft) 0% 25%, transparent 0% 50%) 0 0 / 26px 26px;
+    border: 2px solid var(--border);
+  }
+  .tray-slot {
+    position: relative; min-width: 0; text-align: center;
+    border: 2px dashed var(--border); border-radius: 14px;
+    background: var(--bg-card);
+    padding: 9px 4px 7px;
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+  }
+  .tray-slot .ts-glyph { font-size: 40px; line-height: 1.05; color: var(--text-muted); opacity: .32; }
+  .tray-slot .ts-name { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 15px; color: var(--text); }
+  .tray-slot .ts-theme { font-size: 11px; font-weight: 700; color: var(--ink-soft); line-height: 1.25; word-break: keep-all; }
+  .tray-slot .ts-prog { font-size: 12px; font-weight: 900; color: var(--text-muted); margin-top: 1px; }
+  .tray-slot.earned {
+    border: 2px solid #E2A100;
+    background: linear-gradient(165deg, #FFF8DB 0%, #FFE9A8 55%, #FFD56B 100%);
+    box-shadow: 0 7px 14px -7px rgba(226, 161, 0, 0.7);
+    animation: piecePop .38s ease;
+  }
+  .tray-slot.earned .ts-glyph { color: #7A4A00; opacity: 1; text-shadow: 0 2px 0 rgba(255, 255, 255, .55); }
+  .tray-slot.earned .ts-name { color: #5A3B00; }
+  .tray-slot.earned .ts-theme { color: #7A5518; }
+  .tray-slot.earned .ts-prog { color: #8A5300; }
+  .tray-slot.earned .ts-badge {
+    position: absolute; top: -8px; right: -4px;
+    background: #FF5A79; color: #fff; font-size: 10px; font-weight: 900;
+    border-radius: 999px; padding: 2px 7px; box-shadow: 0 2px 6px rgba(255, 90, 121, .5);
+  }
+  .tray-slot.king-slot.earned {
+    background: linear-gradient(165deg, #F3E8FF 0%, #E9D5FF 60%, #D8B4FE 100%);
+    border-color: #7C3AED; box-shadow: 0 7px 14px -7px rgba(124, 58, 237, .6);
+  }
+  .tray-slot.king-slot.earned .ts-glyph { color: #4C1D95; }
+  .tray-slot.king-slot.earned .ts-name, .tray-slot.king-slot.earned .ts-prog { color: #3B0F7A; }
+  .tray-slot.king-slot.earned .ts-theme { color: #5B21B6; }
+  @media (prefers-color-scheme: dark) {
+    .tray-slot.earned { border-color: #C89420; background: linear-gradient(165deg, #4A3A12 0%, #5A4210 55%, #6B4E0C 100%); box-shadow: 0 7px 14px -7px rgba(0, 0, 0, .7); }
+    .tray-slot.earned .ts-glyph { color: #FFE6A8; text-shadow: none; }
+    .tray-slot.earned .ts-name { color: #FFE9B8; }
+    .tray-slot.earned .ts-theme { color: #E6C77A; }
+    .tray-slot.earned .ts-prog { color: #FFD98A; }
+    .tray-slot.king-slot.earned { border-color: #9A7BF0; background: linear-gradient(165deg, #2E1E5A 0%, #3B2474 60%, #4A2B8F 100%); }
+    .tray-slot.king-slot.earned .ts-glyph { color: #E9D5FF; }
+    .tray-slot.king-slot.earned .ts-name, .tray-slot.king-slot.earned .ts-prog { color: #EDE0FF; }
+    .tray-slot.king-slot.earned .ts-theme { color: #C9B8F5; }
+  }
+  @keyframes piecePop {
+    0% { transform: scale(.55) rotate(-10deg); }
+    65% { transform: scale(1.08) rotate(2deg); }
+    100% { transform: scale(1) rotate(0); }
+  }
+
+  .diary-claim {
+    margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    border: 2px dashed var(--border); border-radius: 16px; padding: 10px 12px; background: var(--bg-soft);
+  }
+  .dc-info { min-width: 0; flex: 1 1 150px; }
+  .dc-title { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 16px; line-height: 1.25; word-break: keep-all; }
+  .dc-sub { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-top: 2px; word-break: keep-all; }
+  .diary-claim-btn {
+    flex: 0 0 auto; border: 2px solid #D99400; color: #fff; font-family: 'Jua', 'Pretendard', sans-serif;
+    background: linear-gradient(160deg, #FFB800 0%, #FF8A00 100%);
+    font-size: 16px; padding: 11px 15px; border-radius: 14px; cursor: pointer;
+    box-shadow: 0 6px 14px -6px rgba(255, 160, 0, .7);
+  }
+  .diary-claim-btn:active { transform: scale(.97); }
+  .diary-claim-btn:disabled {
+    background: var(--bg-card); color: var(--text-muted); border: 2px dashed var(--border);
+    box-shadow: none; cursor: default; opacity: .85;
+  }
+
+  /* 날짜별 다이어리 달력 */
+  .diary-cal-card { min-width: 0; }
+  .cal-nav { display: inline-flex; align-items: center; gap: 6px; font-family: Pretendard, sans-serif; font-weight: 800; font-size: 12.5px; color: var(--text-muted); }
+  .cal-nav-btn { border: 1.5px solid var(--border); background: var(--bg-card); color: var(--text); border-radius: 10px; padding: 3px 8px; font-size: 12px; font-weight: 800; cursor: pointer; line-height: 1.2; }
+  .cal-nav-btn:active { transform: scale(.94); }
+  #diaryMonthLbl { min-width: 82px; text-align: center; white-space: nowrap; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .cal-dow { text-align: center; font-size: 11.5px; font-weight: 800; color: var(--text-muted); padding: 2px 0; }
+  .cal-dow.sun { color: #E05A5A; }
+  .cal-dow.sat { color: #3B82F6; }
+  @media (prefers-color-scheme: dark) { .cal-dow.sun { color: #FF8E8E; } .cal-dow.sat { color: #8AB8FF; } }
+  .cal-cell {
+    min-width: 0; min-height: 56px; border-radius: 10px; border: 1.5px solid var(--border);
+    background: var(--bg-card); padding: 2px 2px 3px; overflow: hidden;
+  }
+  .cal-cell.blank { border: none; background: transparent; }
+  .cal-cell.today { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(255, 90, 121, .2); }
+  .cal-cell.has { background: linear-gradient(160deg, #FFF9E0 0%, #FFF0BE 100%); border-color: #F0C24A; }
+  @media (prefers-color-scheme: dark) { .cal-cell.has { background: linear-gradient(160deg, #3B3014 0%, #463710 100%); border-color: #9A7A1E; } }
+  .cal-day { font-size: 11px; font-weight: 900; color: var(--text-muted); line-height: 1.25; text-align: center; }
+  .cal-cell.today .cal-day { color: var(--primary-dark); }
+  @media (prefers-color-scheme: dark) { .cal-cell.today .cal-day { color: #FF9DB1; } }
+  .cal-pcs { font-size: 11px; line-height: 1.05; text-align: center; color: #A8700A; word-break: break-all; letter-spacing: -1.5px; }
+  @media (prefers-color-scheme: dark) { .cal-pcs { color: #FFD98A; } }
+
+  /* 성취 그래프 */
+  .graph-card { min-width: 0; }
+  .graph-range { display: inline-flex; gap: 4px; }
+  .gr-btn {
+    border: 1.5px solid var(--border); background: var(--bg-card); color: var(--text);
+    border-radius: 999px; padding: 4px 12px; font-family: Pretendard, sans-serif;
+    font-size: 12.5px; font-weight: 800; cursor: pointer;
+  }
+  .gr-btn.active { background: var(--primary); border-color: var(--primary-dark); color: #fff; }
+  .graph-sum { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .gsum { flex: 1 1 86px; min-width: 0; background: var(--bg-soft); border-radius: 13px; padding: 8px 10px; }
+  .gsum .gl { display: block; font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
+  .gsum .gv { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 17px; white-space: nowrap; }
+  .graph-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .graph-row { border: 1.5px solid var(--border); border-radius: 14px; padding: 9px 10px; background: var(--bg-card); min-width: 0; }
+  .graph-row.empty { opacity: .58; }
+  .gr-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .gr-name { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .gr-count { font-size: 11.5px; font-weight: 800; color: var(--text-muted); white-space: nowrap; }
+  .gr-bars { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
+  .gr-bar-line { display: grid; grid-template-columns: 74px minmax(0, 1fr) 66px; align-items: center; gap: 6px; font-size: 12px; }
+  .gr-lbl { font-weight: 800; color: var(--text-muted); white-space: nowrap; }
+  .gr-track { height: 10px; border-radius: 999px; background: var(--bg-soft); overflow: hidden; min-width: 0; }
+  .gr-fill { height: 100%; border-radius: 999px; transition: width .35s ease; }
+  .gr-fill.time { background: linear-gradient(90deg, #FFC933, #FF8A00); }
+  .gr-fill.prog { background: linear-gradient(90deg, #A5B4FC, #6366F1); }
+  .gr-fill.acc { background: linear-gradient(90deg, #6EE7B7, #10B981); }
+  .gr-val { font-weight: 800; font-size: 12px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .diary-link-btn {
+    margin-top: 9px; width: 100%; border: 2px solid #C9B8F5; background: linear-gradient(160deg, #F3EEFF 0%, #E9E1FF 100%);
+    color: #5B21B6; font-family: 'Jua', 'Pretendard', sans-serif; font-size: 14.5px;
+    border-radius: 13px; padding: 10px 8px; cursor: pointer;
+  }
+  .diary-link-btn:active { transform: scale(.98); }
+  @media (prefers-color-scheme: dark) {
+    .diary-link-btn { background: linear-gradient(160deg, #2A1E4F 0%, #34255E 100%); border-color: #5A459E; color: #D8C9FF; }
+  }
+
+  @media (min-width: 820px) {
+    .view-diary {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-areas: "tray tray" "cal graph"; align-items: start; gap: 16px;
+    }
+    .view-diary[hidden] { display: none !important; }
+    .diary-hero { grid-area: tray; }
+    .diary-title { font-size: 22px; }
+    .diary-cal-card { grid-area: cal; }
+    .graph-card { grid-area: graph; }
+    .tray-board { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  }
 </style>
 <!-- JK-PWA : 아이패드 미니 홈 화면에 추가하면 전체화면 앱처럼 -->
 <meta name="robots" content="noindex,nofollow">
@@ -2453,6 +2635,7 @@
     <button class="main-tab active" data-view="battle" type="button" role="tab"><span class="mt-ico">⚔️</span><span class="mt-lbl">퀴즈 배틀</span></button>
     <button class="main-tab" data-view="mission" type="button" role="tab"><span class="mt-ico">🌟</span><span class="mt-lbl">미션 · 나래</span></button>
     <button class="main-tab" data-view="ledger" type="button" role="tab"><span class="mt-ico">🏦</span><span class="mt-lbl">통장 · 상점</span></button>
+    <button class="main-tab" data-view="diary" type="button" role="tab"><span class="mt-ico">♟️</span><span class="mt-lbl">다이어리</span></button>
   </nav>
 
   <div class="view view-battle" id="viewBattle">
@@ -2629,6 +2812,7 @@
         <span id="stickerCount" style="font-size:12px; color:var(--text-muted);">0 / 8</span>
       </h2>
       <div class="sticker-grid" id="stickerGrid"></div>
+      <button class="diary-link-btn" id="openDiaryBtn" type="button">♟️ 오늘의 전리품 다이어리 · 성취 그래프 →</button>
     </section>
   </div>
   </div><!-- /viewBattle -->
@@ -2851,6 +3035,56 @@
         <span class="panel-hint">최근 40건</span>
       </h2>
       <div id="coinLog"></div>
+    </section>
+  </div>
+
+  <!-- ===================== ♟️ 전리품 다이어리 · 성취 그래프 (2026-12-16) ===================== -->
+  <div class="view view-diary" id="viewDiary" hidden>
+    <section class="panel diary-hero" id="diaryTrayCard">
+      <div class="diary-head">
+        <div class="diary-title-wrap">
+          <h2 class="diary-title">♟️ 오늘의 전리품 다이어리</h2>
+          <div class="diary-date" id="diaryDate"></div>
+        </div>
+        <div class="diary-score">
+          <span class="ds-lbl">오늘 딴 기물</span>
+          <span class="ds-num"><b id="diaryCount">0</b> / 6</span>
+        </div>
+      </div>
+      <div class="tray-board" id="diaryTray" aria-live="polite"></div>
+      <div class="diary-claim">
+        <div class="dc-info">
+          <div class="dc-title" id="diaryClaimInfo">아직 딴 기물이 없어요</div>
+          <div class="dc-sub" id="diaryClaimSub">기물 1개 = 50P · 6기물 올클리어 보너스 +500P</div>
+        </div>
+        <button class="diary-claim-btn" id="diaryClaimBtn" type="button" disabled>🪙 포인트로 바꾸기</button>
+      </div>
+    </section>
+
+    <section class="panel diary-cal-card" id="diaryCalCard">
+      <h2 class="panel-title">
+        <span>📅 날짜별 전리품</span>
+        <span class="cal-nav">
+          <button class="cal-nav-btn" id="diaryPrev" type="button" aria-label="이전 달">◀</button>
+          <span id="diaryMonthLbl"></span>
+          <button class="cal-nav-btn" id="diaryNext" type="button" aria-label="다음 달">▶</button>
+        </span>
+      </h2>
+      <div class="cal-grid" id="diaryCal"></div>
+      <p class="tiny-note" style="margin-top:8px;">그날 딴 체스 기물이 날짜 칸에 차곡차곡 쌓여요. ♟ 폰 · ♞ 나이트 · ♝ 비숍 · ♜ 룩 · ♛ 퀸 · ♚ 킹</p>
+    </section>
+
+    <section class="panel graph-card" id="graphCard">
+      <h2 class="panel-title">
+        <span>📊 과목별 성취 그래프</span>
+        <span class="graph-range" id="graphRange">
+          <button class="gr-btn active" type="button" data-range="today">오늘</button>
+          <button class="gr-btn" type="button" data-range="week">최근 7일</button>
+        </span>
+      </h2>
+      <div class="graph-sum" id="graphSum"></div>
+      <div class="graph-grid" id="graphList"></div>
+      <p class="tiny-note graph-note" id="graphNote">📈 진도 = 오늘 목표 5문제 중 푼 문제 비율 · 🎯 성취율 = 정답 ÷ 시도 · ⏱ 사용시간 막대는 그중 가장 오래 한 과목 기준</p>
     </section>
   </div>
 
@@ -3096,13 +3330,17 @@ window.JK_SYNC_CONFIG = {
     jian_quiz_weekly_bonus: 1,
     /* 아빠 PIN 미러(2026-12-15 저녁) — 페이지의 PIN 은 jian_parent_pin_v1 이 정본이고,
        이 키는 기기끼리 같은 PIN 을 쓰도록 서버에 함께 올리는 사본이다. 겹치면 '나중에 쓴 쪽'이 이긴다. */
-    jian_quiz_parent_pin: 1
+    jian_quiz_parent_pin: 1,
+    /* 전리품 다이어리 · 과목별 일일 학습 기록(2026-12-16) — 날짜×과목 시간·시도·정답 + 기물.
+       서버는 이 열쇠를 모르므로(LWW) 기기 쪽에서 날짜별로 합쳐 올린다(mergeDailyLog). */
+    jian_quiz_daily_log: 1
   };
   /* 목록형 — 겹치면 양쪽을 합친다 */
   var UNION = {
     jian_quiz_stickers: 1, jian_quiz_books: 1, jian_quiz_date_coupon: 1,
     jian_quiz_cash_log: 1, jian_quiz_coin_log: 1,
-    jian_quiz_mission_log: 1, jian_quiz_screen_log: 1
+    jian_quiz_mission_log: 1, jian_quiz_screen_log: 1,
+    jian_quiz_daily_log: 1
   };
 
   /* ── 저장소 원문 접근(가로채지 않는 통로) ─────────────────────── */
@@ -3198,7 +3436,54 @@ window.JK_SYNC_CONFIG = {
     return null;
   }
 
+  /* 전리품 다이어리 일일 기록 — 날짜별로 양쪽을 합친다.
+     과목 기록은 항목마다 큰 쪽(초·시도·정답), 기물 정답 수·바꾼 수(claimed)·보너스(bonus)도 큰 쪽.
+     (같은 날 두 기기에서 놀아도 서로 덮지 않고 남는다 · 서버는 이 열쇠를 LWW 로만 다룬다) */
+  function mergeDailyLog(local, server) {
+    var a = jparse(local), b = jparse(server);
+    if (!a || typeof a !== 'object' || Array.isArray(a)) return server;
+    if (!b || typeof b !== 'object' || Array.isArray(b)) return local;
+    var out = {};
+    var days = {};
+    Object.keys(a).concat(Object.keys(b)).forEach(function (d) { days[d] = 1; });
+    Object.keys(days).sort().slice(-60).forEach(function (d) {
+      var x = a[d] && typeof a[d] === 'object' ? a[d] : null;
+      var y = b[d] && typeof b[d] === 'object' ? b[d] : null;
+      if (!x || !y) { out[d] = x || y; return; }
+      var rec = {
+        s: {},
+        p: {},
+        claimed: Math.max(Number(x.claimed) || 0, Number(y.claimed) || 0),
+        bonus: Math.max(Number(x.bonus) || 0, Number(y.bonus) || 0) ? 1 : 0
+      };
+      var sx = x.s && typeof x.s === 'object' ? x.s : {};
+      var sy = y.s && typeof y.s === 'object' ? y.s : {};
+      var subs = {};
+      Object.keys(sx).concat(Object.keys(sy)).forEach(function (k) { subs[k] = 1; });
+      Object.keys(subs).forEach(function (k) {
+        var u = sx[k] || {}, v = sy[k] || {};
+        var att = Math.max(Number(u.att) || 0, Number(v.att) || 0);
+        var sol = Math.min(att, Math.max(Number(u.sol) || 0, Number(v.sol) || 0));
+        rec.s[k] = {
+          sec: Math.round(Math.max(Number(u.sec) || 0, Number(v.sec) || 0) * 10) / 10,
+          att: att,
+          sol: sol
+        };
+      });
+      var px = x.p && typeof x.p === 'object' ? x.p : {};
+      var py = y.p && typeof y.p === 'object' ? y.p : {};
+      var pcs = {};
+      Object.keys(px).concat(Object.keys(py)).forEach(function (k) { pcs[k] = 1; });
+      Object.keys(pcs).forEach(function (k) {
+        rec.p[k] = Math.max(Number(px[k]) || 0, Number(py[k]) || 0);
+      });
+      out[d] = rec;
+    });
+    return JSON.stringify(out);
+  }
+
   function mergeLocal(k, local, server) {
+    if (k === 'jian_quiz_daily_log') return mergeDailyLog(local, server);
     if (!UNION[k]) return local;
     var a = jparse(server), b = jparse(local);
     if (a === null && b === null) return local;
@@ -3318,6 +3603,17 @@ window.JK_SYNC_CONFIG = {
     (d.state || []).forEach(function (r) {
       if (!SYNCED[r.k]) return;
       if (!meta[r.k] || meta[r.k].ts <= r.ts) meta[r.k] = { ts: r.ts, dev: 'server' };
+      if (r.k === 'jian_quiz_daily_log') {
+        /* 서버가 돌려준 값이 다른 기기 것이어도 이 기기 기록과 합친다(덮어쓰지 않음) */
+        var curD = rawGet(r.k);
+        var mjD = curD !== null ? mergeDailyLog(curD, r.v) : r.v;
+        if (curD !== mjD) { rawSet(r.k, mjD); changed = true; }
+        if (curD !== null && mjD !== r.v && !pending[r.k]) {
+          pending[r.k] = { v: mjD, ts: Math.max(Number(r.ts) || 0, Date.now()) + 1 };
+          schedulePush();
+        }
+        return;
+      }
       var cur = rawGet(r.k);
       var mbw = cur !== null ? mergeBonus(r.k, cur, r.v) : null;
       var want = mbw === null ? r.v : mbw;
@@ -3325,6 +3621,18 @@ window.JK_SYNC_CONFIG = {
     });
     (d.rejected || []).forEach(function (r) {
       if (!SYNCED[r.k]) return;
+      if (r.k === 'jian_quiz_daily_log') {
+        var curR = rawGet(r.k);
+        var mjR = curR !== null ? mergeDailyLog(curR, r.v) : r.v;
+        rawSet(r.k, mjR);
+        meta[r.k] = { ts: Number(r.ts) || 0, dev: 'server' };
+        if (curR !== null && mjR !== r.v) {
+          pending[r.k] = { v: mjR, ts: Math.max(Number(r.ts) || 0, Date.now()) + 1 };
+          schedulePush();
+        }
+        changed = true;
+        return;
+      }
       rawSet(r.k, r.v);
       meta[r.k] = { ts: r.ts, dev: 'server' };
       changed = true;
@@ -3369,6 +3677,14 @@ window.JK_SYNC_CONFIG = {
           if (mbs !== local) { rawSet(k, mbs); changed = true; }
           meta[k] = { ts: sts, dev: 'server' };
           if (mbs !== r.v && !pending[k]) { pending[k] = { v: mbs, ts: sts + 1 }; schedulePush(); }
+          return;
+        }
+        if (k === 'jian_quiz_daily_log') {
+          /* 서버가 더 새로워도 이 기기의 그날 기록을 합쳐서 둔다 */
+          var mj = mergeDailyLog(local, r.v);
+          if (mj !== local) { rawSet(k, mj); changed = true; }
+          meta[k] = { ts: sts, dev: 'server' };
+          if (mj !== r.v && !pending[k]) { pending[k] = { v: mj, ts: sts + 1 }; schedulePush(); }
           return;
         }
         rawSet(k, r.v);
@@ -3566,6 +3882,9 @@ window.JK_SYNC_CONFIG = {
 })();
 </script>
 <!-- ═══════════ JK-SYNC-END ═══════════ -->
+
+
+
 
 
 
@@ -4831,7 +5150,9 @@ window.JK_SYNC_CONFIG = {
     freeTimer: 'jian_quiz_free_timer',
     /* --- 4단계: 주 2만 원 구조 — 퀴즈·집중 장부(2026-12-16: 하루 상한 → 주간 10만P 상한) --- */
     daily: 'jian_quiz_daily_bonus',
-    weekly: 'jian_quiz_weekly_bonus'
+    weekly: 'jian_quiz_weekly_bonus',
+    /* --- 5단계: ♟️ 전리품 다이어리 · 과목별 일일 학습 기록 (2026-12-16) --- */
+    dailyLog: 'jian_quiz_daily_log'
   };
 
   function readJson(key, def) {
@@ -4907,6 +5228,8 @@ window.JK_SYNC_CONFIG = {
     rivalMaxHp: 100,
     heroHp: 100,
     combo: 0,
+    tab: 'battle',
+    qShownAt: 0,
     phase: 'ready',
     answered: false,
     selected: null,
@@ -5475,6 +5798,7 @@ window.JK_SYNC_CONFIG = {
     setThinkBubble('idle');
 
     const ok = state.selected === state.currentQ.answer;
+    logStudy(state.subj, { sec: takeQElapsed(), att: 1, sol: ok ? 1 : 0, tag: state.currentQ.tag });
     revealAnswer();
     const fb = document.getElementById('feedbackBar');
     const fbTxt = document.getElementById('feedbackText');
@@ -5523,6 +5847,7 @@ window.JK_SYNC_CONFIG = {
       state.answered = true;
       state.attempts++;
       localStorage.setItem(LS.attempts, String(state.attempts));
+      logStudy(state.subj, { sec: takeQElapsed(), att: 1, sol: 0, tag: state.currentQ.tag });
       state.combo = 0;
       revealAnswer();
       rivalStrike();
@@ -5578,6 +5903,7 @@ window.JK_SYNC_CONFIG = {
     localStorage.setItem(LS.attempts, String(state.attempts));
 
     const ok = state.selected === state.currentQ.answer;
+    logStudy(state.subj, { sec: takeQElapsed(), att: 1, sol: ok ? 1 : 0, tag: state.currentQ.tag });
     revealAnswer();
     const fb = document.getElementById('feedbackBar');
     const fbTxt = document.getElementById('feedbackText');
@@ -5618,6 +5944,7 @@ window.JK_SYNC_CONFIG = {
     state.answered = true;
     state.attempts++;
     localStorage.setItem(LS.attempts, String(state.attempts));
+    logStudy(state.subj, { sec: takeQElapsed(), att: 1, sol: 0, tag: state.currentQ.tag });
     state.combo = 0;
     revealAnswer();
     pulse(document.getElementById('heroFrame'), 'hurt');
@@ -5842,6 +6169,7 @@ window.JK_SYNC_CONFIG = {
       state.answered = true;
       state.phase = 'resolved';
       state.solved++;
+      logStudy(state.subj, { sec: takeQElapsed(), att: 1, sol: 1, tag: q.tag });
       rewardAnswer();
       revealAnswer();
       const prize = focusSettleWin(tryNo);
@@ -5876,6 +6204,7 @@ window.JK_SYNC_CONFIG = {
       el.setAttribute('aria-pressed', 'false');
     }
     const lost = focusChargeMiss();
+    logStudy(state.subj, { sec: 0, att: 1, sol: 0, tag: q.tag });
     state.selected = null;
     state.selectedEl = null;
     state.focusTry = tryNo + 1;
@@ -6059,6 +6388,7 @@ window.JK_SYNC_CONFIG = {
       chip.textContent = '🆓 연습'; 
     }
     renderItems();
+    state.qShownAt = Date.now();   /* ♟️ 문제를 보기 시작한 시각 — 학습 시간 재기 */
   }
 
   // 문제 열기 = 배팅 코인 차감 후 라이벌 타이머 시작 (🎧 집중 모드는 결산을 끝에 한다)
@@ -6396,6 +6726,402 @@ window.JK_SYNC_CONFIG = {
     paintWallet();
     bumpHud('hudEffort');
     return true;
+  }
+
+  /* ===================================================================
+     ♟️ 전리품 다이어리 · 과목별 성취 그래프 (2026-12-16)
+     — 원장님: "매일 매일 채워가는 스티커 다이어리 · 성취그래프 · 각각의 과목당 사용시간과 진도와 성취율"
+              "그날 그날 체스판에서 딴 기물들처럼 스티커가 쌓이는 거지 무기처럼"
+     — 하루 × 과목 기록(jian_quiz_daily_log): sec(초) · att(시도) · sol(정답) · p(기물 가문 정답 수)
+     — 그날 기준을 채운 과목만큼 체스 기물 6종(폰→킹)이 전리품 트레이·달력에 쌓이고,
+       원클릭으로 노력 포인트(기물 1개 = 50P · 6기물 올클리어 +500P)로 바뀐다.
+     =================================================================== */
+  const DAILY_GOAL_Q = 5;         /* 과목별 하루 목표 문제 수(진도 기준) */
+  const DAILY_KEEP_DAYS = 60;     /* 최근 60일 기록만 보관 */
+  const PIECE_PTS = 50;           /* 기물 1개 → 50P */
+  const PIECE_FULL_BONUS = 500;   /* 6기물 올클리어 보너스 */
+
+  const SUBJ_META = {
+    mix:      { icon: '🌟', name: '종합 모험' },
+    cn:       { icon: '📚', name: '국어' },
+    gogo:     { icon: '🔤', name: 'Go Magic 영어' },
+    mth:      { icon: '🧮', name: '수학' },
+    math:     { icon: '🔢', name: '구구단·암산' },
+    eng:      { icon: '🔤', name: '기초 영단어' },
+    chi:      { icon: '🀄', name: '중국어·주음' },
+    'lis-en': { icon: '🎧', name: '영어 듣기' },
+    'lis-zh': { icon: '🎧', name: '중국어 듣기' },
+    story:    { icon: '📖', name: '영어 동화' }
+  };
+  const SUBJ_ORDER = ['mix', 'cn', 'gogo', 'mth', 'math', 'eng', 'chi', 'lis-en', 'lis-zh', 'story'];
+  const SUBJ_FAMILY = {
+    math: 'knight', mth: 'rook', cn: 'rook',
+    gogo: 'bishop', eng: 'bishop', chi: 'bishop',
+    'lis-en': 'queen', 'lis-zh': 'queen', story: 'queen'
+  };
+  /* 기물 6종 — 폰(첫 걸음) → 나이트(구구단·암산) → 비숍(영어·중국어) → 룩(국어·수학) → 퀸(듣기·동화) → 킹(올클리어) */
+  const PIECES = [
+    { id: 'pawn',   glyph: '♟', name: '폰',     theme: '첫 걸음',     need: 1, hint: '아무 문제나 1개 맞히기' },
+    { id: 'knight', glyph: '♞', name: '나이트', theme: '구구단·암산', need: 3, hint: '구구단·암산 정답 3개' },
+    { id: 'bishop', glyph: '♝', name: '비숍',   theme: '영어·중국어', need: 3, hint: '영어·중국어 정답 3개' },
+    { id: 'rook',   glyph: '♜', name: '룩',     theme: '국어·수학',   need: 3, hint: '국어·수학 정답 3개' },
+    { id: 'queen',  glyph: '♛', name: '퀸',     theme: '듣기·동화',   need: 2, hint: '듣기·동화 정답 2개' },
+    { id: 'king',   glyph: '♚', name: '킹',     theme: '오늘 올클리어', need: 5, hint: '폰~퀸 5기물 모으기' }
+  ];
+
+  function readDailyLog() {
+    const o = readJson(LS.dailyLog, {});
+    return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+  }
+  function writeDailyLog(o) {
+    const keys = Object.keys(o).sort();
+    while (keys.length > DAILY_KEEP_DAYS) delete o[keys.shift()];
+    writeJson(LS.dailyLog, o);
+  }
+  function dayRecord(o, dk, create) {
+    let r = o[dk];
+    if (!r || typeof r !== 'object' || Array.isArray(r)) {
+      if (!create) return null;
+      r = o[dk] = {};
+    }
+    if (!r.s || typeof r.s !== 'object' || Array.isArray(r.s)) r.s = {};
+    if (!r.p || typeof r.p !== 'object' || Array.isArray(r.p)) r.p = {};
+    r.claimed = Math.max(0, Math.round(Number(r.claimed) || 0));
+    r.bonus = Number(r.bonus) ? 1 : 0;
+    return r;
+  }
+  /* 이 문제가 어느 기물 가문으로 가는지 — 종합 모험은 문제 종류(tag)를 보고 고른다 */
+  function pieceFamily(subj, tag) {
+    if (SUBJ_FAMILY[subj]) return SUBJ_FAMILY[subj];
+    if (subj !== 'mix') return '';
+    tag = String(tag || '');
+    if (/구구단|암산/.test(tag)) return 'knight';
+    if (/국어|수학/.test(tag)) return 'rook';
+    if (/Go Magic|영단어|중국어|주음/.test(tag)) return 'bishop';
+    return '';
+  }
+  function totalSolved(rec) {
+    if (!rec || !rec.s) return 0;
+    let n = 0;
+    Object.keys(rec.s).forEach(function(k) { n += Math.max(0, Number(rec.s[k] && rec.s[k].sol) || 0); });
+    return n;
+  }
+  /* 그날 딴 기물 목록 (PIECES 순서) */
+  function earnedPieces(rec) {
+    if (!rec) return [];
+    const p = rec.p || {};
+    const out = [];
+    const has = {};
+    PIECES.forEach(function(pc) {
+      if (pc.id === 'pawn') {
+        if (totalSolved(rec) >= pc.need) { out.push(pc.id); has[pc.id] = 1; }
+      } else if (pc.id === 'king') {
+        if (['pawn', 'knight', 'bishop', 'rook', 'queen'].every(function(id) { return has[id]; })) {
+          out.push(pc.id); has[pc.id] = 1;
+        }
+      } else if ((Number(p[pc.id]) || 0) >= pc.need) {
+        out.push(pc.id); has[pc.id] = 1;
+      }
+    });
+    return out;
+  }
+  function pieceProgress(rec) {
+    const p = (rec && rec.p) || {};
+    const got = earnedPieces(rec);
+    const out = {};
+    PIECES.forEach(function(pc) {
+      if (pc.id === 'pawn') out[pc.id] = Math.min(pc.need, totalSolved(rec));
+      else if (pc.id === 'king') out[pc.id] = ['pawn', 'knight', 'bishop', 'rook', 'queen'].filter(function(id) { return got.indexOf(id) >= 0; }).length;
+      else out[pc.id] = Math.min(pc.need, Number(p[pc.id]) || 0);
+    });
+    return out;
+  }
+  /* 문제가 열린 뒤 흐른 시간(초) — 비정상 유휴 방지를 위해 1문항 최대 180초 */
+  function takeQElapsed() {
+    const t0 = state.qShownAt || 0;
+    state.qShownAt = 0;
+    if (!t0) return 0;
+    return Math.max(0, Math.min(180, (Date.now() - t0) / 1000));
+  }
+  /* 학습 기록 한 줄 — 과목별 시간·시도·정답 + 기물 가문 정답 수 */
+  function logStudy(subj, opt) {
+    try {
+      opt = opt || {};
+      const dk = todayKey();
+      const o = readDailyLog();
+      const rec = dayRecord(o, dk, true);
+      const before = earnedPieces(rec);
+      const s = rec.s[subj] || (rec.s[subj] = { sec: 0, att: 0, sol: 0 });
+      const addSec = Math.max(0, Math.min(180, Number(opt.sec) || 0));
+      s.sec = Math.round((Math.max(0, Number(s.sec) || 0) + addSec) * 10) / 10;
+      s.att = Math.max(0, Math.round(Number(s.att) || 0)) + (opt.att ? 1 : 0);
+      s.sol = Math.max(0, Math.round(Number(s.sol) || 0)) + (opt.sol ? 1 : 0);
+      if (opt.sol) {
+        const fam = pieceFamily(subj, opt.tag);
+        if (fam) rec.p[fam] = (Math.max(0, Number(rec.p[fam]) || 0)) + 1;
+      }
+      writeDailyLog(o);
+      const after = earnedPieces(rec);
+      const fresh = after.filter(function(id) { return before.indexOf(id) < 0; });
+      if (fresh.length) {
+        const pc = PIECES.filter(function(x) { return x.id === fresh[fresh.length - 1]; })[0];
+        if (pc) showToast(pc.glyph + ' ' + pc.name + ' 전리품 획득! 오늘 ' + after.length + '번째 기물 — 다이어리에 붙었어요');
+        if (state.tab === 'diary') { renderDiary(); renderGraphs(); }
+      }
+      return rec;
+    } catch (e) { return null; }
+  }
+  /* 오늘 전리품 → 포인트 전환 정보 (claimed = 이미 바꾼 기물 수) */
+  function diaryClaimInfo() {
+    const rec = dayRecord(readDailyLog(), todayKey(), false);
+    const earned = earnedPieces(rec);
+    const claimed = rec ? Math.max(0, Math.min(earned.length, rec.claimed || 0)) : 0;
+    const fresh = Math.max(0, earned.length - claimed);
+    const full = earned.length >= PIECES.length && !!(rec && !rec.bonus);
+    const pts = fresh * PIECE_PTS + (full ? PIECE_FULL_BONUS : 0);
+    return { earned: earned, count: earned.length, claimed: claimed, fresh: fresh, pts: pts, full: full, rec: rec };
+  }
+  function claimDiary() {
+    const info = diaryClaimInfo();
+    if (info.fresh <= 0) { renderDiary(); return 0; }
+    const o = readDailyLog();
+    const rec = dayRecord(o, todayKey(), true);
+    const earned = earnedPieces(rec);
+    const claimed = Math.max(0, Math.min(earned.length, rec.claimed || 0));
+    const fresh = Math.max(0, earned.length - claimed);
+    if (fresh <= 0) { renderDiary(); return 0; }
+    const fullBonus = (earned.length >= PIECES.length && !rec.bonus) ? PIECE_FULL_BONUS : 0;
+    const pts = fresh * PIECE_PTS + fullBonus;
+    const give = addBonus(pts, '♟️ 오늘의 전리품 기물 ' + fresh + '개' + (fullBonus ? ' + 올클리어 보너스' : ''));
+    rec.claimed = earned.length;                 /* 중복 수령 방지 */
+    if (fullBonus) rec.bonus = 1;
+    writeDailyLog(o);
+    if (give < pts) {
+      showToast('이번 주 보상 100,000P를 다 채워 ' + fmtP(give) + 'P만 들어왔어요 (전리품은 기록됐어요)');
+    } else if (fullBonus) {
+      showToast('♚ 올클리어! 전리품 ' + fresh + '기물 → +' + fmtP(pts) + 'P 들어왔어요');
+    } else {
+      showToast('♟️ 전리품 ' + fresh + '기물 → +' + fmtP(pts) + 'P 들어왔어요');
+    }
+    renderDiary(); renderGraphs(); paintWallet();
+    return give;
+  }
+
+  const DIARY_DOW = ['일', '월', '화', '수', '목', '금', '토'];
+  let diaryMonth = null;      /* { y, m } — 달력에 보여 줄 달 */
+  let graphRange = 'today';   /* 'today' | 'week' */
+
+  function fmtStudySec(sec) {
+    const s = Math.max(0, Math.round(Number(sec) || 0));
+    if (s < 60) return s + '초';
+    const m = Math.floor(s / 60), r = s % 60;
+    return r > 0 ? m + '분 ' + r + '초' : m + '분';
+  }
+  function diaryDateLabel() {
+    const d = new Date();
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + DIARY_DOW[d.getDay()] + '요일';
+  }
+  function renderDiary() {
+    const tray = document.getElementById('diaryTray');
+    if (!tray) return;
+    const o = readDailyLog();
+    const rec = dayRecord(o, todayKey(), false);
+    const earned = earnedPieces(rec);
+    const prog = pieceProgress(rec);
+    const info = diaryClaimInfo();
+
+    const dt = document.getElementById('diaryDate');
+    if (dt) dt.textContent = diaryDateLabel();
+    const cnt = document.getElementById('diaryCount');
+    if (cnt) cnt.textContent = String(earned.length);
+
+    tray.innerHTML = '';
+    PIECES.forEach(function(pc) {
+      const got = earned.indexOf(pc.id) >= 0;
+      const div = document.createElement('div');
+      div.className = 'tray-slot' + (got ? ' earned' : '') + (pc.id === 'king' ? ' king-slot' : '');
+      div.dataset.piece = pc.id;
+      div.innerHTML =
+        (got ? '<span class="ts-badge">획득!</span>' : '') +
+        '<span class="ts-glyph" aria-hidden="true">' + pc.glyph + '</span>' +
+        '<span class="ts-name">' + pc.name + '</span>' +
+        '<span class="ts-theme">' + pc.theme + '</span>' +
+        '<span class="ts-prog">' + (got ? '✔ 전리품' : prog[pc.id] + ' / ' + pc.need) + '</span>';
+      tray.appendChild(div);
+    });
+
+    const ci = document.getElementById('diaryClaimInfo');
+    const cs = document.getElementById('diaryClaimSub');
+    const btn = document.getElementById('diaryClaimBtn');
+    if (ci && cs && btn) {
+      const totalEarnedPts = info.claimed * PIECE_PTS + ((rec && rec.bonus) ? PIECE_FULL_BONUS : 0);
+      if (info.fresh > 0) {
+        ci.textContent = '바꿀 전리품 ' + info.fresh + '기물 → +' + fmtP(info.pts) + 'P';
+        cs.textContent = '기물 1개 = ' + PIECE_PTS + 'P · 6기물 올클리어 보너스 +' + fmtP(PIECE_FULL_BONUS) + 'P' + (info.full ? ' (지금 모두 모았어요!)' : '');
+        btn.disabled = false;
+        btn.textContent = '🪙 +' + fmtP(info.pts) + 'P로 바꾸기';
+      } else if (info.count > 0) {
+        ci.textContent = '✅ 오늘 전리품 ' + info.count + '기물을 모두 포인트로 바꿨어요';
+        cs.textContent = '오늘 바꾼 포인트 +' + fmtP(totalEarnedPts) + 'P · 기물 1개 = ' + PIECE_PTS + 'P · 6기물 올클리어 +' + fmtP(PIECE_FULL_BONUS) + 'P';
+        btn.disabled = true;
+        btn.textContent = '🪙 포인트로 바꾸기';
+      } else {
+        ci.textContent = '아직 딴 기물이 없어요';
+        cs.textContent = '문제를 맞히면 체스 기물이 하나씩 붙어요 · 기물 1개 = ' + PIECE_PTS + 'P · 6기물 올클리어 +' + fmtP(PIECE_FULL_BONUS) + 'P';
+        btn.disabled = true;
+        btn.textContent = '🪙 포인트로 바꾸기';
+      }
+    }
+    renderDiaryCalendar();
+  }
+  function renderDiaryCalendar() {
+    const grid = document.getElementById('diaryCal');
+    if (!grid) return;
+    const now = new Date();
+    if (!diaryMonth) diaryMonth = { y: now.getFullYear(), m: now.getMonth() };
+    const y = diaryMonth.y, m = diaryMonth.m;
+    const lbl = document.getElementById('diaryMonthLbl');
+    if (lbl) lbl.textContent = y + '년 ' + (m + 1) + '월';
+    const o = readDailyLog();
+    const firstDow = new Date(y, m, 1).getDay();
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    const todayDk = todayKey();
+    grid.innerHTML = '';
+    DIARY_DOW.forEach(function(dw, i) {
+      const c = document.createElement('div');
+      c.className = 'cal-dow' + (i === 0 ? ' sun' : (i === 6 ? ' sat' : ''));
+      c.textContent = dw;
+      grid.appendChild(c);
+    });
+    for (let i = 0; i < firstDow; i++) {
+      const b = document.createElement('div');
+      b.className = 'cal-cell blank';
+      grid.appendChild(b);
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dk = y + '-' + pad2(m + 1) + '-' + pad2(d);
+      const rec = dayRecord(o, dk, false);
+      const got = earnedPieces(rec);
+      const cell = document.createElement('div');
+      cell.className = 'cal-cell' + (got.length ? ' has' : '') + (dk === todayDk ? ' today' : '');
+      cell.dataset.date = dk;
+      const dn = document.createElement('div');
+      dn.className = 'cal-day';
+      dn.textContent = String(d);
+      cell.appendChild(dn);
+      if (got.length) {
+        const pcs = document.createElement('div');
+        pcs.className = 'cal-pcs';
+        pcs.textContent = got.map(function(id) {
+          const pc = PIECES.filter(function(x) { return x.id === id; })[0];
+          return pc ? pc.glyph : '';
+        }).join('');
+        pcs.title = got.length + '기물';
+        cell.appendChild(pcs);
+      }
+      grid.appendChild(cell);
+    }
+  }
+  /* 최근 n일 날짜 열쇠 (오늘 포함, 최신이 앞) */
+  function lastNDates(n) {
+    const out = [];
+    const d = new Date();
+    for (let i = 0; i < n; i++) {
+      out.push(d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()));
+      d.setDate(d.getDate() - 1);
+    }
+    return out;
+  }
+  function graphData(range) {
+    const o = readDailyLog();
+    const days = range === 'week' ? lastNDates(7) : [todayKey()];
+    const goalQ = DAILY_GOAL_Q * days.length;
+    const rows = SUBJ_ORDER.map(function(subj) {
+      let sec = 0, att = 0, sol = 0;
+      days.forEach(function(dk) {
+        const rec = dayRecord(o, dk, false);
+        const s = rec && rec.s && rec.s[subj];
+        if (!s) return;
+        sec += Math.max(0, Number(s.sec) || 0);
+        att += Math.max(0, Number(s.att) || 0);
+        sol += Math.max(0, Number(s.sol) || 0);
+      });
+      sol = Math.min(sol, att);
+      const prog = Math.min(100, Math.round(att / goalQ * 100));
+      const acc = att > 0 ? Math.round(sol / att * 100) : null;
+      return { subj: subj, sec: sec, att: att, sol: sol, prog: prog, acc: acc };
+    });
+    return { days: days.length, goalQ: goalQ, rows: rows };
+  }
+  function renderGraphs() {
+    const list = document.getElementById('graphList');
+    if (!list) return;
+    const data = graphData(graphRange);
+    const rows = data.rows;
+    let totSec = 0, totAtt = 0, totSol = 0, maxSec = 0;
+    rows.forEach(function(r) {
+      totSec += r.sec; totAtt += r.att; totSol += r.sol;
+      if (r.sec > maxSec) maxSec = r.sec;
+    });
+    const sum = document.getElementById('graphSum');
+    if (sum) {
+      const accAll = totAtt > 0 ? Math.round(totSol / totAtt * 100) + '%' : '—';
+      const todayRec = dayRecord(readDailyLog(), todayKey(), false);
+      sum.innerHTML =
+        '<div class="gsum"><span class="gl">' + (graphRange === 'week' ? '최근 7일 학습' : '오늘 학습') + '</span><span class="gv">' + (totSec > 0 ? fmtStudySec(totSec) : '0초') + '</span></div>' +
+        '<div class="gsum"><span class="gl">푼 문제 · 정답</span><span class="gv">' + totAtt + ' · ' + totSol + '</span></div>' +
+        '<div class="gsum"><span class="gl">전체 성취율</span><span class="gv">' + accAll + '</span></div>' +
+        '<div class="gsum"><span class="gl">오늘 전리품</span><span class="gv">' + earnedPieces(todayRec).length + ' / 6 기물</span></div>';
+    }
+    const note = document.getElementById('graphNote');
+    if (note) {
+      note.textContent = '📈 진도 = ' + (graphRange === 'week' ? '7일 목표 ' + data.goalQ + '문제' : '오늘 목표 ' + data.goalQ + '문제') + ' 중 푼 문제 비율 · 🎯 성취율 = 정답 ÷ 시도 · ⏱ 사용시간 막대는 그중 가장 오래 한 과목 기준';
+    }
+    list.innerHTML = '';
+    rows.forEach(function(r) {
+      const meta = SUBJ_META[r.subj];
+      const timePct = maxSec > 0 ? Math.round(r.sec / maxSec * 100) : 0;
+      const accPct = r.acc === null ? 0 : r.acc;
+      const div = document.createElement('div');
+      div.className = 'graph-row' + (r.att === 0 && r.sec === 0 ? ' empty' : '');
+      div.dataset.subj = r.subj;
+      div.innerHTML =
+        '<div class="gr-head"><span class="gr-name">' + meta.icon + ' ' + meta.name + '</span>' +
+        '<span class="gr-count">' + (r.att > 0 ? r.sol + ' / ' + r.att + ' 문제' : '기록 없음') + '</span></div>' +
+        '<div class="gr-bars">' +
+          '<div class="gr-bar-line"><span class="gr-lbl">⏱ 사용시간</span><div class="gr-track"><div class="gr-fill time" style="width:' + timePct + '%"></div></div><span class="gr-val">' + fmtStudySec(r.sec) + '</span></div>' +
+          '<div class="gr-bar-line"><span class="gr-lbl">📈 진도</span><div class="gr-track"><div class="gr-fill prog" style="width:' + r.prog + '%"></div></div><span class="gr-val">' + r.prog + '%</span></div>' +
+          '<div class="gr-bar-line"><span class="gr-lbl">🎯 성취율</span><div class="gr-track"><div class="gr-fill acc" style="width:' + accPct + '%"></div></div><span class="gr-val">' + (r.acc === null ? '—' : r.acc + '%') + '</span></div>' +
+        '</div>';
+      list.appendChild(div);
+    });
+  }
+  function bindDiary() {
+    const link = document.getElementById('openDiaryBtn');
+    if (link) link.onclick = function() { showView('diary'); };
+    const btn = document.getElementById('diaryClaimBtn');
+    if (btn) btn.onclick = function() { claimDiary(); };
+    const prev = document.getElementById('diaryPrev');
+    const next = document.getElementById('diaryNext');
+    if (prev) prev.onclick = function() {
+      const now = new Date();
+      if (!diaryMonth) diaryMonth = { y: now.getFullYear(), m: now.getMonth() };
+      diaryMonth.m--; if (diaryMonth.m < 0) { diaryMonth.m = 11; diaryMonth.y--; }
+      renderDiaryCalendar();
+    };
+    if (next) next.onclick = function() {
+      const now = new Date();
+      if (!diaryMonth) diaryMonth = { y: now.getFullYear(), m: now.getMonth() };
+      diaryMonth.m++; if (diaryMonth.m > 11) { diaryMonth.m = 0; diaryMonth.y++; }
+      renderDiaryCalendar();
+    };
+    document.querySelectorAll('#graphRange .gr-btn').forEach(function(b) {
+      b.onclick = function() {
+        graphRange = b.dataset.range === 'week' ? 'week' : 'today';
+        document.querySelectorAll('#graphRange .gr-btn').forEach(function(x) { x.classList.toggle('active', x === b); });
+        renderGraphs();
+      };
+    });
   }
 
   // ---------- 배팅 정산 ----------
@@ -8186,11 +8912,12 @@ window.JK_SYNC_CONFIG = {
   }
 
   function showView(name) {
-    if (name !== 'battle' && name !== 'mission' && name !== 'ledger') name = 'battle';
+    if (name !== 'battle' && name !== 'mission' && name !== 'ledger' && name !== 'diary') name = 'battle';
     state.tab = name;
     document.getElementById('viewBattle').hidden = name !== 'battle';
     document.getElementById('viewMission').hidden = name !== 'mission';
     document.getElementById('viewLedger').hidden = name !== 'ledger';
+    document.getElementById('viewDiary').hidden = name !== 'diary';
     document.querySelectorAll('#mainTabs .main-tab').forEach(function(b) {
       b.classList.toggle('active', b.dataset.view === name);
     });
@@ -8203,6 +8930,7 @@ window.JK_SYNC_CONFIG = {
     }
     if (name === 'mission') { renderBookShelf(); renderMissions(); renderTalkCards(); renderPlayCards(); renderGallery(); }
     if (name === 'ledger') { paintWallet(); renderCashLog(); renderChessStat(); }
+    if (name === 'diary') { diaryMonth = null; renderDiary(); renderGraphs(); }
     window.scrollTo(0, 0);
   }
 
@@ -8713,6 +9441,7 @@ window.JK_SYNC_CONFIG = {
     };
     document.getElementById('quitDan').onclick = function() { chQuit('w'); };
     document.getElementById('quitDad').onclick = function() { chQuit('b'); };
+    bindDiary();
     bindTimers();
   }
 
@@ -8810,6 +9539,7 @@ window.JK_SYNC_CONFIG = {
       renderStats(); paintWallet(); renderMissions(); renderTalkCards(); renderPlayCards(); renderBookShelf(); renderGallery();
       renderItems(); renderCashLog(); renderCoinLog(); renderChessStat();
       renderDateCoupons(); renderWish(); paintDailyBar(); renderScreenMeter();
+      renderDiary(); renderGraphs();
     } catch (err) {}
   };
 

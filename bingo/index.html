@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7eeda">
-<!-- audio-pack v2 (new Audio + 녹음 음성 팩) -->
+<!-- audio-pack v3 (낱개 mp3 + 단어 스프라이트 · 재생 중 재탐색 없음) -->
 <title>빙고판</title>
 <style>
   :root{
@@ -944,23 +944,25 @@
       }
     }catch(e){ sfxPool = { pop: [], ding: [], win: [] }; }
   }
-  var spriteWarm = false;
-  function warmVoiceSprites(){       // 첫 터치에서 음성 스프라이트를 미리 받아 두어 탐색이 바로 되게 한다
-    if(spriteWarm) return;
-    spriteWarm = true;
+  var voiceWarm = false;
+  function warmVoice(){             // 첫 터치에서 음성 파일을 미리 받아 두어 첫 재생이 늦지 않게 한다
+    if(voiceWarm) return;
+    voiceWarm = true;
     try{
-      var keys = ["n", "say"], i = 0;
-      for(var k in VOICE_SPRITE){ if(keys.indexOf(k) < 0) keys.push(k); }
+      var keys = [], k;
+      for(k in VOICE_FILE){ keys.push(VOICE_FILE[k]); }
+      for(k in VOICE_SPRITE){ keys.push(VOICE_SPRITE[k]); }
+      var i = 0;
       (function loadNext(){
         if(i >= keys.length) return;
-        var key = keys[i++];
-        try{ voiceEl(key); }catch(e){}
-        setTimeout(loadNext, 350);   // 한꺼번에 받지 않고 차례로
+        var src = keys[i++];
+        try{ voiceEl(src); }catch(e){}
+        setTimeout(loadNext, 90);    // 한꺼번에 받지 않고 차례로
       })();
     }catch(e){}
   }
   function unlockAudio(){            // 첫 터치에서 미리 만들어 iOS 재생 잠금을 푼다
-    try{ if(soundOn){ initSfx(); warmVoiceSprites(); } }catch(e){}
+    try{ if(soundOn){ initSfx(); warmVoice(); } }catch(e){}
   }
   function playSfx(kind){
     if(!soundOn) return;
@@ -980,213 +982,217 @@
   function sfxDing(){ playSfx("ding"); }    // 호명 완료·도장: 경쾌한 벨
   function sfxWin(){ playSfx("win"); }      // 빙고 승리: 밝은 팡파레
 
-  /* ───────────── 소리: 말소리(녹음 음성 팩 · mp3 스프라이트) ───────────── */
+  /* ───────────── 소리: 말소리(녹음 음성 팩 · 낱개 mp3 + 단어 스프라이트) ───────────── */
   // speechSynthesis는 iOS/iPadOS 피클 앱 WebView에서 묵음이 되는 경우가 있어,
   // 숫자·프리셋 단어·안내 문구는 미리 녹음한 mp3를 new Audio(...)로 재생한다.
   // (edge-tts ko-KR-SunHiNeural 한국어 · en-US-AriaNeural 영어)
-  // 폴더에 올릴 수 있는 파일 수가 정해져 있어(80개), 그룹별 mp3 한 파일에
-  // [무음][클립][무음]을 이어 붙이고 아래 표의 시작·끝(초)으로 잘라 쓴다.
+  // 숫자 1~50과 안내 문구 9개는 낱개 mp3 파일을 처음부터 끝까지 그대로 재생한다(currentTime 탐색 없음).
+  // 단어 5종만 폴더 파일 수 한도(80개) 때문에 그룹별 스프라이트 한 파일에
+  // [앞 무음 0.4초][클립][뒤 무음 0.6초]로 이어 붙여 두고,
+  // 재생 직전에 딱 1번만 시작점으로 옮긴 뒤 (끝-시작)+120ms 타이머로 끝낸다(재생 중 재탐색 없음).
   // 음성 팩에 없는 값(직접 입력한 단어 등)만 speechSynthesis로 넘긴다.
   var VOICE_SPRITE = {
-    n: "voice/n.mp3", wa: "voice/wa.mp3", wf: "voice/wf.mp3",
-    wp: "voice/wp.mp3", we: "voice/we.mp3", wh: "voice/wh.mp3",
-    say: "voice/say.mp3"
+    wa: "voice/wa.mp3", wf: "voice/wf.mp3", wp: "voice/wp.mp3",
+    we: "voice/we.mp3", wh: "voice/wh.mp3"
+  };
+  var VOICE_FILE = {
+    "1": "voice/n1.mp3",
+    "2": "voice/n2.mp3",
+    "3": "voice/n3.mp3",
+    "4": "voice/n4.mp3",
+    "5": "voice/n5.mp3",
+    "6": "voice/n6.mp3",
+    "7": "voice/n7.mp3",
+    "8": "voice/n8.mp3",
+    "9": "voice/n9.mp3",
+    "10": "voice/n10.mp3",
+    "11": "voice/n11.mp3",
+    "12": "voice/n12.mp3",
+    "13": "voice/n13.mp3",
+    "14": "voice/n14.mp3",
+    "15": "voice/n15.mp3",
+    "16": "voice/n16.mp3",
+    "17": "voice/n17.mp3",
+    "18": "voice/n18.mp3",
+    "19": "voice/n19.mp3",
+    "20": "voice/n20.mp3",
+    "21": "voice/n21.mp3",
+    "22": "voice/n22.mp3",
+    "23": "voice/n23.mp3",
+    "24": "voice/n24.mp3",
+    "25": "voice/n25.mp3",
+    "26": "voice/n26.mp3",
+    "27": "voice/n27.mp3",
+    "28": "voice/n28.mp3",
+    "29": "voice/n29.mp3",
+    "30": "voice/n30.mp3",
+    "31": "voice/n31.mp3",
+    "32": "voice/n32.mp3",
+    "33": "voice/n33.mp3",
+    "34": "voice/n34.mp3",
+    "35": "voice/n35.mp3",
+    "36": "voice/n36.mp3",
+    "37": "voice/n37.mp3",
+    "38": "voice/n38.mp3",
+    "39": "voice/n39.mp3",
+    "40": "voice/n40.mp3",
+    "41": "voice/n41.mp3",
+    "42": "voice/n42.mp3",
+    "43": "voice/n43.mp3",
+    "44": "voice/n44.mp3",
+    "45": "voice/n45.mp3",
+    "46": "voice/n46.mp3",
+    "47": "voice/n47.mp3",
+    "48": "voice/n48.mp3",
+    "49": "voice/n49.mp3",
+    "50": "voice/n50.mp3",
+    "다음, 1P 차례": "voice/s_next_1p.mp3",
+    "다음, 2P 차례": "voice/s_next_2p.mp3",
+    "다음, 나래 차례": "voice/s_next_narae.mp3",
+    "다음, 지안 차례": "voice/s_next_jian.mp3",
+    "다음, 아빠 차례": "voice/s_next_dad.mp3",
+    "다음, 엄마 차례": "voice/s_next_mom.mp3",
+    "소리 켜짐": "voice/s_sound_on.mp3",
+    "빙고!": "voice/s_bingo.mp3",
+    "다음 차례": "voice/s_next.mp3"
   };
   var VOICE_CLIP = {
-    "1": ["n", 0.18, 0.718],
-    "2": ["n", 1.218, 1.743],
-    "3": ["n", 2.243, 2.853],
-    "4": ["n", 3.353, 3.9],
-    "5": ["n", 4.4, 4.892],
-    "6": ["n", 5.392, 5.778],
-    "7": ["n", 6.278, 6.834],
-    "8": ["n", 7.334, 7.846],
-    "9": ["n", 8.346, 8.869],
-    "10": ["n", 9.369, 9.862],
-    "11": ["n", 10.362, 11.031],
-    "12": ["n", 11.531, 12.202],
-    "13": ["n", 12.702, 13.57],
-    "14": ["n", 14.07, 14.872],
-    "15": ["n", 15.372, 16.078],
-    "16": ["n", 16.578, 17.212],
-    "17": ["n", 17.712, 18.552],
-    "18": ["n", 19.052, 19.815],
-    "19": ["n", 20.315, 21.073],
-    "20": ["n", 21.573, 22.159],
-    "21": ["n", 22.659, 23.462],
-    "22": ["n", 23.962, 24.747],
-    "23": ["n", 25.247, 26.173],
-    "24": ["n", 26.673, 27.572],
-    "25": ["n", 28.072, 28.874],
-    "26": ["n", 29.374, 30.112],
-    "27": ["n", 30.612, 31.548],
-    "28": ["n", 32.048, 32.884],
-    "29": ["n", 33.384, 34.252],
-    "30": ["n", 34.752, 35.441],
-    "31": ["n", 35.941, 36.791],
-    "32": ["n", 37.291, 38.141],
-    "33": ["n", 38.641, 39.657],
-    "34": ["n", 40.157, 41.116],
-    "35": ["n", 41.616, 42.445],
-    "36": ["n", 42.945, 43.773],
-    "37": ["n", 44.273, 45.292],
-    "38": ["n", 45.792, 46.675],
-    "39": ["n", 47.175, 48.097],
-    "40": ["n", 48.597, 49.231],
-    "41": ["n", 49.731, 50.538],
-    "42": ["n", 51.038, 51.858],
-    "43": ["n", 52.358, 53.355],
-    "44": ["n", 53.855, 54.758],
-    "45": ["n", 55.258, 56.082],
-    "46": ["n", 56.582, 57.411],
-    "47": ["n", 57.911, 58.887],
-    "48": ["n", 59.387, 60.252],
-    "49": ["n", 60.752, 61.636],
-    "50": ["n", 62.136, 62.722],
-    "코끼리": ["wa", 0.18, 1.014],
-    "호랑이": ["wa", 1.514, 2.207],
-    "토끼": ["wa", 2.707, 3.42],
-    "판다": ["wa", 3.92, 4.639],
-    "사자": ["wa", 5.139, 5.907],
-    "기린": ["wa", 6.407, 7.119],
-    "돌고래": ["wa", 7.619, 8.466],
-    "펭귄": ["wa", 8.966, 9.754],
-    "다람쥐": ["wa", 10.254, 11.112],
-    "고양이": ["wa", 11.612, 12.453],
-    "강아지": ["wa", 12.953, 13.804],
-    "거북이": ["wa", 14.304, 15.132],
-    "부엉이": ["wa", 15.632, 16.391],
-    "낙타": ["wa", 16.891, 17.66],
-    "원숭이": ["wa", 18.16, 19.03],
-    "여우": ["wa", 19.53, 20.305],
-    "사슴": ["wa", 20.805, 21.601],
-    "하마": ["wa", 22.101, 22.744],
-    "악어": ["wa", 23.244, 23.94],
-    "나비": ["wa", 24.44, 25.146],
-    "개미": ["wa", 25.646, 26.298],
-    "참새": ["wa", 26.798, 27.601],
-    "물고기": ["wa", 28.101, 29.027],
-    "뱀": ["wa", 29.527, 30.137],
-    "곰": ["wa", 30.637, 31.279],
-    "얼룩말": ["wa", 31.779, 32.625],
-    "캥거루": ["wa", 33.125, 33.941],
-    "두꺼비": ["wa", 34.441, 35.283],
-    "김치": ["wf", 0.18, 1.044],
-    "떡볶이": ["wf", 1.544, 2.389],
-    "비빔밥": ["wf", 2.889, 3.752],
-    "불고기": ["wf", 4.252, 5.112],
-    "김밥": ["wf", 5.612, 6.345],
-    "라면": ["wf", 6.845, 7.662],
-    "순두부": ["wf", 8.162, 9.038],
-    "치킨": ["wf", 9.538, 10.32],
-    "피자": ["wf", 10.82, 11.495],
-    "햄버거": ["wf", 11.995, 12.848],
-    "아이스크림": ["wf", 13.348, 14.333],
-    "붕어빵": ["wf", 14.833, 15.736],
-    "송편": ["wf", 16.236, 17.052],
-    "호떡": ["wf", 17.552, 18.138],
-    "식혜": ["wf", 18.638, 19.357],
-    "수정과": ["wf", 19.857, 20.76],
-    "탕수육": ["wf", 21.26, 22.035],
-    "짜장면": ["wf", 22.535, 23.438],
-    "만두": ["wf", 23.938, 24.686],
-    "감자튀김": ["wf", 25.186, 26.209],
-    "팝콘": ["wf", 26.709, 27.56],
-    "초콜릿": ["wf", 28.06, 28.793],
-    "사과": ["wf", 29.293, 30.035],
-    "귤": ["wf", 30.535, 31.188],
-    "딸기": ["wf", 31.688, 32.419],
-    "수박": ["wf", 32.919, 33.538],
-    "서울": ["wp", 0.18, 0.953],
-    "부산": ["wp", 1.453, 2.207],
-    "도쿄": ["wp", 2.707, 3.432],
-    "베이징": ["wp", 3.932, 4.793],
-    "타이베이": ["wp", 5.293, 6.185],
-    "방콕": ["wp", 6.685, 7.472],
-    "싱가포르": ["wp", 7.972, 8.918],
-    "파리": ["wp", 9.418, 10.077],
-    "런던": ["wp", 10.577, 11.425],
-    "뉴욕": ["wp", 11.925, 12.597],
-    "로마": ["wp", 13.097, 13.783],
-    "카이로": ["wp", 14.283, 14.984],
-    "시드니": ["wp", 15.484, 16.298],
-    "하노이": ["wp", 16.798, 17.564],
-    "자카르타": ["wp", 18.064, 19.091],
-    "이스탄불": ["wp", 19.591, 20.612],
-    "모스크바": ["wp", 21.112, 21.982],
-    "리우데자네이루": ["wp", 22.482, 23.781],
-    "토론토": ["wp", 24.281, 25.105],
-    "뉴델리": ["wp", 25.605, 26.415],
-    "오사카": ["wp", 26.915, 27.797],
-    "홍콩": ["wp", 28.297, 29.138],
-    "상하이": ["wp", 29.638, 30.509],
-    "멕시코시티": ["wp", 31.009, 32.252],
-    "베를린": ["wp", 32.752, 33.604],
-    "마드리드": ["wp", 34.104, 34.994],
-    "apple": ["we", 0.18, 0.869],
-    "book": ["we", 1.369, 1.967],
-    "cat": ["we", 2.467, 3.099],
-    "dog": ["we", 3.599, 4.258],
-    "egg": ["we", 4.758, 5.344],
-    "fish": ["we", 5.844, 6.48],
-    "green": ["we", 6.98, 7.671],
-    "happy": ["we", 8.171, 8.865],
-    "ice": ["we", 9.365, 10.036],
-    "jump": ["we", 10.536, 11.074],
-    "kite": ["we", 11.574, 12.171],
-    "lion": ["we", 12.671, 13.418],
-    "milk": ["we", 13.918, 14.583],
-    "nose": ["we", 15.083, 15.869],
-    "open": ["we", 16.369, 17.033],
-    "pink": ["we", 17.533, 18.105],
-    "queen": ["we", 18.605, 19.252],
-    "rain": ["we", 19.752, 20.464],
-    "sun": ["we", 20.964, 21.707],
-    "tree": ["we", 22.207, 22.823],
-    "up": ["we", 23.323, 23.75],
-    "van": ["we", 24.25, 25.009],
-    "water": ["we", 25.509, 26.203],
-    "yellow": ["we", 26.703, 27.461],
-    "zoo": ["we", 27.961, 28.661],
-    "bird": ["we", 29.161, 29.799],
-    "star": ["we", 30.299, 31.098],
-    "moon": ["we", 31.598, 32.28],
-    "물 마시기": ["wh", 0.18, 1.154],
-    "스트레칭": ["wh", 1.654, 2.688],
-    "산책": ["wh", 3.188, 3.931],
-    "일찍 자기": ["wh", 4.431, 5.563],
-    "손 씻기": ["wh", 6.063, 6.975],
-    "양치": ["wh", 7.475, 8.367],
-    "아침 먹기": ["wh", 8.867, 9.97],
-    "채소 먹기": ["wh", 10.47, 11.523],
-    "계단 오르기": ["wh", 12.023, 13.165],
-    "심호흡": ["wh", 13.665, 14.415],
-    "햇볕 쬐기": ["wh", 14.915, 15.924],
-    "책 읽기": ["wh", 16.424, 17.37],
-    "일기 쓰기": ["wh", 17.87, 18.93],
-    "고요히 앉기": ["wh", 19.43, 20.559],
-    "폰 멀리": ["wh", 21.059, 22.055],
-    "어깨 풀기": ["wh", 22.555, 23.645],
-    "눈 쉬기": ["wh", 24.145, 25.091],
-    "침대 정리": ["wh", 25.591, 26.644],
-    "가족과 대화": ["wh", 27.144, 28.386],
-    "감사 한 가지": ["wh", 28.886, 30.158],
-    "줄넘기": ["wh", 30.658, 31.61],
-    "자전거": ["wh", 32.11, 33.02],
-    "반찬 골고루": ["wh", 33.52, 34.847],
-    "간식 줄이기": ["wh", 35.347, 36.551],
-    "크게 웃기": ["wh", 37.051, 38.077],
-    "노래 부르기": ["wh", 38.577, 39.615],
-    "다음, 1P 차례": ["say", 0.18, 1.992],
-    "다음, 2P 차례": ["say", 2.492, 4.328],
-    "다음, 나래 차례": ["say", 4.828, 6.557],
-    "다음, 지안 차례": ["say", 7.057, 8.759],
-    "다음, 아빠 차례": ["say", 9.259, 10.886],
-    "다음, 엄마 차례": ["say", 11.386, 13.088],
-    "소리 켜짐": ["say", 13.588, 14.697],
-    "빙고!": ["say", 15.197, 15.903],
-    "다음 차례": ["say", 16.403, 17.31]
+    "코끼리": ["wa", 0.3, 1.034],
+    "호랑이": ["wa", 1.934, 2.527],
+    "토끼": ["wa", 3.427, 4.04],
+    "판다": ["wa", 4.941, 5.559],
+    "사자": ["wa", 6.459, 7.127],
+    "기린": ["wa", 8.027, 8.639],
+    "돌고래": ["wa", 9.539, 10.286],
+    "펭귄": ["wa", 11.186, 11.874],
+    "다람쥐": ["wa", 12.774, 13.532],
+    "고양이": ["wa", 14.432, 15.173],
+    "강아지": ["wa", 16.073, 16.824],
+    "거북이": ["wa", 17.724, 18.452],
+    "부엉이": ["wa", 19.352, 20.011],
+    "낙타": ["wa", 20.911, 21.58],
+    "원숭이": ["wa", 22.48, 23.25],
+    "여우": ["wa", 24.15, 24.825],
+    "사슴": ["wa", 25.725, 26.421],
+    "하마": ["wa", 27.321, 27.864],
+    "악어": ["wa", 28.764, 29.36],
+    "나비": ["wa", 30.26, 30.866],
+    "개미": ["wa", 31.766, 32.318],
+    "참새": ["wa", 33.218, 33.921],
+    "물고기": ["wa", 34.821, 35.647],
+    "뱀": ["wa", 36.547, 37.057],
+    "곰": ["wa", 37.957, 38.499],
+    "얼룩말": ["wa", 39.399, 40.145],
+    "캥거루": ["wa", 41.045, 41.761],
+    "두꺼비": ["wa", 42.661, 43.403],
+    "김치": ["wf", 0.3, 1.064],
+    "떡볶이": ["wf", 1.964, 2.709],
+    "비빔밥": ["wf", 3.609, 4.372],
+    "불고기": ["wf", 5.272, 6.032],
+    "김밥": ["wf", 6.932, 7.565],
+    "라면": ["wf", 8.465, 9.182],
+    "순두부": ["wf", 10.082, 10.858],
+    "치킨": ["wf", 11.758, 12.44],
+    "피자": ["wf", 13.34, 13.915],
+    "햄버거": ["wf", 14.815, 15.568],
+    "아이스크림": ["wf", 16.468, 17.353],
+    "붕어빵": ["wf", 18.253, 19.056],
+    "송편": ["wf", 19.956, 20.672],
+    "호떡": ["wf", 21.572, 22.058],
+    "식혜": ["wf", 22.958, 23.577],
+    "수정과": ["wf", 24.477, 25.28],
+    "탕수육": ["wf", 26.18, 26.855],
+    "짜장면": ["wf", 27.755, 28.558],
+    "만두": ["wf", 29.458, 30.106],
+    "감자튀김": ["wf", 31.006, 31.929],
+    "팝콘": ["wf", 32.829, 33.58],
+    "초콜릿": ["wf", 34.48, 35.113],
+    "사과": ["wf", 36.013, 36.656],
+    "귤": ["wf", 37.556, 38.108],
+    "딸기": ["wf", 39.008, 39.639],
+    "수박": ["wf", 40.539, 41.058],
+    "서울": ["wp", 0.3, 0.973],
+    "부산": ["wp", 1.873, 2.527],
+    "도쿄": ["wp", 3.427, 4.052],
+    "베이징": ["wp", 4.952, 5.713],
+    "타이베이": ["wp", 6.613, 7.405],
+    "방콕": ["wp", 8.305, 8.992],
+    "싱가포르": ["wp", 9.892, 10.738],
+    "파리": ["wp", 11.638, 12.197],
+    "런던": ["wp", 13.097, 13.845],
+    "뉴욕": ["wp", 14.745, 15.317],
+    "로마": ["wp", 16.217, 16.803],
+    "카이로": ["wp", 17.703, 18.304],
+    "시드니": ["wp", 19.204, 19.918],
+    "하노이": ["wp", 20.818, 21.484],
+    "자카르타": ["wp", 22.384, 23.311],
+    "이스탄불": ["wp", 24.211, 25.132],
+    "모스크바": ["wp", 26.032, 26.802],
+    "리우데자네이루": ["wp", 27.702, 28.901],
+    "토론토": ["wp", 29.801, 30.525],
+    "뉴델리": ["wp", 31.425, 32.135],
+    "오사카": ["wp", 33.035, 33.817],
+    "홍콩": ["wp", 34.717, 35.458],
+    "상하이": ["wp", 36.358, 37.129],
+    "멕시코시티": ["wp", 38.029, 39.172],
+    "베를린": ["wp", 40.072, 40.824],
+    "마드리드": ["wp", 41.724, 42.514],
+    "apple": ["we", 0.3, 0.889],
+    "book": ["we", 1.789, 2.287],
+    "cat": ["we", 3.187, 3.719],
+    "dog": ["we", 4.619, 5.178],
+    "egg": ["we", 6.078, 6.564],
+    "fish": ["we", 7.464, 8.0],
+    "green": ["we", 8.9, 9.491],
+    "happy": ["we", 10.391, 10.985],
+    "ice": ["we", 11.885, 12.456],
+    "jump": ["we", 13.356, 13.794],
+    "kite": ["we", 14.694, 15.191],
+    "lion": ["we", 16.091, 16.738],
+    "milk": ["we", 17.638, 18.203],
+    "nose": ["we", 19.103, 19.789],
+    "open": ["we", 20.689, 21.253],
+    "pink": ["we", 22.153, 22.625],
+    "queen": ["we", 23.525, 24.072],
+    "rain": ["we", 24.972, 25.584],
+    "sun": ["we", 26.484, 27.127],
+    "tree": ["we", 28.027, 28.543],
+    "up": ["we", 29.443, 29.77],
+    "van": ["we", 30.67, 31.329],
+    "water": ["we", 32.229, 32.823],
+    "yellow": ["we", 33.723, 34.381],
+    "zoo": ["we", 35.281, 35.881],
+    "bird": ["we", 36.781, 37.319],
+    "star": ["we", 38.219, 38.918],
+    "moon": ["we", 39.818, 40.4],
+    "물 마시기": ["wh", 0.3, 1.174],
+    "스트레칭": ["wh", 2.074, 3.008],
+    "산책": ["wh", 3.908, 4.551],
+    "일찍 자기": ["wh", 5.451, 6.483],
+    "손 씻기": ["wh", 7.383, 8.195],
+    "양치": ["wh", 9.095, 9.887],
+    "아침 먹기": ["wh", 10.787, 11.79],
+    "채소 먹기": ["wh", 12.69, 13.643],
+    "계단 오르기": ["wh", 14.543, 15.585],
+    "심호흡": ["wh", 16.485, 17.135],
+    "햇볕 쬐기": ["wh", 18.035, 18.944],
+    "책 읽기": ["wh", 19.844, 20.69],
+    "일기 쓰기": ["wh", 21.59, 22.55],
+    "고요히 앉기": ["wh", 23.45, 24.478],
+    "폰 멀리": ["wh", 25.378, 26.275],
+    "어깨 풀기": ["wh", 27.175, 28.165],
+    "눈 쉬기": ["wh", 29.065, 29.911],
+    "침대 정리": ["wh", 30.811, 31.764],
+    "가족과 대화": ["wh", 32.664, 33.806],
+    "감사 한 가지": ["wh", 34.706, 35.878],
+    "줄넘기": ["wh", 36.778, 37.63],
+    "자전거": ["wh", 38.53, 39.34],
+    "반찬 골고루": ["wh", 40.24, 41.467],
+    "간식 줄이기": ["wh", 42.367, 43.471],
+    "크게 웃기": ["wh", 44.371, 45.297],
+    "노래 부르기": ["wh", 46.197, 47.135]
   };
+
   var voiceEls = {};                 // 스프라이트 파일별 Audio (한 번 만들어 다시 쓴다)
   var voiceAudio = null;
   var voicePlaySeq = 0;
@@ -1200,16 +1206,19 @@
   function voiceClipFor(text){
     var s = normSay(text);
     if(!s) return null;
-    var c = VOICE_CLIP[s];
-    if(c) return c;
+    if(VOICE_FILE[s]) return { src: VOICE_FILE[s] };        // 낱개 mp3: 처음부터 그대로
+    var w = VOICE_CLIP[s];
+    if(w) return { src: VOICE_SPRITE[w[0]], start: w[1], end: w[2] };
     var m = s.match(/^다음,?\s*(.+?)\s*차례$/);          // "다음, {이름} 차례"
     if(m){
-      c = VOICE_CLIP["다음, " + m[1] + " 차례"];
-      if(c) return c;
+      var f = VOICE_FILE["다음, " + m[1] + " 차례"];
+      if(f) return { src: f };
+      w = VOICE_CLIP["다음, " + m[1] + " 차례"];
+      if(w) return { src: VOICE_SPRITE[w[0]], start: w[1], end: w[2] };
     }
     if(/^[0-9]+$/.test(s)){                             // "07" 같은 표기도 숫자로
-      c = VOICE_CLIP[String(parseInt(s, 10))];
-      if(c) return c;
+      var nf = VOICE_FILE[String(parseInt(s, 10))];
+      if(nf) return { src: nf };
     }
     return null;
   }
@@ -1224,15 +1233,20 @@
   }
   function stopVoiceAudio(){
     voicePlaySeq++;
-    try{ if(voiceAudio) voiceAudio.pause(); }catch(e){}
+    try{ if(voiceAudio){ voiceAudio.onended = null; voiceAudio.pause(); } }catch(e){}
     voiceAudio = null;
   }
-  function voiceEl(key){
-    var src = VOICE_SPRITE[key];
+  function voiceEl(src){
     if(!src) return null;
-    var a = voiceEls[key];
+    var a = voiceEls[src];
     if(!a){
-      try{ a = new Audio(src); a.preload = "auto"; voiceEls[key] = a; }catch(e){ return null; }
+      try{
+        a = new Audio(src);
+        a.preload = "auto";
+        a.volume = 1;
+        voiceEls[src] = a;
+        try{ a.load(); }catch(e){}
+      }catch(e){ return null; }
     }
     return a;
   }
@@ -1240,55 +1254,89 @@
     stopVoiceAudio();
     var seq = voicePlaySeq;
     var i = 0;
+    function next(){
+      if(seq !== voicePlaySeq) return;
+      setTimeout(function(){                  // 실제로 끝난 뒤 80ms 짧은 쉼
+        if(seq === voicePlaySeq) step();
+      }, 80);
+    }
     function step(){
       if(seq !== voicePlaySeq || i >= clips.length) return;
       var c = clips[i++];
-      var a = voiceEl(c[0]);
+      var a = voiceEl(c.src);
       if(!a){ step(); return; }
       voiceAudio = a;
-      var dur = Math.max(0.25, c[2] - c[1]);
-      var moved = false, started = false, tEnd = null, tStart = null;
-      function nextClip(){
-        if(moved) return;
-        moved = true;
-        if(tEnd){ clearTimeout(tEnd); tEnd = null; }
-        if(tStart){ clearTimeout(tStart); tStart = null; }
-        try{ a.pause(); }catch(e){}
-        if(seq !== voicePlaySeq) return;
-        step();
-      }
-      function seekTo(){               // 요청한 구간으로 이동 (iOS는 탐색이 늦게 먹는 경우가 있어 한 번 더 맞춘다)
-        try{ a.currentTime = c[1]; }catch(e){}
-        setTimeout(function(){
-          if(moved) return;
-          try{ if(Math.abs(a.currentTime - c[1]) > 0.35) a.currentTime = c[1]; }catch(e){}
-        }, 150);
-        setTimeout(function(){
-          if(moved) return;
-          try{ if(Math.abs(a.currentTime - c[1]) > 0.35) a.currentTime = c[1]; }catch(e){}
-        }, 450);
-      }
-      function start(){
-        if(moved || started) return;
-        started = true;
-        if(tStart){ clearTimeout(tStart); tStart = null; }
-        seekTo();
-        tEnd = setTimeout(nextClip, dur * 1000 + 250);
-        try{
-          var pr = a.play();
-          if(pr && pr.catch) pr.catch(nextClip);
-        }catch(e){ nextClip(); }
-      }
-      if(a.readyState >= 2) start();
-      else{
-        var ready = function(){ if(!moved) start(); };
-        try{ a.addEventListener("canplay", ready, {once:true}); }catch(e){}
-        try{ a.addEventListener("loadeddata", ready, {once:true}); }catch(e){}
-        try{ a.load(); }catch(e){}
-        tStart = setTimeout(start, 700);      // 이벤트가 없어도 시작
-      }
+      if(c.start == null) playWholeFile(a, seq, next);
+      else playSpriteRange(a, c, seq, next);
     }
     step();
+  }
+  function playWholeFile(a, seq, next){   // 낱개 mp3: 처음부터 끝까지 그대로 재생 (탐색 없음)
+    var done = false, started = false, tStart = null, tEnd = null;
+    function finish(){
+      if(done) return;
+      done = true;
+      if(tStart){ clearTimeout(tStart); tStart = null; }
+      if(tEnd){ clearTimeout(tEnd); tEnd = null; }
+      try{ a.onended = null; }catch(e){}
+      next();
+    }
+    function start(){
+      if(done || started || seq !== voicePlaySeq) return;
+      started = true;
+      if(tStart){ clearTimeout(tStart); tStart = null; }
+      try{ a.onended = finish; }catch(e){}
+      try{ a.currentTime = 0; }catch(e){}
+      tEnd = setTimeout(function(){           // onended가 오지 않을 때만 쓰는 최대 안전장치
+        try{ a.pause(); }catch(e){}
+        finish();
+      }, 15000);
+      try{
+        var pr = a.play();
+        if(pr && pr.catch) pr.catch(function(){});
+      }catch(e){}
+    }
+    if(a.readyState >= 2) start();
+    else{
+      var ready = function(){ if(seq === voicePlaySeq && voiceAudio === a) start(); };
+      try{ a.addEventListener("canplaythrough", ready, {once:true}); }catch(e){}
+      try{ a.addEventListener("loadeddata", ready, {once:true}); }catch(e){}
+      try{ a.addEventListener("canplay", ready, {once:true}); }catch(e){}
+      try{ a.load(); }catch(e){}
+      tStart = setTimeout(start, 900);        // 이벤트가 없어도 시작
+    }
+  }
+  function playSpriteRange(a, c, seq, next){  // 스프라이트 구간: 시작점은 재생 직전 딱 1번, 끝은 타이머
+    var done = false, started = false, tStart = null, tEnd = null;
+    var durMs = Math.max(0.2, c.end - c.start) * 1000;
+    function finish(){
+      if(done) return;
+      done = true;
+      if(tStart){ clearTimeout(tStart); tStart = null; }
+      if(tEnd){ clearTimeout(tEnd); tEnd = null; }
+      try{ a.pause(); }catch(e){}
+      next();
+    }
+    function start(){
+      if(done || started || seq !== voicePlaySeq || voiceAudio !== a) return;
+      started = true;
+      if(tStart){ clearTimeout(tStart); tStart = null; }
+      try{ a.currentTime = c.start; }catch(e){}   // 재생 시작 직전 이 한 번만
+      tEnd = setTimeout(finish, durMs + 120);     // 클립 끝 + 120ms 여유
+      try{
+        var pr = a.play();
+        if(pr && pr.catch) pr.catch(function(){});
+      }catch(e){}
+    }
+    if(a.readyState >= 2) start();
+    else{
+      var ready = function(){ if(seq === voicePlaySeq && voiceAudio === a) start(); };
+      try{ a.addEventListener("canplaythrough", ready, {once:true}); }catch(e){}
+      try{ a.addEventListener("loadeddata", ready, {once:true}); }catch(e){}
+      try{ a.addEventListener("canplay", ready, {once:true}); }catch(e){}
+      try{ a.load(); }catch(e){}
+      tStart = setTimeout(start, 900);        // 이벤트가 없어도 시작
+    }
   }
 
   /* ───────────── 소리: 음성 읽기(speechSynthesis) ───────────── */

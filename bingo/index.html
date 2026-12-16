@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7eeda">
+<title>빙고판</title>
+<style>
+  :root{
+    --cream:#f7eeda;
+    --cream-2:#f0e2c6;
+    --paper:#fffdf6;
+    --wood-1:#d3a878;
+    --wood-2:#9a6740;
+    --wood-3:#7a4e2e;
+    --ink:#26364f;
+    --ink-soft:#77839a;
+    --line:#e6d5b6;
+    --coral:#e2684f;
+    --coral-deep:#c14a33;
+    --coral-soft:rgba(226,104,79,.16);
+    --win-soft:rgba(226,104,79,.30);
+    --shadow:0 10px 24px rgba(94,64,38,.16);
+    --chip:#fffdf7;
+    --chip-on:#26364f;
+    --chip-on-ink:#fff8ec;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --cream:#15171a;
+      --cream-2:#1b1e22;
+      --paper:#22262c;
+      --wood-1:#6b5540;
+      --wood-2:#4a382a;
+      --wood-3:#33261c;
+      --ink:#eef1f6;
+      --ink-soft:#9ba7b8;
+      --line:#343a43;
+      --coral:#f0805f;
+      --coral-deep:#ff9b7d;
+      --coral-soft:rgba(240,128,95,.18);
+      --win-soft:rgba(240,128,95,.32);
+      --shadow:0 10px 24px rgba(0,0,0,.45);
+      --chip:#2a2f37;
+      --chip-on:#f0a487;
+      --chip-on-ink:#1a1c20;
+    }
+    meta{color-scheme:dark}
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  html{color-scheme:light dark}
+  body{
+    font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    background:
+      radial-gradient(120% 60% at 50% 0%, var(--cream-2) 0%, transparent 60%),
+      var(--cream);
+    color:var(--ink);
+    min-height:100vh;
+    padding:calc(14px + env(safe-area-inset-top)) 12px calc(26px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{width:100%;max-width:760px;margin:0 auto}
+
+  /* ── header ───────────────────────────── */
+  header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:0 4px 6px}
+  h1{
+    font-family:Jua,-apple-system,sans-serif;
+    font-size:clamp(26px,7.6vw,34px);
+    line-height:1.05;margin:0;letter-spacing:.5px;
+    color:var(--ink);
+  }
+  h1 span{color:var(--coral)}
+  .sub{font-size:12px;color:var(--ink-soft);margin-top:3px;letter-spacing:.2px}
+  .score{
+    text-align:right;flex:0 0 auto;line-height:1.15;
+  }
+  .score b{
+    font-family:JetBrains Mono,ui-monospace,monospace;
+    font-size:clamp(20px,6vw,26px);
+    color:var(--coral-deep);display:block;font-weight:700;
+  }
+  .score small{font-size:11px;color:var(--ink-soft);letter-spacing:.3px;display:block}
+  .score .goalv{font-family:JetBrains Mono,ui-monospace,monospace;color:var(--ink)}
+  #scoreLabelDuel{display:none}
+  body[data-play="duel"] #scoreLabelDuel{display:block}
+  body[data-play="duel"] #scoreLabelSolo{display:none}
+
+  /* ── mode switch ──────────────────────── */
+  .modebar{display:flex;align-items:center;gap:8px;margin-top:10px}
+  .seg{
+    flex:1;display:flex;gap:4px;padding:4px;
+    background:var(--paper);border:1px solid var(--line);border-radius:999px;
+    box-shadow:0 2px 0 rgba(0,0,0,.03);min-width:0;
+  }
+  .seg button{
+    flex:1;min-width:0;
+    font-family:Jua,sans-serif;font-size:14px;letter-spacing:.2px;
+    padding:9px 6px;border:none;border-radius:999px;background:transparent;
+    color:var(--ink-soft);cursor:pointer;transition:background .16s,color .16s,transform .1s;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .seg button:active{transform:scale(.97)}
+  .seg button[aria-pressed="true"]{background:var(--ink);color:var(--cream)}
+  body[data-play="duel"] .seg button[data-play="duel"][aria-pressed="true"]{background:var(--coral);color:#fff8ef}
+  .gearbtn{
+    flex:0 0 auto;width:42px;height:42px;border-radius:14px;
+    border:1px solid var(--line);background:var(--paper);color:var(--ink);
+    font-size:17px;cursor:pointer;line-height:1;
+  }
+  .gearbtn:active{transform:scale(.95)}
+  .gearbtn[aria-pressed="true"]{background:var(--chip-on);color:var(--chip-on-ink);border-color:var(--chip-on)}
+  body[data-play="solo"] .gearbtn{display:none}
+
+  /* ── controls ─────────────────────────── */
+  .panel{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:10px 11px;
+    margin-top:10px;
+    box-shadow:0 2px 0 rgba(0,0,0,.03);
+  }
+  .panel.collapsed{display:none}
+  .row{display:flex;align-items:center;gap:8px}
+  .row + .row{margin-top:9px}
+  .rowlab{
+    font-family:Jua,sans-serif;font-size:13px;color:var(--ink-soft);
+    flex:0 0 auto;min-width:34px;letter-spacing:.3px;
+  }
+  .chips{display:flex;gap:6px;flex-wrap:wrap;min-width:0;flex:1;align-items:center}
+  .chip{
+    font-family:Pretendard,sans-serif;
+    font-size:13px;font-weight:600;
+    padding:7px 11px;border-radius:999px;
+    border:1px solid var(--line);
+    background:var(--chip);color:var(--ink);
+    cursor:pointer;transition:transform .12s, background .16s, color .16s, border-color .16s;
+    white-space:nowrap;
+  }
+  .chip:active{transform:scale(.94)}
+  .chip[aria-pressed="true"]{
+    background:var(--chip-on);color:var(--chip-on-ink);border-color:var(--chip-on);
+  }
+  .chip.num{font-family:JetBrains Mono,monospace;font-size:12.5px}
+  .opts{display:none}
+  .opts.on{display:block}
+  .duelonly{display:none}
+  body[data-play="duel"] .duelonly{display:flex}
+  .synchint{font-size:11.5px;color:var(--ink-soft);line-height:1.35}
+
+  /* custom fill */
+  #customPanel{margin-top:9px;display:none}
+  #customPanel.on{display:block}
+  #customPanel textarea{
+    width:100%;min-height:74px;resize:vertical;
+    font-family:Pretendard,sans-serif;font-size:13.5px;line-height:1.5;
+    color:var(--ink);background:var(--cream);
+    border:1px solid var(--line);border-radius:12px;padding:9px 10px;
+  }
+  #customPanel textarea::placeholder{color:var(--ink-soft)}
+  .fillrow{display:flex;gap:6px;align-items:center;margin-top:7px;flex-wrap:wrap}
+  .fillhint{font-size:11.5px;color:var(--ink-soft);flex:1 1 100%;line-height:1.4}
+
+  /* ── board ────────────────────────────── */
+  .boardwrap{
+    margin-top:12px;
+    padding:11px;
+    border-radius:24px;
+    background:linear-gradient(160deg,var(--wood-1) 0%,var(--wood-2) 55%,var(--wood-3) 100%);
+    box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.28);
+    position:relative;
+  }
+  .boardwrap::after{
+    content:"";position:absolute;inset:0;border-radius:24px;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.14), inset 0 3px 10px rgba(0,0,0,.22);
+    pointer-events:none;
+  }
+  #board{
+    display:grid;
+    grid-template-columns:repeat(var(--n,5),1fr);
+    gap:6px;
+    --n:5;
+  }
+  .cell{
+    position:relative;
+    aspect-ratio:1/1;
+    display:flex;align-items:center;justify-content:center;
+    padding:3px;
+    border:none;
+    border-radius:11px;
+    background:var(--paper);
+    color:var(--ink);
+    box-shadow:inset 0 -2px 0 rgba(0,0,0,.06), 0 1px 0 rgba(255,255,255,.5);
+    cursor:pointer;
+    font-family:JetBrains Mono,ui-monospace,monospace;
+    font-weight:700;
+    font-size:clamp(14px,4.4vw,26px);
+    line-height:1;
+    overflow:hidden;
+    transition:background .14s, color .14s, box-shadow .14s, transform .08s;
+    -webkit-user-select:none;user-select:none;
+    word-break:keep-all;
+  }
+  body[data-kind="words"] .cell{
+    font-family:Pretendard,sans-serif;
+    font-weight:600;
+    font-size:clamp(10.5px,3.05vw,16px);
+    line-height:1.18;
+    letter-spacing:-.2px;
+    overflow-wrap:anywhere;
+    padding:2px;
+  }
+  .cell:active{transform:scale(.965)}
+  .cell .txt{position:relative;z-index:2;text-align:center;padding:0 1px}
+  .cell .mark{
+    position:absolute;z-index:1;
+    inset:13%;
+    border-radius:50%;
+    border:3px solid var(--stamp-c,var(--coral));
+    background:var(--coral-soft);
+    opacity:0;
+    transform:scale(.35) rotate(-14deg);
+    transition:opacity .14s, transform .22s cubic-bezier(.2,1.5,.4,1);
+  }
+  .cell[aria-pressed="true"]{
+    background:var(--coral-soft);
+    color:var(--coral-deep);
+    box-shadow:inset 0 -2px 0 rgba(0,0,0,.04), 0 0 0 2px var(--coral) inset;
+  }
+  .cell[aria-pressed="true"] .mark{opacity:.95;transform:scale(1) rotate(-9deg)}
+  .cell[aria-pressed="true"] .txt{font-weight:700}
+  .cell.win{
+    background:var(--win-soft);
+    box-shadow:0 0 0 2px var(--coral-deep) inset, 0 0 14px var(--coral-soft);
+  }
+  .cell.win .mark{border-color:var(--coral-deep);border-width:3.5px}
+  .cell.win .txt{color:var(--coral-deep)}
+
+  /* direct editing */
+  .cell input{
+    width:100%;height:100%;
+    border:none;background:transparent;outline:none;text-align:center;
+    font:inherit;color:inherit;padding:0;
+  }
+  .cell input:focus{
+    box-shadow:0 0 0 2px var(--coral) inset;border-radius:8px;
+  }
+  body[data-edit="1"] .cell{cursor:text}
+  .emptyhint{color:var(--ink-soft);font-weight:400;font-size:11px}
+
+  /* ── actions ──────────────────────────── */
+  .actions{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:7px;
+    margin-top:12px;
+  }
+  .act{
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    padding:9px 4px 8px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:Pretendard,sans-serif;font-size:11.5px;font-weight:600;
+    cursor:pointer;transition:transform .1s, background .16s;
+  }
+  .act:active{transform:scale(.95)}
+  .act .ico{font-size:17px;line-height:1}
+  .act.primary{background:var(--coral);border-color:var(--coral);color:#fff8ef}
+  .act.primary .ico{filter:saturate(0) brightness(2)}
+
+  footer.note{
+    margin-top:14px;text-align:center;font-size:11px;color:var(--ink-soft);line-height:1.6;
+  }
+  body[data-play="duel"] footer.note{display:none}
+
+  /* ── 2인 대결 ─────────────────────────── */
+  #duelWrap{display:none}
+  body[data-play="duel"] #duelWrap{display:block}
+  body[data-play="duel"] #soloWrap{display:none}
+
+  .duel-boards{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+  .pboard{margin-top:0;padding:8px;border-radius:20px}
+  .pboard .phead{display:flex;align-items:center;gap:7px;padding:0 3px 7px}
+  .pname{
+    font-family:Jua,sans-serif;font-size:15px;line-height:1;
+    color:#fff8ec;background:rgba(255,255,255,.18);
+    border:none;border-radius:999px;padding:6px 11px;cursor:pointer;
+    max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .pname:active{transform:scale(.96)}
+  .pname-input{
+    font-family:Jua,sans-serif;font-size:15px;line-height:1;
+    width:44%;max-width:120px;
+    border:none;border-radius:999px;padding:6px 10px;
+    background:#fff8ec;color:#33261c;outline:2px solid rgba(255,255,255,.55);
+  }
+  .pbadge{
+    font-family:JetBrains Mono,ui-monospace,monospace;font-size:11px;font-weight:700;
+    color:#fff8ec;background:rgba(0,0,0,.24);padding:5px 8px;border-radius:999px;white-space:nowrap;
+  }
+  .pbadge b{font-size:12.5px}
+  .pturn{
+    margin-left:auto;font-family:Jua,sans-serif;font-size:11.5px;color:#fff8ef;
+    background:var(--pcolor,#e2684f);border-radius:999px;padding:5px 10px;
+    opacity:0;transform:scale(.85);transition:opacity .18s,transform .18s;white-space:nowrap;
+  }
+  .pboard.myturn .pturn{opacity:1;transform:scale(1)}
+  .pboard.myturn{box-shadow:var(--shadow), 0 0 0 3px var(--pcolor,#e2684f)}
+
+  #board1,#board2{display:grid;grid-template-columns:repeat(var(--n,5),1fr);gap:5px;container-type:inline-size}
+  .pboard .cell{border-radius:9px;font-size:clamp(14px,6cqw,30px)}
+  body[data-kind="words"] .pboard .cell{font-size:clamp(9.5px,5cqw,16px);line-height:1.15;letter-spacing:-.2px}
+  .pboard .cell.blank{cursor:default;background:rgba(255,255,255,.14);box-shadow:none}
+  .pboard .cell.blank .emptyhint{color:rgba(255,255,255,.5)}
+  .pboard[data-p="1"]{--pcolor:#e2684f}
+  .pboard[data-p="2"]{
+    --coral:#3a5c8f;--coral-deep:#26446d;
+    --coral-soft:rgba(58,92,143,.16);--win-soft:rgba(58,92,143,.30);
+    --pcolor:#3a5c8f;
+  }
+  @media (prefers-color-scheme: dark){
+    .pboard[data-p="2"]{
+      --coral:#8fb4e6;--coral-deep:#bcd6f5;
+      --coral-soft:rgba(143,180,230,.18);--win-soft:rgba(143,180,230,.32);
+      --pcolor:#84aede;
+    }
+  }
+  .duelhint{font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:8px;line-height:1.4}
+  .duelhint[hidden]{display:none}
+
+  .result{
+    display:flex;align-items:center;gap:10px;margin-top:12px;padding:11px 13px;
+    border-radius:16px;background:var(--coral-soft);border:1px solid var(--coral);
+    color:var(--coral-deep);font-family:Jua,sans-serif;font-size:15px;line-height:1.25;
+  }
+  .result[hidden]{display:none}
+  .result .rtext{flex:1;min-width:0}
+  .result .rbtn{
+    flex:0 0 auto;font-family:Pretendard,sans-serif;font-size:12.5px;font-weight:700;
+    padding:9px 12px;border-radius:999px;border:none;
+    background:var(--coral);color:#fff8ef;cursor:pointer;
+  }
+  .result .rbtn:active{transform:scale(.96)}
+
+  /* ── toast ────────────────────────────── */
+  #toast{
+    position:fixed;left:50%;transform:translate(-50%,20px);
+    bottom:calc(18px + env(safe-area-inset-bottom));
+    display:flex;align-items:center;gap:10px;
+    background:var(--ink);color:var(--cream);
+    font-size:13px;padding:10px 14px;border-radius:999px;
+    box-shadow:0 8px 20px rgba(0,0,0,.28);
+    opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;
+    z-index:60;max-width:calc(100vw - 32px);
+  }
+  #toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  #toast button{
+    font:inherit;font-weight:700;color:var(--cream);
+    background:none;border:none;text-decoration:underline;cursor:pointer;padding:0;
+  }
+  @media (prefers-color-scheme: dark){
+    #toast{background:#f0ede4;color:#20242a}
+    #toast button{color:#20242a}
+  }
+
+  /* ── celebration ──────────────────────── */
+  #party{
+    position:fixed;inset:0;z-index:70;display:none;pointer-events:none;
+    overflow:hidden;
+  }
+  #party.on{display:block}
+  #party .card{
+    pointer-events:auto;
+    position:absolute;left:50%;top:calc(16px + env(safe-area-inset-top));
+    transform:translate(-50%,-140%);
+    background:linear-gradient(150deg,#fffaf0,#ffe9d2);
+    color:#3a2415;
+    border-radius:20px;
+    padding:14px 20px 15px;
+    text-align:center;
+    box-shadow:0 16px 40px rgba(80,40,10,.35);
+    border:2px solid var(--coral);
+    animation:drop .45s cubic-bezier(.2,1.3,.4,1) forwards;
+    max-width:calc(100vw - 40px);
+  }
+  #party .card .big{
+    font-family:Jua,sans-serif;font-size:26px;line-height:1.1;color:#c14a33;
+  }
+  #party .card .small{font-size:12.5px;margin-top:4px;color:#7a5a44}
+  #party .card .again{
+    margin-top:10px;font-family:Pretendard,sans-serif;font-size:13px;font-weight:700;
+    padding:9px 16px;border-radius:999px;border:none;
+    background:#c14a33;color:#fff8ef;cursor:pointer;
+  }
+  @keyframes drop{to{transform:translate(-50%,0)}}
+  .confetti{
+    position:absolute;width:9px;height:14px;border-radius:2px;
+    animation:fall linear forwards;
+  }
+  @keyframes fall{
+    from{transform:translateY(-40px) rotate(0deg);opacity:1}
+    to{transform:translateY(105vh) rotate(540deg);opacity:.85}
+  }
+
+  /* ── modal ────────────────────────────── */
+  #modal{
+    position:fixed;inset:0;z-index:80;display:none;
+    align-items:center;justify-content:center;
+    background:rgba(28,20,12,.45);
+    padding:20px;
+    backdrop-filter:blur(2px);
+  }
+  #modal.on{display:flex}
+  #modal .box{
+    width:100%;max-width:330px;
+    background:var(--paper);color:var(--ink);
+    border-radius:20px;padding:20px 18px 16px;
+    box-shadow:0 20px 50px rgba(0,0,0,.35);
+    animation:pop .18s ease-out;
+  }
+  @keyframes pop{from{transform:scale(.94);opacity:.4}to{transform:scale(1);opacity:1}}
+  #modal h2{font-family:Jua,sans-serif;font-size:19px;margin:0 0 6px}
+  #modal p{font-size:13px;color:var(--ink-soft);margin:0 0 14px;line-height:1.5}
+  #modal .btns{display:flex;gap:8px}
+  #modal .btns button{
+    flex:1;padding:11px;border-radius:12px;font-family:Pretendard,sans-serif;
+    font-size:14px;font-weight:700;cursor:pointer;border:1px solid var(--line);
+    background:var(--cream);color:var(--ink);
+  }
+  #modal .btns .go{background:var(--coral);border-color:var(--coral);color:#fff8ef}
+
+  /* ── wide screens ─────────────────────── */
+  @media (min-width:700px){
+    body{padding-top:26px}
+    .boardwrap{padding:14px;width:100%;max-width:600px;margin-left:auto;margin-right:auto}
+    #board{gap:8px}
+    .panel{max-width:600px;margin-left:auto;margin-right:auto}
+    .actions{max-width:600px;margin-left:auto;margin-right:auto}
+    header.top{max-width:600px;margin:0 auto}
+    .modebar{max-width:600px;margin-left:auto;margin-right:auto}
+    footer.note{max-width:600px;margin-left:auto;margin-right:auto}
+    body[data-kind="words"] .cell{font-size:15px}
+
+    .duel-boards{
+      display:grid;grid-template-columns:1fr 1fr;gap:16px;
+      align-items:start;max-width:900px;margin-left:auto;margin-right:auto;
+    }
+    .duel-boards .boardwrap{max-width:none;width:auto;margin:0}
+    .pboard .cell{font-size:clamp(16px,14cqw,30px)}
+    body[data-kind="words"] .pboard .cell{font-size:clamp(11px,1.9cqw,17px)}
+    .result,.duelhint{max-width:900px;margin-left:auto;margin-right:auto}
+  }
+
+  @media (max-width:699px){
+    body[data-play="duel"] .pboard{
+      width:min(100%, max(240px, calc((100vh - 322px) / 2)));
+      width:min(100%, max(240px, calc((100dvh - 322px) / 2)));
+      margin-left:auto;margin-right:auto;
+    }
+  }
+
+  /* ── print ────────────────────────────── */
+  @media print{
+    :root{
+      --paper:#ffffff;--cream:#ffffff;--ink:#111111;--ink-soft:#555;
+      --line:#222;--coral:#b03a22;--coral-soft:#f3ded8;--win-soft:#f6ded7;
+      --wood-1:#ffffff;--wood-2:#ffffff;--wood-3:#ffffff;--coral-deep:#8f2c17;
+    }
+    body{background:#fff;padding:0;color:#111}
+    .panel,.actions,#toast,#party,#modal,footer.note,#customPanel,.no-print,.modebar,.gearbtn{display:none !important}
+    .boardwrap{
+      background:#fff;box-shadow:none;border:none;padding:0;margin:0;max-width:none;
+    }
+    .boardwrap::after{display:none}
+    header.top{padding:0 0 10px;max-width:none;margin:0}
+    h1{font-size:26px}
+    h1 span{color:#111}
+    #board{gap:4px}
+    .cell{
+      box-shadow:none !important;
+      border:1.4px solid #222 !important;
+      border-radius:6px;
+      background:#fff !important;
+      color:#111 !important;
+      -webkit-print-color-adjust:exact;print-color-adjust:exact;
+    }
+    .cell[aria-pressed="true"]{
+      background:#f0e0da !important;
+      -webkit-print-color-adjust:exact;print-color-adjust:exact;
+    }
+    .cell[aria-pressed="true"] .mark{opacity:1;border-color:#8f2c17;background:transparent}
+    .cell.win{background:#f7d9d0 !important}
+    .cell input{border:none !important}
+
+    /* 2인 대결 인쇄: 두 판을 나란히 */
+    body[data-play="duel"] .duel-boards{
+      display:grid;grid-template-columns:1fr 1fr;gap:8mm;
+      align-items:start;max-width:none;margin:0;
+    }
+    body[data-play="duel"] .pboard{
+      width:auto !important;max-width:none !important;
+      padding:0;border-radius:0;box-shadow:none !important;
+    }
+    body[data-play="duel"] .pboard .phead{padding:0 0 5px}
+    body[data-play="duel"] .pname{
+      color:#111;background:#eeeeee;font-size:13px;padding:3px 8px;cursor:auto;
+    }
+    body[data-play="duel"] .pbadge{color:#111;background:#eeeeee;font-size:10.5px}
+    body[data-play="duel"] .pturn{display:none !important}
+    #board1,#board2{gap:3px}
+    body[data-play="duel"] .pboard .cell{font-size:12px}
+    body[data-play="duel"][data-kind="words"] .pboard .cell{font-size:9px}
+    .result{
+      background:#fff !important;border:1px solid #222;color:#111;
+      padding:6px 0;margin:0 0 6px;
+    }
+    .result .rbtn{display:none !important}
+    .duelhint{display:none !important}
+    @page{margin:14mm}
+  }
+</style>
+</head>
+<body data-kind="num" data-play="solo">
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <h1>빙고<span>판</span></h1>
+      <div class="sub" id="subline">숫자 1~25 · 5×5</div>
+    </div>
+    <div class="score">
+      <b id="bingoCount">0</b>
+      <small id="scoreLabelSolo">빙고 · 목표 <span class="goalv" id="goalShown">1줄</span></small>
+      <small id="scoreLabelDuel">1P : 2P · 목표 <span class="goalv" id="goalShown2">1줄</span></small>
+    </div>
+  </header>
+
+  <div class="modebar no-print">
+    <div class="seg" id="playSeg" role="tablist" aria-label="놀이 방식">
+      <button type="button" data-play="solo" role="tab" aria-pressed="true">🙂 1인 혼자하기</button>
+      <button type="button" data-play="duel" role="tab" aria-pressed="false">⚔️ 2인 대결</button>
+    </div>
+    <button class="gearbtn" type="button" id="btnPanel" aria-pressed="false" aria-label="설정 열기">⚙</button>
+  </div>
+
+  <section class="panel no-print" id="panel">
+    <div class="row">
+      <span class="rowlab">판</span>
+      <div class="chips" id="sizeChips">
+        <button class="chip num" type="button" data-size="3" aria-pressed="false">3×3</button>
+        <button class="chip num" type="button" data-size="4" aria-pressed="false">4×4</button>
+        <button class="chip num" type="button" data-size="5" aria-pressed="true">5×5</button>
+      </div>
+    </div>
+    <div class="row">
+      <span class="rowlab">목표</span>
+      <div class="chips" id="goalChips">
+        <button class="chip" type="button" data-goal="1" aria-pressed="true">1줄</button>
+        <button class="chip" type="button" data-goal="3" aria-pressed="false">3줄</button>
+        <button class="chip" type="button" data-goal="5" aria-pressed="false">5줄</button>
+        <button class="chip" type="button" data-goal="0" aria-pressed="false">자유</button>
+      </div>
+    </div>
+    <div class="row">
+      <span class="rowlab">종류</span>
+      <div class="chips" id="modeChips"></div>
+    </div>
+    <div class="row duelonly" id="syncRow">
+      <span class="rowlab">호명</span>
+      <div class="chips">
+        <button class="chip" type="button" id="syncChip" aria-pressed="true">공통 호명</button>
+        <span class="synchint" id="syncHint">한 번 부르면 두 판에 같이 찍혀요</span>
+      </div>
+    </div>
+
+    <div id="customPanel">
+      <textarea id="bulkInput" placeholder="칸에 넣을 말을 쉼표나 줄바꿈으로 구분해 붙여넣으세요.&#10;예) 김치, 떡볶이, 비빔밥, 불고기 …"></textarea>
+      <div class="fillrow">
+        <button class="chip" type="button" id="applyBulk">한 번에 채우기</button>
+        <button class="chip" type="button" id="toggleEdit" aria-pressed="false">칸마다 쓰기</button>
+      </div>
+      <div class="fillhint" id="fillhint">칸마다 쓰기를 켜면 칸을 눌러 직접 글자를 넣을 수 있습니다. 놀이할 때는 다시 한 번 눌러 도장 모드로 돌아오세요.</div>
+    </div>
+  </section>
+
+  <div class="boardwrap" id="soloWrap">
+    <div id="board" role="grid" aria-label="빙고판"></div>
+  </div>
+
+  <div id="duelWrap">
+    <div class="result" id="duelResult" hidden></div>
+    <div class="duel-boards">
+      <div class="boardwrap pboard" data-p="1" id="pwrap1">
+        <div class="phead">
+          <button class="pname" type="button" id="p1name" aria-label="1P 이름 바꾸기">1P</button>
+          <span class="pbadge" id="p1badge"><b>0</b> 빙고</span>
+          <span class="pturn" id="p1turn">차례</span>
+        </div>
+        <div id="board1" role="grid" aria-label="1P 빙고판"></div>
+      </div>
+      <div class="boardwrap pboard" data-p="2" id="pwrap2">
+        <div class="phead">
+          <button class="pname" type="button" id="p2name" aria-label="2P 이름 바꾸기">2P</button>
+          <span class="pbadge" id="p2badge"><b>0</b> 빙고</span>
+          <span class="pturn" id="p2turn">차례</span>
+        </div>
+        <div id="board2" role="grid" aria-label="2P 빙고판"></div>
+      </div>
+    </div>
+    <div class="duelhint" id="duelHint" hidden></div>
+  </div>
+
+  <div class="actions no-print">
+    <button class="act" type="button" id="btnShuffle"><span class="ico">🔀</span>섞기</button>
+    <button class="act" type="button" id="btnClear"><span class="ico">🧽</span>체크 지우기</button>
+    <button class="act" type="button" id="btnNew"><span class="ico">✨</span><span id="btnNewLabel">새 판</span></button>
+    <button class="act primary" type="button" id="btnPrint"><span class="ico">🖨</span>인쇄하기</button>
+  </div>
+
+  <footer class="note">칸을 누르면 도장이 찍힙니다 · 가로·세로·대각선 한 줄이 빙고</footer>
+</div>
+
+<div id="toast" role="status"><span id="toastMsg"></span><button type="button" id="toastUndo" hidden>되돌리기</button></div>
+
+<div id="party" aria-hidden="true"></div>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="box">
+    <h2 id="modalTitle">새 판을 만들까요?</h2>
+    <p id="modalBody">지금 판과 찍은 도장이 모두 사라집니다.</p>
+    <div class="btns">
+      <button type="button" id="modalNo">그대로 두기</button>
+      <button type="button" class="go" id="modalYes">새 판 만들기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ───────────── 데이터 ───────────── */
+  var POOLS = {
+    animals: ["코끼리","호랑이","토끼","판다","사자","기린","돌고래","펭귄","다람쥐","고양이","강아지","거북이","부엉이","낙타","원숭이","여우","사슴","하마","악어","나비","개미","참새","물고기","뱀","곰","얼룩말","캥거루","두꺼비"],
+    food: ["김치","떡볶이","비빔밥","불고기","김밥","라면","순두부","치킨","피자","햄버거","아이스크림","붕어빵","송편","호떡","식혜","수정과","탕수육","짜장면","만두","감자튀김","팝콘","초콜릿","사과","귤","딸기","수박"],
+    places: ["서울","부산","도쿄","베이징","타이베이","방콕","싱가포르","파리","런던","뉴욕","로마","카이로","시드니","하노이","자카르타","이스탄불","모스크바","리우데자네이루","토론토","뉴델리","오사카","홍콩","상하이","멕시코시티","베를린","마드리드"],
+    english: ["apple","book","cat","dog","egg","fish","green","happy","ice","jump","kite","lion","milk","nose","open","pink","queen","rain","sun","tree","up","van","water","yellow","zoo","bird","star","moon"],
+    health: ["물 마시기","스트레칭","산책","일찍 자기","손 씻기","양치","아침 먹기","채소 먹기","계단 오르기","심호흡","햇볕 쬐기","책 읽기","일기 쓰기","고요히 앉기","폰 멀리","어깨 풀기","눈 쉬기","침대 정리","가족과 대화","감사 한 가지","줄넘기","자전거","반찬 골고루","간식 줄이기","크게 웃기","노래 부르기"]
+  };
+
+  var MODES = [
+    {id:"num25",  label:"숫자 1~25", kind:"num",   max:25},
+    {id:"num50",  label:"숫자 1~50", kind:"num",   max:50},
+    {id:"animals",label:"동물",      kind:"words", pool:POOLS.animals},
+    {id:"food",   label:"음식·간식",  kind:"words", pool:POOLS.food},
+    {id:"places", label:"나라·도시",  kind:"words", pool:POOLS.places},
+    {id:"english",label:"영어 단어",  kind:"words", pool:POOLS.english},
+    {id:"health", label:"건강·생활",  kind:"words", pool:POOLS.health},
+    {id:"custom", label:"직접 채우기",kind:"custom"}
+  ];
+
+  var KEY = {
+    size:"bingo_size", mode:"bingo_mode", cells:"bingo_cells", checked:"bingo_checked", goal:"bingo_goal",
+    play:"bingo_play_mode",
+    p1c:"bingo_p1_cells", p2c:"bingo_p2_cells",
+    p1k:"bingo_p1_checked", p2k:"bingo_p2_checked",
+    turn:"bingo_turn", p1n:"bingo_p1_name", p2n:"bingo_p2_name",
+    sync:"bingo_sync_call", winner:"bingo_duel_winner",
+    custom:"bingo_custom_list", dsize:"bingo_duel_size", dmode:"bingo_duel_mode"
+  };
+
+  /* ───────────── 상태 ───────────── */
+  var S = {size:5, mode:"num25", goal:1, cells:[], checked:[]};
+  var D = {
+    cells:{1:[],2:[]}, checked:{1:[],2:[]},
+    turn:1, names:{1:"1P",2:"2P"}, sync:true, winner:null,
+    size:0, mode:""
+  };
+  var CUSTOM = [];              // 직접 채우기 단어 목록 (1P·2P 공통)
+  var play = "solo";            // "solo" | "duel"
+  var panelOpen = false;        // 2인 대결에서 설정 펼침 여부
+  var editing = false;          // 직접 채우기 편집 모드 (기기별, 저장 안 함)
+  var celebrated = false;       // 이번 판에서 이미 축하했는지
+  var booted = false;           // 첫 화면에서는 축하를 띄우지 않는다
+  var undoSnap = null;          // 체크 지우기 되돌리기용
+
+  var $ = function(sel){ return document.querySelector(sel); };
+  var id = function(s){ return document.getElementById(s); };
+  var board = $("#board");
+
+  function modeById(m){
+    for(var i=0;i<MODES.length;i++){ if(MODES[i].id===m) return MODES[i]; }
+    return MODES[0];
+  }
+  function shuffleArr(a){
+    for(var i=a.length-1;i>0;i--){
+      var j = Math.floor(Math.random()*(i+1));
+      var t = a[i]; a[i]=a[j]; a[j]=t;
+    }
+    return a;
+  }
+  function sample(arr, n){
+    return shuffleArr(arr.slice()).slice(0, n);
+  }
+  function emptyChecked(size){ return new Array(size*size).fill(false); }
+  function sameValues(a, b){
+    if(!a || !b || a.length !== b.length) return false;
+    for(var i=0;i<a.length;i++){ if(a[i] !== b[i]) return false; }
+    return true;
+  }
+  function rangeList(n){
+    var out = [];
+    for(var i=0;i<n;i++) out.push(i);
+    return out;
+  }
+  function uniqueWords(list){
+    var out = [], seen = {};
+    for(var i=0;i<list.length;i++){
+      var w = list[i];
+      if(w && !seen[w]){ seen[w] = 1; out.push(w); }
+    }
+    return out;
+  }
+  function goalText(){ return S.goal > 0 ? (S.goal + "줄") : "자유"; }
+
+  /* ───────────── 판 만들기 ───────────── */
+  function makeCells(size, modeId){
+    var n = size*size;
+    var m = modeById(modeId);
+    if(m.kind === "num"){
+      var nums = [];
+      for(var i=1;i<=m.max;i++) nums.push(String(i));
+      return sample(nums, n);
+    }
+    if(m.kind === "words"){
+      var out = sample(m.pool, Math.min(n, m.pool.length));
+      while(out.length < n) out.push("");
+      return out;
+    }
+    return new Array(n).fill("");
+  }
+
+  /* 2인 대결: 두 판이 나눠 쓰는 값 묶음 (같은 값이 양쪽에 모두 있어야 함께 부를 수 있다) */
+  function duelSet(){
+    var n = S.size*S.size;
+    var m = modeById(S.mode);
+    if(m.kind === "num"){
+      var nums = [];
+      for(var i=1;i<=m.max;i++) nums.push(String(i));
+      return sample(nums, n);
+    }
+    if(m.kind === "words"){
+      var out = sample(m.pool, Math.min(n, m.pool.length));
+      while(out.length < n) out.push("");
+      return out;
+    }
+    // 직접 채우기: 단어가 모자라면 빈칸은 각 판에 다른 자리로 들어간다
+    var words = uniqueWords(CUSTOM);
+    if(words.length > n) words = sample(words, n);
+    return words;
+  }
+
+  /* 같은 값 묶음을 한 판에 (각 판마다 다르게) 배치 */
+  function placeValues(set){
+    var n = S.size*S.size;
+    if(set.length >= n) return shuffleArr(set.slice(0, n));
+    var out = new Array(n).fill("");
+    var slots = sample(rangeList(n), set.length);
+    for(var q=0;q<set.length;q++) out[slots[q]] = set[q];
+    return out;
+  }
+
+  function buildDuel(){
+    var n = S.size*S.size;
+    var set = duelSet();
+    var v1 = placeValues(set);
+    var v2 = placeValues(set);
+    var tries = 0;
+    while(sameValues(v1, v2) && tries < 12){ v2 = placeValues(set); tries++; }
+    if(sameValues(v1, v2) && n > 1){
+      // 그래도 같으면 자리 하나를 맞바꿔 다르게 만든다
+      var i = -1, j = -1, a, b;
+      for(a=0;a<n;a++){ if(v2[a] !== ""){ i = a; break; } }
+      for(b=n-1;b>=0;b--){ if(v2[b] !== "" && v2[b] !== v2[i]){ j = b; break; } }
+      if(i >= 0 && j >= 0 && i !== j){ var t = v2[i]; v2[i] = v2[j]; v2[j] = t; }
+    }
+    D.cells[1] = v1;
+    D.cells[2] = v2;
+    D.checked[1] = new Array(n).fill(false);
+    D.checked[2] = new Array(n).fill(false);
+    D.turn = 1;
+    D.winner = null;
+    D.size = S.size;
+    D.mode = S.mode;
+  }
+
+  function reshuffleDuel(){
+    var n = S.size*S.size;
+    D.cells[1] = shuffleArr(D.cells[1].slice());
+    D.cells[2] = shuffleArr(D.cells[2].slice());
+    if(sameValues(D.cells[1], D.cells[2]) && n > 1){
+      var t = D.cells[2][0]; D.cells[2][0] = D.cells[2][1]; D.cells[2][1] = t;
+    }
+    D.checked[1] = new Array(n).fill(false);
+    D.checked[2] = new Array(n).fill(false);
+    D.turn = 1;
+    D.winner = null;
+  }
+
+  /* ───────────── 저장/복원 ───────────── */
+  function save(){
+    try{
+      localStorage.setItem(KEY.size, String(S.size));
+      localStorage.setItem(KEY.mode, S.mode);
+      localStorage.setItem(KEY.goal, String(S.goal));
+      localStorage.setItem(KEY.cells, JSON.stringify(S.cells));
+      localStorage.setItem(KEY.checked, JSON.stringify(S.checked));
+    }catch(e){}
+  }
+  function saveDuel(){
+    try{
+      localStorage.setItem(KEY.p1c, JSON.stringify(D.cells[1]));
+      localStorage.setItem(KEY.p2c, JSON.stringify(D.cells[2]));
+      localStorage.setItem(KEY.p1k, JSON.stringify(D.checked[1]));
+      localStorage.setItem(KEY.p2k, JSON.stringify(D.checked[2]));
+      localStorage.setItem(KEY.turn, String(D.turn));
+      localStorage.setItem(KEY.p1n, D.names[1]);
+      localStorage.setItem(KEY.p2n, D.names[2]);
+      localStorage.setItem(KEY.sync, D.sync ? "1" : "0");
+      localStorage.setItem(KEY.winner, D.winner == null ? "" : String(D.winner));
+      localStorage.setItem(KEY.dsize, String(D.size || S.size));
+      localStorage.setItem(KEY.dmode, D.mode || S.mode);
+      localStorage.setItem(KEY.play, play);
+    }catch(e){}
+  }
+  function saveCustom(){
+    try{ localStorage.setItem(KEY.custom, JSON.stringify(CUSTOM)); }catch(e){}
+  }
+  function saveAll(){ save(); saveDuel(); saveCustom(); }
+
+  function load(){
+    var size = 5, mode = "num25", goal = 1, cells = null, checked = null;
+    try{
+      var s = localStorage.getItem(KEY.size);
+      var m = localStorage.getItem(KEY.mode);
+      var g = localStorage.getItem(KEY.goal);
+      var c = localStorage.getItem(KEY.cells);
+      var k = localStorage.getItem(KEY.checked);
+
+      if(s && [3,4,5].indexOf(parseInt(s,10)) >= 0) size = parseInt(s,10);
+      if(m && modeById(m).id === m) mode = m;
+      if(g !== null && g !== "" && !isNaN(parseInt(g,10))) goal = parseInt(g,10);
+      if(c){ var parsed = JSON.parse(c); if(Array.isArray(parsed)) cells = parsed; }
+      if(k){ var pk = JSON.parse(k); if(Array.isArray(pk)) checked = pk; }
+    }catch(e){ cells = null; }
+
+    try{
+      var cl = localStorage.getItem(KEY.custom);
+      if(cl){ var arr = JSON.parse(cl); if(Array.isArray(arr)) CUSTOM = uniqueWords(arr.map(function(v){ return v == null ? "" : String(v); })); }
+    }catch(e){}
+
+    try{
+      var pm = localStorage.getItem(KEY.play);
+      if(pm === "duel" || pm === "solo") play = pm;
+    }catch(e){}
+
+    var fresh = true;
+    if(cells && cells.length === size*size){
+      S.size = size; S.mode = mode; S.goal = goal;
+      S.cells = cells.map(function(v){ return v == null ? "" : String(v); });
+      S.checked = (checked && checked.length === size*size)
+        ? checked.map(function(b){ return !!b; })
+        : emptyChecked(size);
+      fresh = false;
+    }
+    if(fresh){
+      S.size = 5; S.mode = "num25"; S.goal = 1;
+      S.cells = makeCells(5, "num25");
+      S.checked = emptyChecked(5);
+      save();
+    }
+    if(goal !== 0 && goal !== 1 && goal !== 3 && goal !== 5){ S.goal = 1; }
+  }
+
+  function loadDuel(){
+    var n = S.size*S.size;
+    var c1 = null, c2 = null, k1 = null, k2 = null;
+    var turn = "1", nm1 = "1P", nm2 = "2P", sync = "1", win = "", dsz = "", dmd = "";
+    try{
+      var a = localStorage.getItem(KEY.p1c); if(a){ var pa = JSON.parse(a); if(Array.isArray(pa)) c1 = pa.map(function(v){ return v == null ? "" : String(v); }); }
+      var b = localStorage.getItem(KEY.p2c); if(b){ var pb = JSON.parse(b); if(Array.isArray(pb)) c2 = pb.map(function(v){ return v == null ? "" : String(v); }); }
+      var ka = localStorage.getItem(KEY.p1k); if(ka){ var pka = JSON.parse(ka); if(Array.isArray(pka)) k1 = pka; }
+      var kb = localStorage.getItem(KEY.p2k); if(kb){ var pkb = JSON.parse(kb); if(Array.isArray(pkb)) k2 = pkb; }
+      turn = localStorage.getItem(KEY.turn) || "1";
+      nm1 = localStorage.getItem(KEY.p1n) || "1P";
+      nm2 = localStorage.getItem(KEY.p2n) || "2P";
+      sync = localStorage.getItem(KEY.sync) || "1";
+      win = localStorage.getItem(KEY.winner) || "";
+      dsz = localStorage.getItem(KEY.dsize) || "";
+      dmd = localStorage.getItem(KEY.dmode) || "";
+    }catch(e){}
+
+    D.names[1] = String(nm1).slice(0,8) || "1P";
+    D.names[2] = String(nm2).slice(0,8) || "2P";
+    D.sync = (sync !== "0");
+    D.winner = (win === "1" || win === "2" || win === "draw") ? win : null;
+    D.turn = (turn === "2") ? 2 : 1;
+
+    var ok = !!(c1 && c2 && c1.length === n && c2.length === n && dsz === String(S.size) && dmd === S.mode);
+    if(ok){
+      D.cells[1] = c1; D.cells[2] = c2;
+      D.checked[1] = (k1 && k1.length === n) ? k1.map(function(v){ return !!v; }) : new Array(n).fill(false);
+      D.checked[2] = (k2 && k2.length === n) ? k2.map(function(v){ return !!v; }) : new Array(n).fill(false);
+      D.size = S.size; D.mode = S.mode;
+    }else{
+      buildDuel();
+      saveDuel();
+    }
+  }
+
+  /* ───────────── 줄 계산 ───────────── */
+  function allLines(size){
+    var lines = [], r, c, i;
+    for(r=0;r<size;r++){
+      var row = [];
+      for(c=0;c<size;c++) row.push(r*size + c);
+      lines.push(row);
+    }
+    for(c=0;c<size;c++){
+      var col = [];
+      for(r=0;r<size;r++) col.push(r*size + c);
+      lines.push(col);
+    }
+    var d1 = [], d2 = [];
+    for(i=0;i<size;i++){ d1.push(i*size + i); d2.push(i*size + (size-1-i)); }
+    lines.push(d1); lines.push(d2);
+    return lines;
+  }
+
+  function lineInfo(checked, size){
+    var lines = allLines(size);
+    var cnt = 0, winCells = {};
+    for(var i=0;i<lines.length;i++){
+      var line = lines[i], ok = true;
+      for(var j=0;j<line.length;j++){
+        if(!checked[line[j]]){ ok = false; break; }
+      }
+      if(ok){
+        cnt++;
+        for(var k=0;k<line.length;k++) winCells[line[k]] = true;
+      }
+    }
+    return {count: cnt, cells: winCells};
+  }
+
+  function bingoInfo(){ return lineInfo(S.checked, S.size); }
+
+  /* ───────────── 그리기: 1인 ───────────── */
+  function renderGrid(){
+    board.style.setProperty("--n", S.size);
+    board.innerHTML = "";
+    var m = modeById(S.mode);
+    document.body.dataset.kind = (m.kind === "num") ? "num" : "words";
+    document.body.dataset.edit = editing ? "1" : "0";
+
+    for(var i=0;i<S.cells.length;i++){
+      var cell = document.createElement("div");
+      cell.className = "cell";
+      cell.setAttribute("role","gridcell");
+      cell.dataset.i = String(i);
+
+      if(editing){
+        var input = document.createElement("input");
+        input.type = "text";
+        input.value = S.cells[i];
+        input.setAttribute("aria-label", (i+1) + "번째 칸");
+        input.maxLength = 14;
+        input.addEventListener("input", onCellInput);
+        cell.appendChild(input);
+        cell.classList.add("editing");
+      }else{
+        var mark = document.createElement("span");
+        mark.className = "mark";
+        var txt = document.createElement("span");
+        txt.className = "txt";
+        txt.textContent = S.cells[i] === "" ? "＋" : S.cells[i];
+        if(S.cells[i] === "") txt.classList.add("emptyhint");
+        cell.appendChild(mark);
+        cell.appendChild(txt);
+        cell.setAttribute("role","button");
+        cell.tabIndex = 0;
+        cell.setAttribute("aria-pressed", S.checked[i] ? "true" : "false");
+      }
+      board.appendChild(cell);
+    }
+    paint();
+  }
+
+  function onCellInput(ev){
+    var cell = ev.target.closest(".cell");
+    if(!cell) return;
+    var i = parseInt(cell.dataset.i, 10);
+    S.cells[i] = ev.target.value;
+    save();
+  }
+
+  function paint(){
+    var info = bingoInfo();
+    var nodes = board.children;
+    for(var i=0;i<nodes.length;i++){
+      var cell = nodes[i];
+      if(editing) continue;
+      cell.setAttribute("aria-pressed", S.checked[i] ? "true" : "false");
+      if(info.cells[i]) cell.classList.add("win");
+      else cell.classList.remove("win");
+    }
+    id("bingoCount").textContent = String(info.count);
+    id("goalShown").textContent = goalText();
+    id("goalShown2").textContent = goalText();
+
+    var checkedCount = S.checked.filter(Boolean).length;
+    var m = modeById(S.mode);
+    var label = "custom" === S.mode ? "직접 채우기" : m.label;
+    id("subline").textContent = label + " · " + S.size + "×" + S.size + " · " + checkedCount + "칸 찍음";
+
+    if(booted && S.goal > 0 && info.count >= S.goal && !celebrated){
+      celebrated = true;
+      celebrate(info.count);
+    }
+    if(S.goal > 0 && info.count < S.goal && celebrated){
+      celebrated = false;
+    }
+  }
+
+  /* ───────────── 그리기: 2인 ───────────── */
+  function renderDuelBoard(p){
+    var el = id("board" + p);
+    el.style.setProperty("--n", S.size);
+    el.innerHTML = "";
+    var cells = D.cells[p] || [];
+    for(var i=0;i<cells.length;i++){
+      var cell = document.createElement("div");
+      cell.className = "cell";
+      cell.dataset.i = String(i);
+      var mark = document.createElement("span");
+      mark.className = "mark";
+      var txt = document.createElement("span");
+      txt.className = "txt";
+      if(cells[i] === ""){
+        txt.textContent = "＋";
+        txt.classList.add("emptyhint");
+        cell.classList.add("blank");
+        cell.setAttribute("aria-disabled","true");
+      }else{
+        txt.textContent = cells[i];
+        cell.tabIndex = 0;
+        cell.setAttribute("role","button");
+      }
+      cell.appendChild(mark);
+      cell.appendChild(txt);
+      cell.setAttribute("aria-pressed", D.checked[p][i] ? "true" : "false");
+      el.appendChild(cell);
+    }
+  }
+
+  function renderDuel(){
+    var m = modeById(S.mode);
+    document.body.dataset.kind = (m.kind === "num") ? "num" : "words";
+    renderDuelBoard(1);
+    renderDuelBoard(2);
+    paintDuel();
+  }
+
+  function paintDuel(){
+    var i1 = lineInfo(D.checked[1], S.size);
+    var i2 = lineInfo(D.checked[2], S.size);
+    var pair = {1: i1, 2: i2};
+    for(var p=1;p<=2;p++){
+      var el = id("board" + p);
+      var info = pair[p];
+      var nodes = el.children;
+      for(var i=0;i<nodes.length;i++){
+        nodes[i].setAttribute("aria-pressed", D.checked[p][i] ? "true" : "false");
+        if(info.cells[i]) nodes[i].classList.add("win");
+        else nodes[i].classList.remove("win");
+      }
+      id("p" + p + "name").textContent = D.names[p];
+      id("p" + p + "badge").innerHTML = "<b>" + info.count + "</b> 빙고";
+      var wrap = id("pwrap" + p);
+      var isTurn = D.sync && !D.winner && String(D.turn) === String(p);
+      wrap.classList.toggle("myturn", isTurn);
+      if(isTurn) id("p" + p + "turn").textContent = "차례";
+    }
+
+    id("bingoCount").textContent = i1.count + " : " + i2.count;
+    id("goalShown").textContent = goalText();
+    id("goalShown2").textContent = goalText();
+
+    var m = modeById(S.mode);
+    var label = (S.mode === "custom") ? "직접 채우기" : m.label;
+    var turnText = (D.sync && !D.winner) ? (" · " + D.names[D.turn] + " 차례") : "";
+    id("subline").textContent = "2인 대결 · " + label + " · " + S.size + "×" + S.size + turnText;
+
+    // 빈칸 안내 (직접 채우기에서 말이 모자랄 때)
+    var blanks = 0;
+    for(var q=0;q<D.cells[1].length;q++){ if(D.cells[1][q] === "") blanks++; }
+    var hint = id("duelHint");
+    if(S.mode === "custom" && blanks > 0){
+      hint.hidden = false;
+      hint.textContent = "빈칸 " + blanks + "개 · 말을 " + (S.size*S.size) + "개 이상 붙여넣으면 다 채워집니다";
+    }else{
+      hint.hidden = true;
+      hint.textContent = "";
+    }
+  }
+
+  function renderResult(){
+    var box = id("duelResult");
+    if(!D.winner){ box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    box.innerHTML = "";
+    var txt;
+    if(D.winner === "draw"){
+      txt = "🤝 무승부! 둘 다 목표 " + goalText() + " 달성";
+    }else{
+      txt = "🎉 " + D.names[D.winner] + " 승리! · 목표 " + goalText();
+    }
+    var span = document.createElement("span");
+    span.className = "rtext";
+    span.textContent = txt;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "rbtn";
+    btn.textContent = "새 대결 시작";
+    btn.addEventListener("click", startNewDuel);
+    box.appendChild(span);
+    box.appendChild(btn);
+  }
+
+  function startNewDuel(){
+    buildDuel();
+    saveDuel();
+    renderDuel();
+    renderResult();
+    hideParty();
+    toast("새 대결을 시작합니다 · " + D.names[1] + "부터");
+  }
+
+  /* ───────────── 상호작용: 1인 ───────────── */
+  function toggleCell(i){
+    if(editing) return;
+    S.checked[i] = !S.checked[i];
+    save();
+    paint();
+  }
+
+  board.addEventListener("click", function(ev){
+    var cell = ev.target.closest(".cell");
+    if(!cell) return;
+    var i = parseInt(cell.dataset.i, 10);
+    if(isNaN(i)) return;
+    if(editing){
+      var inp = cell.querySelector("input");
+      if(inp) inp.focus();
+      return;
+    }
+    toggleCell(i);
+  });
+
+  board.addEventListener("keydown", function(ev){
+    if(editing) return;
+    if(ev.key !== "Enter" && ev.key !== " ") return;
+    var cell = ev.target.closest(".cell");
+    if(!cell) return;
+    ev.preventDefault();
+    toggleCell(parseInt(cell.dataset.i, 10));
+  });
+
+  /* ───────────── 상호작용: 2인 ───────────── */
+  function checkWinner(){
+    if(D.winner) return false;
+    var g = S.goal;
+    if(!(g > 0)) return false;
+    var c1 = lineInfo(D.checked[1], S.size).count;
+    var c2 = lineInfo(D.checked[2], S.size).count;
+    if(c1 < g && c2 < g) return false;
+    if(c1 >= g && c2 >= g) D.winner = "draw";
+    else D.winner = (c1 >= g) ? "1" : "2";
+    saveDuel();
+    renderResult();
+    paintDuel();
+    if(booted) celebrateDuel();
+    return true;
+  }
+
+  function duelTap(p, i){
+    if(D.winner){ toast("대결이 끝났어요 · 새 대결을 눌러 주세요"); return; }
+    var row = D.cells[p] || [];
+    var val = (row[i] == null) ? "" : row[i];
+    if(val === "") return;
+
+    if(D.sync){
+      var a1 = D.cells[1].indexOf(val);
+      var a2 = D.cells[2].indexOf(val);
+      var allMarked = (a1 < 0 || D.checked[1][a1]) && (a2 < 0 || D.checked[2][a2]);
+      if(allMarked){ toast("「" + val + "」은 이미 불렀어요"); return; }
+      if(a1 >= 0) D.checked[1][a1] = true;
+      if(a2 >= 0) D.checked[2][a2] = true;
+      D.turn = (D.turn === 1) ? 2 : 1;
+    }else{
+      D.checked[p][i] = !D.checked[p][i];
+      if(D.checked[p][i]) D.turn = (p === 1) ? 2 : 1;
+    }
+    if(!checkWinner()){
+      saveDuel();
+      paintDuel();
+    }
+  }
+
+  [1,2].forEach(function(p){
+    var el = id("board" + p);
+    el.addEventListener("click", function(ev){
+      var cell = ev.target && ev.target.closest ? ev.target.closest(".cell") : null;
+      if(!cell) return;
+      var i = parseInt(cell.dataset.i, 10);
+      if(isNaN(i)) return;
+      duelTap(p, i);
+    });
+    el.addEventListener("keydown", function(ev){
+      if(ev.key !== "Enter" && ev.key !== " ") return;
+      var cell = ev.target.closest(".cell");
+      if(!cell) return;
+      ev.preventDefault();
+      duelTap(p, parseInt(cell.dataset.i, 10));
+    });
+  });
+
+  function attachNameEdit(p){
+    var btn = id("p" + p + "name");
+    btn.addEventListener("click", function(){
+      if(btn.getAttribute("data-editing") === "1") return;
+      var old = D.names[p];
+      var input = document.createElement("input");
+      input.type = "text";
+      input.className = "pname-input";
+      input.value = old;
+      input.maxLength = 8;
+      input.setAttribute("aria-label", D.names[p] + " 이름");
+      btn.setAttribute("data-editing","1");
+      btn.style.display = "none";
+      if(btn.parentNode) btn.parentNode.insertBefore(input, btn);
+      else btn.appendChild(input);
+      input.focus();
+      input.select();
+      var closed = false;
+      function done(keep){
+        if(closed) return;
+        closed = true;
+        var v = String(input.value || "").replace(/\s+/g," ").trim().slice(0,8);
+        if(input.parentNode) input.parentNode.removeChild(input);
+        btn.style.display = "";
+        btn.setAttribute("data-editing","0");
+        if(keep && v){
+          D.names[p] = v;
+          saveDuel();
+          renderResult();
+          paintDuel();
+        }else{
+          paintDuel();
+        }
+      }
+      input.addEventListener("blur", function(){ done(true); });
+      input.addEventListener("keydown", function(ev){
+        if(ev.key === "Enter"){ ev.preventDefault(); done(true); }
+        else if(ev.key === "Escape"){ ev.preventDefault(); done(false); }
+      });
+    });
+  }
+
+  /* ───────────── 칩 UI ───────────── */
+  function renderChips(){
+    var box = id("modeChips");
+    box.innerHTML = "";
+    MODES.forEach(function(m){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.textContent = m.label;
+      b.dataset.mode = m.id;
+      b.setAttribute("aria-pressed", m.id === S.mode ? "true" : "false");
+      box.appendChild(b);
+    });
+  }
+
+  function syncChips(){
+    [].forEach.call(id("sizeChips").children, function(b){
+      b.setAttribute("aria-pressed", parseInt(b.dataset.size,10) === S.size ? "true" : "false");
+    });
+    [].forEach.call(id("goalChips").children, function(b){
+      var gv = parseInt(b.dataset.goal,10);
+      b.setAttribute("aria-pressed", gv === S.goal ? "true" : "false");
+      if(gv === 0) b.hidden = (play === "duel");
+    });
+    [].forEach.call(id("modeChips").children, function(b){
+      b.setAttribute("aria-pressed", b.dataset.mode === S.mode ? "true" : "false");
+    });
+    [].forEach.call(id("playSeg").children, function(b){
+      b.setAttribute("aria-pressed", b.dataset.play === play ? "true" : "false");
+    });
+
+    id("customPanel").classList.toggle("on", S.mode === "custom");
+    id("toggleEdit").setAttribute("aria-pressed", editing ? "true" : "false");
+    id("toggleEdit").textContent = editing ? "도장 모드로" : "칸마다 쓰기";
+    id("toggleEdit").hidden = (play === "duel");
+
+    id("syncChip").setAttribute("aria-pressed", D.sync ? "true" : "false");
+    id("syncChip").textContent = D.sync ? "공통 호명" : "따로 찍기";
+    id("syncHint").textContent = D.sync
+      ? "한 번 부르면 두 판에 같이 찍혀요"
+      : "각자 판을 따로 눌러 찍어요";
+
+    id("fillhint").textContent = (play === "duel")
+      ? "2인 대결에서는 말을 붙여넣으면 두 판이 각각 다르게 섞여 만들어집니다."
+      : "칸마다 쓰기를 켜면 칸을 눌러 직접 글자를 넣을 수 있습니다. 놀이할 때는 다시 한 번 눌러 도장 모드로 돌아오세요.";
+
+    id("btnPanel").hidden = (play !== "duel");
+    id("btnPanel").setAttribute("aria-pressed", panelOpen ? "true" : "false");
+    id("panel").classList.toggle("collapsed", play === "duel" && !panelOpen);
+    id("btnNewLabel").textContent = (play === "duel") ? "새 대결" : "새 판";
+  }
+
+  function setPlay(m){
+    if(m !== "solo" && m !== "duel") return;
+    if(m === play) return;
+    play = m;
+    document.body.dataset.play = m;
+    if(m === "duel"){
+      if(S.goal === 0) S.goal = 1;
+      if(D.size !== S.size || D.mode !== S.mode) buildDuel();
+      panelOpen = false;
+      renderDuel();
+      renderResult();
+      saveAll();
+    }else{
+      renderGrid();
+      saveAll();
+    }
+    syncChips();
+    try{ window.scrollTo(0, 0); }catch(e){}
+  }
+
+  id("playSeg").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-play]");
+    if(!b) return;
+    setPlay(b.dataset.play);
+  });
+
+  id("btnPanel").addEventListener("click", function(){
+    panelOpen = !panelOpen;
+    syncChips();
+  });
+
+  id("syncChip").addEventListener("click", function(){
+    D.sync = !D.sync;
+    saveDuel();
+    syncChips();
+    paintDuel();
+    toast(D.sync ? "공통 호명 · 한 번 부르면 두 판에 같이 찍힙니다" : "따로 찍기 · 각자 판을 따로 눌러 주세요");
+  });
+
+  id("sizeChips").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-size]");
+    if(!b) return;
+    var size = parseInt(b.dataset.size, 10);
+    if(size === S.size) return;
+    S.size = size;
+    if(S.mode === "custom"){
+      var old = S.cells.slice();
+      var n = size*size;
+      var next = [];
+      for(var i=0;i<n;i++) next.push(old[i] != null ? old[i] : "");
+      S.cells = next;
+      S.checked = emptyChecked(size);
+    }else{
+      S.cells = makeCells(size, S.mode);
+      S.checked = emptyChecked(size);
+    }
+    celebrated = false;
+    editing = (S.mode === "custom" && play === "solo");
+    if(play === "duel"){
+      buildDuel();
+      saveAll();
+      renderDuel();
+      renderResult();
+    }else{
+      save();
+      renderGrid();
+    }
+    syncChips();
+  });
+
+  id("goalChips").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-goal]");
+    if(!b) return;
+    var g = parseInt(b.dataset.goal, 10);
+    if(play === "duel" && g === 0) g = 1;
+    S.goal = g;
+    celebrated = false;
+    save();
+    if(play === "duel"){
+      saveDuel();
+      paintDuel();
+      renderResult();
+      checkWinner();
+    }else{
+      paint();
+    }
+    syncChips();
+  });
+
+  id("modeChips").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-mode]");
+    if(!b) return;
+    var mode = b.dataset.mode;
+    if(mode === S.mode) return;
+    S.mode = mode;
+    if(mode === "custom"){
+      if(!S.cells.length || S.cells.join("") === ""){
+        S.cells = new Array(S.size*S.size).fill("");
+      }
+      editing = (play === "solo");
+    }else{
+      S.cells = makeCells(S.size, mode);
+      S.checked = emptyChecked(S.size);
+      editing = false;
+    }
+    celebrated = false;
+    if(play === "duel"){
+      buildDuel();
+      saveAll();
+      renderDuel();
+      renderResult();
+    }else{
+      save();
+      renderGrid();
+    }
+    syncChips();
+    if(mode === "custom" && play === "solo"){
+      id("bulkInput").focus();
+      id("bulkInput").scrollIntoView({block:"center", behavior:"smooth"});
+    }
+  });
+
+  id("toggleEdit").addEventListener("click", function(){
+    if(play === "duel") return;
+    editing = !editing;
+    if(editing){
+      S.checked = emptyChecked(S.size);
+      save();
+    }
+    renderGrid();
+    syncChips();
+  });
+
+  function splitWords(raw){
+    return String(raw || "").split(/[\n,、·;]+/).map(function(s){ return s.trim(); }).filter(function(s){ return s.length > 0; });
+  }
+
+  id("applyBulk").addEventListener("click", function(){
+    var parts = splitWords(id("bulkInput").value);
+    if(parts.length === 0){ toast("넣을 말을 먼저 적어 주세요"); return; }
+    CUSTOM = uniqueWords(parts).slice(0, 200);
+    saveCustom();
+
+    if(play === "duel"){
+      var n = S.size*S.size;
+      S.mode = "custom";
+      buildDuel();
+      saveAll();
+      renderDuel();
+      renderResult();
+      syncChips();
+      toast(CUSTOM.length >= n
+        ? "말 " + n + "개로 두 판을 만들었습니다"
+        : "말이 " + n + "개보다 적어 빈칸이 생깁니다 (" + CUSTOM.length + "개)");
+      return;
+    }
+
+    var nn = S.size*S.size;
+    var next = [];
+    for(var i=0;i<nn;i++) next.push(parts[i] != null ? parts[i] : "");
+    S.cells = next;
+    S.checked = emptyChecked(S.size);
+    S.mode = "custom";
+    editing = false;
+    celebrated = false;
+    save();
+    renderGrid();
+    syncChips();
+    toast(parts.length >= nn
+      ? nn + "칸을 모두 채웠습니다"
+      : "말 " + parts.length + "개로 채웠습니다 · 남은 칸은 비어 있어요");
+  });
+
+  /* ───────────── 버튼 동작 ───────────── */
+  id("btnShuffle").addEventListener("click", function(){
+    if(play === "duel"){
+      reshuffleDuel();
+      saveDuel();
+      renderDuel();
+      renderResult();
+      toast("두 판을 다시 섞었습니다 · 도장도 지웠어요");
+      return;
+    }
+    S.cells = shuffleArr(S.cells.slice());
+    S.checked = emptyChecked(S.size);
+    celebrated = false;
+    undoSnap = null;
+    save(); renderGrid(); paint();
+    toast("자리를 섞었습니다 · 도장도 지웠어요");
+  });
+
+  id("btnClear").addEventListener("click", function(){
+    if(play === "duel"){
+      var n = S.size*S.size;
+      var had = D.checked[1].filter(Boolean).length + D.checked[2].filter(Boolean).length;
+      if(had === 0){ toast("지울 도장이 없습니다"); return; }
+      var s1 = D.checked[1].slice(), s2 = D.checked[2].slice();
+      var st = D.turn, sw = D.winner;
+      D.checked[1] = new Array(n).fill(false);
+      D.checked[2] = new Array(n).fill(false);
+      D.turn = 1;
+      D.winner = null;
+      saveDuel(); paintDuel(); renderResult();
+      toast("도장 " + had + "개를 지웠습니다", function(){
+        D.checked[1] = s1; D.checked[2] = s2; D.turn = st; D.winner = sw;
+        saveDuel(); paintDuel(); renderResult();
+        toast("되살렸습니다");
+      });
+      return;
+    }
+    var hadSolo = S.checked.filter(Boolean).length;
+    if(hadSolo === 0){ toast("지울 도장이 없습니다"); return; }
+    undoSnap = S.checked.slice();
+    S.checked = emptyChecked(S.size);
+    celebrated = false;
+    save(); paint();
+    toast("도장 " + hadSolo + "개를 지웠습니다", function(){
+      if(!undoSnap) return;
+      if(undoSnap.length === S.size*S.size){
+        S.checked = undoSnap.slice();
+        save(); paint();
+      }
+      undoSnap = null;
+      toast("되살렸습니다");
+    });
+  });
+
+  id("btnNew").addEventListener("click", function(){
+    if(play === "duel"){
+      showModal(
+        "새 대결을 시작할까요?",
+        "두 판이 새로 만들어지고 찍은 도장이 모두 사라집니다.",
+        "새 대결 시작",
+        function(){
+          buildDuel();
+          saveDuel();
+          renderDuel();
+          renderResult();
+          hideParty();
+          toast("새 대결을 시작합니다 · " + D.names[1] + "부터");
+        }
+      );
+      return;
+    }
+    showModal(
+      "새 판을 만들까요?",
+      "지금 판과 찍은 도장이 모두 사라지고 " + S.size + "×" + S.size + " " + (S.mode==="custom" ? "빈 판" : "새 판") + "이 만들어집니다.",
+      "새 판 만들기",
+      function(){
+        S.cells = makeCells(S.size, S.mode);
+        S.checked = emptyChecked(S.size);
+        celebrated = false;
+        undoSnap = null;
+        editing = (S.mode === "custom");
+        save(); renderGrid(); syncChips();
+        toast("새 판을 만들었습니다");
+      }
+    );
+  });
+
+  id("btnPrint").addEventListener("click", function(){ window.print(); });
+
+  /* ───────────── 축하 ───────────── */
+  var partyTimer = null;
+
+  function spreadConfetti(party){
+    var colors = ["#e2684f","#f0b357","#5b8c8a","#26364f","#d98ba3","#e8d5a3"];
+    for(var i=0;i<34;i++){
+      var p = document.createElement("i");
+      p.className = "confetti";
+      p.style.left = (Math.random()*100) + "%";
+      p.style.top = (-10 - Math.random()*30) + "px";
+      p.style.background = colors[i % colors.length];
+      p.style.animationDuration = (1.9 + Math.random()*1.6) + "s";
+      p.style.animationDelay = (Math.random()*0.7) + "s";
+      p.style.opacity = String(0.7 + Math.random()*0.3);
+      party.appendChild(p);
+    }
+  }
+
+  function showParty(card){
+    var party = id("party");
+    party.innerHTML = "";
+    party.appendChild(card);
+    spreadConfetti(party);
+    party.classList.add("on");
+    party.setAttribute("aria-hidden","false");
+    if(partyTimer) clearTimeout(partyTimer);
+    partyTimer = setTimeout(hideParty, 5600);
+  }
+
+  function celebrate(count){
+    var m = modeById(S.mode);
+    var card = document.createElement("div");
+    card.className = "card";
+    var big = document.createElement("div");
+    big.className = "big";
+    big.textContent = (S.goal === 1 || count === 1) ? "🎉 빙고!" : "🎉 " + count + "줄 빙고!";
+    var small = document.createElement("div");
+    small.className = "small";
+    small.textContent = (S.goal === 0 ? "한 줄 완성" : "목표 " + S.goal + "줄 달성") + " · " + m.label;
+    card.appendChild(big);
+    card.appendChild(small);
+    card.addEventListener("click", hideParty);
+    showParty(card);
+  }
+
+  function celebrateDuel(){
+    var card = document.createElement("div");
+    card.className = "card";
+    var big = document.createElement("div");
+    big.className = "big";
+    var small = document.createElement("div");
+    small.className = "small";
+    if(D.winner === "draw"){
+      big.textContent = "🤝 무승부!";
+      small.textContent = "둘 다 목표 " + goalText() + " 달성";
+    }else{
+      big.textContent = "🎉 " + D.names[D.winner] + " 승리!";
+      small.textContent = "목표 " + goalText() + " 먼저 완성";
+    }
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "again";
+    btn.textContent = "새 대결 시작";
+    btn.addEventListener("click", function(){ hideParty(); startNewDuel(); });
+    card.appendChild(big);
+    card.appendChild(small);
+    card.appendChild(btn);
+    card.addEventListener("click", function(ev){ if(ev.target === card) hideParty(); });
+    showParty(card);
+    if(partyTimer) clearTimeout(partyTimer);
+    partyTimer = setTimeout(hideParty, 8000);
+  }
+
+  function hideParty(){
+    var party = id("party");
+    party.classList.remove("on");
+    party.setAttribute("aria-hidden","true");
+    if(partyTimer){ clearTimeout(partyTimer); partyTimer = null; }
+  }
+
+  /* ───────────── 토스트 ───────────── */
+  var toastTimer = null;
+  function toast(msg, undoFn){
+    var el = id("toast");
+    id("toastMsg").textContent = msg;
+    var ub = id("toastUndo");
+    if(undoFn){
+      ub.hidden = false;
+      ub.onclick = function(){ ub.hidden = true; el.classList.remove("on"); undoFn(); };
+    }else{
+      ub.hidden = true;
+      ub.onclick = null;
+    }
+    el.classList.add("on");
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("on"); }, undoFn ? 5000 : 2600);
+  }
+
+  /* ───────────── 모달 ───────────── */
+  var modalYesFn = null;
+  function showModal(title, body, yesLabel, onYes){
+    id("modalTitle").textContent = title;
+    id("modalBody").textContent = body;
+    id("modalYes").textContent = yesLabel || "확인";
+    modalYesFn = onYes;
+    id("modal").classList.add("on");
+  }
+  function hideModal(){
+    id("modal").classList.remove("on");
+    modalYesFn = null;
+  }
+  id("modalNo").addEventListener("click", hideModal);
+  id("modalYes").addEventListener("click", function(){
+    var fn = modalYesFn;
+    hideModal();
+    if(fn) fn();
+  });
+  id("modal").addEventListener("click", function(ev){
+    if(ev.target === id("modal")) hideModal();
+  });
+
+  /* ───────────── 시작 ───────────── */
+  load();
+  loadDuel();
+  attachNameEdit(1);
+  attachNameEdit(2);
+  document.body.dataset.play = play;
+  panelOpen = false;
+  renderChips();
+  if(play === "duel"){
+    if(D.size !== S.size || D.mode !== S.mode){ buildDuel(); saveDuel(); }
+    renderDuel();
+    renderResult();
+  }else{
+    renderGrid();
+  }
+  syncChips();
+  if(S.mode === "custom") id("customPanel").classList.add("on");
+  booted = true;
+})();
+</script>
+</body>
+</html>
